@@ -48,4 +48,5 @@ Thumbs.db
 !.env.example
 /test-results/
 /playwright-report/
+/screenshots/
 *.log

@@ -64,6 +64,14 @@ export function convert(amount: number, rate: string): number {
   return integer(Number((BigInt(integer(amount)) * numerator + denominator / 2n) / denominator));
 }
 
+// Exact amount * numerator / denominator, rounded half-up to the nearest cent.
+export function proportional(amount: number, numerator: number, denominator: number): number {
+  const a = BigInt(integer(amount));
+  const n = BigInt(integer(numerator));
+  const d = BigInt(integer(denominator, 1));
+  return integer(Number((a * n + d / 2n) / d));
+}
+
 export function installments(total: number, count: number): number[] {
   if (integer(count, 1) > 1200 || count > integer(total))
     throw new Error('Número de parcelas inválido.');

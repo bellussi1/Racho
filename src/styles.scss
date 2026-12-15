@@ -1,9 +1,9 @@
 @use '@fontsource-variable/plus-jakarta-sans/index.css';
 @mixin dark{
- color-scheme:dark;--bg:#11241f;--paper:#1a332c;--line:#38544b;--ink:#effbf3;--green:#bff588;--muted:#b5c8c0;--soft:#28463a;--negative:#ffa38e;--button:#c3f58a;--button-text:#133a2f
+ color-scheme:dark;--bg:#11241f;--paper:#1a332c;--line:#38544b;--ink:#effbf3;--green:#bff588;--muted:#b5c8c0;--soft:#28463a;--negative:#ffa38e;--button:#c3f58a;--button-text:#133a2f;--mark:#2f5c49
 }
 :root{
- --bg:#f8f9f3;--paper:#fff;--ink:#133b30;--green:#194636;--line:#dfe6dd;--lime:#c1f377;--muted:#50655c;--soft:#e9f2df;--negative:#ad3d29;--button:#143e31;--button-text:#fff;
+ --bg:#f8f9f3;--paper:#fff;--ink:#133b30;--green:#194636;--line:#dfe6dd;--lime:#c1f377;--muted:#50655c;--soft:#e9f2df;--negative:#ad3d29;--button:#143e31;--button-text:#fff;--mark:#c1f377;
  font-family:'Plus Jakarta Sans Variable',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);
  &[data-theme=dark]{@include dark}
  @media(prefers-color-scheme:dark){&:not([data-theme=light]){@include dark}}

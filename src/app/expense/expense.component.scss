@@ -69,7 +69,9 @@ input::placeholder {
   font-size: 20px;
   border-radius: 14px;
   padding: 4px 16px;
+  white-space: nowrap;
   input {
+    flex: 1;
     background: transparent;
     font-size: clamp(22px, 7cqw, 36px);
     font-weight: 750;

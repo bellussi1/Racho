@@ -1,0 +1,50 @@
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="pub-head">
+  <a class="brand" routerLink="/" aria-label="Rachô — página inicial">
+    <img src="/logo.svg" alt="" width="38" height="38" />
+    rachô
+  </a>
+  <nav aria-label="Ações da conta">
+    <a class="pub-link" [routerLink]="['/']" [queryParams]="{ entrar: 1 }">Entrar</a>
+    <a class="btn pub-cta" [routerLink]="['/']" [queryParams]="{ comecar: 1 }">
+      Começar grátis
+      <lucide-icon [img]="icons.ChevronRight" [size]="17" />
+    </a>
+  </nav>
+</header>
+
+<main id="conteudo" class="pub-main">
+  <ng-content />
+</main>
+
+<footer class="pub-foot">
+  <div class="pub-foot-grid">
+    <div class="pub-foot-brand">
+      <a class="brand" routerLink="/"><img src="/logo.svg" alt="" width="40" height="40" />rachô</a>
+      <p>Rachou a conta. Resolveu.</p>
+      <p class="pub-foot-note">
+        O Rachô não movimenta dinheiro. Os acertos acontecem direto entre as pessoas, via Pix ou
+        como vocês combinarem.
+      </p>
+    </div>
+    <nav aria-label="Calculadoras de contas">
+      <b>Dividir contas</b>
+      @for (link of tools; track link.path) {
+        <a [routerLink]="link.path">{{ link.label }}</a>
+      }
+    </nav>
+    <nav aria-label="Calculadoras de casa e viagem">
+      <b>Casa e viagem</b>
+      @for (link of houseTravel; track link.path) {
+        <a [routerLink]="link.path">{{ link.label }}</a>
+      }
+    </nav>
+    <nav aria-label="Institucional">
+      <b>Rachô</b>
+      @for (link of company; track link.path) {
+        <a [routerLink]="link.path">{{ link.label }}</a>
+      }
+    </nav>
+  </div>
+  <p class="pub-foot-copy">© {{ year }} Rachô · Feito no Brasil · Sem anúncios</p>
+</footer>

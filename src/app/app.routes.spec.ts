@@ -1,0 +1,35 @@
+import '@angular/compiler';
+import { describe, expect, it } from 'vitest';
+import { routes } from './app.routes';
+import { PUBLIC_PAGES } from './app.routes.server';
+import { DOCS } from './public/content';
+import { absoluteUrl, faqJsonLd } from './public/seo';
+
+describe('rotas públicas e SEO', () => {
+  it('toda rota pública registrada no router é prerenderizada', () => {
+    const publicRoutes = routes
+      .map((route) => route.path)
+      .filter((path): path is string => !!path && path !== '**');
+    expect(new Set(publicRoutes)).toEqual(new Set(PUBLIC_PAGES.filter(Boolean)));
+    expect(PUBLIC_PAGES).toContain('');
+  });
+
+  it('páginas de conteúdo têm seções e FAQ quando aplicável', () => {
+    for (const slug of ['privacidade', 'termos', 'ajuda', 'alternativa-splitwise']) {
+      const doc = DOCS[slug];
+      expect(doc, slug).toBeDefined();
+      expect(doc.sections.length).toBeGreaterThan(0);
+      expect(doc.h1.length).toBeGreaterThan(0);
+      expect(doc.description.length).toBeGreaterThan(40);
+    }
+  });
+
+  it('URLs canônicas e JSON-LD de FAQ são absolutos e válidos', () => {
+    expect(absoluteUrl('/')).toBe('https://racho.app.br/');
+    expect(absoluteUrl('/dividir-conta/')).toBe('https://racho.app.br/dividir-conta');
+    const jsonLd = faqJsonLd([{ q: 'Pergunta?', a: 'Resposta.' }]);
+    expect(jsonLd['@type']).toBe('FAQPage');
+    expect(jsonLd.mainEntity[0].acceptedAnswer.text).toBe('Resposta.');
+    expect(JSON.stringify(jsonLd)).toContain('Pergunta?');
+  });
+});

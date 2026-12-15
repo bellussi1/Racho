@@ -4,9 +4,19 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "dev": "node scripts/dev.mjs",
+    "api": "tsx server/index.ts",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "preview": "node scripts/preview.mjs",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:api": "tsx --test server/api.test.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:chromium": "playwright test --project=chromium",
+    "assets": "node scripts/generate-assets.mjs",
+    "audit:visual": "node scripts/visual-audit.mjs",
+    "seed:demo": "tsx server/seed.ts"
   },
   "private": true,
   "packageManager": "npm@11.6.2",
@@ -16,6 +26,7 @@
     "@angular/core": "^21.2.0",
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
+    "@angular/platform-server": "^21.2.0",
     "@angular/router": "^21.2.0",
     "@angular/service-worker": "^21.2.27",
     "@angular/ssr": "^21.2.33",

@@ -1,0 +1,158 @@
+import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const result = (page: Page) => page.locator('.calc-result');
+
+async function noConsoleErrors(page: Page, action: () => Promise<void>) {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await action();
+  expect(errors).toEqual([]);
+}
+
+async function continueAsGuest(page: Page, name: string) {
+  await page.getByLabel('Seu nome').fill(name);
+  await button(page, 'Continuar como convidado').click();
+  await expect(page.getByLabel('Nome do grupo')).toBeVisible();
+}
+
+async function becomeGuestAndCreateGroup(page: Page, name: string) {
+  await continueAsGuest(page, name);
+  await button(page, 'Criar grupo').click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('button.sync')).toHaveText('Em dia', { timeout: 20000 });
+}
+
+test('dividir conta: centavos determinísticos e conversão em grupo real', async ({ page }) => {
+  await page.goto('/dividir-conta');
+  await expect(page).toHaveTitle(/Dividir conta entre amigos/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Dividir conta entre amigos');
+  await page.getByLabel('Valor total da conta (R$)').fill('100,00');
+  await page.getByLabel('Número de pessoas').fill('3');
+  await expect(result(page)).toContainText('R$ 33,34');
+  await expect(result(page)).toContainText('2 pessoas pagam R$ 33,33');
+  await result(page).getByRole('button', { name: /Criar grupo no Rachô/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await becomeGuestAndCreateGroup(page, 'Calculadora ' + randomUUID().slice(0, 6));
+  await expect(page.getByLabel('Outras pessoas')).toHaveCount(0);
+  await expect(page.getByText('Recebe R$ 66,66', { exact: true })).toBeVisible();
+  await expect(page.getByText('Conta compartilhada')).toBeVisible();
+});
+
+test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ page }) => {
+  await page.goto('/dividir-conta-restaurante');
+  await expect(page).toHaveTitle(/restaurante/);
+  const cards = page.locator('.item-card');
+  await cards.nth(0).getByLabel('Preço unitário (R$)').fill('60,00');
+  await cards.nth(0).getByLabel('Nome do item (opcional)').fill('Pizza');
+  await button(page, 'Adicionar item').click();
+  await cards.nth(1).getByLabel('Preço unitário (R$)').fill('12,00');
+  await cards.nth(1).getByLabel('Nome do item (opcional)').fill('Refri');
+  await cards.nth(1).getByRole('button', { name: 'Pessoa 2' }).click();
+  await cards.nth(1).getByRole('button', { name: 'Pessoa 3' }).click();
+  // 72,00 + 10% = 79,20; consumo Você 32, Pessoa 2 20, Pessoa 3 20; taxa proporcional 3,20 / 2,00 / 2,00.
+  await expect(result(page)).toContainText('R$ 79,20');
+  await expect(result(page)).toContainText('R$ 35,20');
+  await expect(result(page)).toContainText('R$ 22,00');
+  await result(page).getByRole('button', { name: /Criar grupo no Rachô/ }).click();
+  await continueAsGuest(page, 'Restaurante ' + randomUUID().slice(0, 6));
+  await expect(page.getByLabel('Outras pessoas')).toHaveValue('Pessoa 2, Pessoa 3');
+  await button(page, 'Criar grupo').click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.locator('button.sync')).toHaveText('Em dia', { timeout: 20000 });
+  await expect(page.getByText('Deve R$ 22,00', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('Recebe R$ 44,00', { exact: true })).toBeVisible();
+});
+
+test('calculadora de churrasco: lista de compras e custo por pessoa', async ({ page }) => {
+  await page.goto('/calculadora-de-churrasco');
+  await expect(result(page)).toContainText('R$ 54,96');
+  await expect(result(page)).toContainText('4 kg');
+  await expect(result(page)).toContainText('R$ 549,60');
+  await page.getByLabel('Pessoas').fill('12');
+  await expect(result(page)).toContainText('4,8 kg');
+  await result(page).getByRole('button', { name: /Criar grupo no Rachô/ }).click();
+  await continueAsGuest(page, 'Churras ' + randomUUID().slice(0, 6));
+  await expect(page.getByLabel('Nome do grupo')).toHaveValue('Churrasco');
+  await expect(page.getByLabel('Tipo')).toHaveValue('Churrasco');
+  await expect(page.getByLabel('Outras pessoas')).toHaveValue(/Pessoa 12/);
+});
+
+test('dividir aluguel: proporcional à renda e partes iguais', async ({ page }) => {
+  await page.goto('/dividir-aluguel');
+  await expect(result(page)).toContainText('Falta pouco');
+  await page.getByLabel('Renda mensal (R$)').nth(0).fill('5000');
+  await page.getByLabel('Renda mensal (R$)').nth(1).fill('3000');
+  await expect(result(page)).toContainText('R$ 1.812,50');
+  await expect(result(page)).toContainText('R$ 1.087,50');
+  await button(page, 'Partes iguais').click();
+  await expect(result(page)).toContainText('R$ 1.450,00');
+  await expect(result(page)).not.toContainText('R$ 1.812,50');
+});
+
+test('dividir viagem: orçamento por pessoa e por dia', async ({ page }) => {
+  await page.goto('/dividir-viagem');
+  await expect(result(page)).toContainText('R$ 2.030,00');
+  await expect(result(page)).toContainText('R$ 290,00');
+  await expect(result(page)).toContainText('R$ 8.120,00');
+  await page.getByLabel('Dias de viagem').fill('10');
+  await expect(result(page)).toContainText('R$ 3.600,00');
+});
+
+test('páginas de conteúdo e SEO básico por rota', async ({ page }) => {
+  const pages: [string, RegExp, RegExp][] = [
+    ['/alternativa-splitwise', /Alternativa ao Splitwise/, /jeito brasileiro/],
+    ['/ajuda', /Ajuda/, /Como usar o Rachô/],
+    ['/privacidade', /privacidade/i, /Privacidade no Rachô/],
+    ['/termos', /Termos de uso/, /Termos de uso do Rachô/],
+    ['/dividir-gastos-casal', /casal/i, /Dividir gastos do casal/],
+    ['/dividir-gastos-republica', /república/i, /Dividir gastos da república/],
+    ['/dividir-conta-por-item', /por item/i, /Dividir conta por item/],
+  ];
+  for (const [path, title, heading] of pages) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://racho.app.br' + path,
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content',
+      'https://racho.app.br' + path,
+    );
+  }
+});
+
+test('rota desconhecida volta para a página inicial', async ({ page }) => {
+  await page.goto('/rota-que-nao-existe');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Mais rolê');
+});
+
+test('navegação pública não gera erros de console', async ({ page }) => {
+  await noConsoleErrors(page, async () => {
+    for (const path of [
+      '/',
+      '/dividir-conta',
+      '/dividir-conta-restaurante',
+      '/dividir-conta-por-item',
+      '/calculadora-de-churrasco',
+      '/dividir-aluguel',
+      '/dividir-gastos-casal',
+      '/dividir-gastos-republica',
+      '/dividir-viagem',
+      '/alternativa-splitwise',
+      '/ajuda',
+      '/privacidade',
+      '/termos',
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    }
+  });
+});

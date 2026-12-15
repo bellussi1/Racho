@@ -31,12 +31,19 @@ class Cache extends Dexie{
  constructor(id:string){super('racho-'+id);this.version(1).stores({groups:'id',queue:'++seq,id'})}
 }
 class HttpError extends Error{constructor(public code:number,message:string){super(message)}}
+const browser=typeof window!=='undefined';
+function storedSession():Session|null{
+ if(!browser)return null;
+ try{return JSON.parse(localStorage.getItem('session')||'null')}catch{return null}
+}
 @Injectable({providedIn:'root'})
 export class Store{
- session=signal<Session|null>(JSON.parse(localStorage.getItem('session')||'null'));
- groups=signal<Group[]>([]); pending=signal(0); error=signal(''); offline=signal(!navigator.onLine); busy=signal(false);
+ session=signal<Session|null>(storedSession());
+ groups=signal<Group[]>([]); pending=signal(0); error=signal(''); offline=signal(browser?false:false); busy=signal(false);
  private db?:Cache; private retry=0; private next=0;
  constructor(){
+ if(!browser)return;
+ this.offline.set(!navigator.onLine);
  if(this.session())void this.open();
  window.addEventListener('online',()=>this.sync(true));
  window.addEventListener('offline',()=>this.offline.set(true));

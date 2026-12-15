@@ -1,0 +1,16 @@
+# Cabeçalhos para Cloudflare Pages (ou host equivalente que suporte _headers).
+# Ajuste connect-src se a API for publicada em outra origem (ex.: https://api.racho.app.br).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+
+# Service worker e HTML nunca devem ficar em cache longo no CDN.
+/ngsw-worker.js
+  Cache-Control: no-cache
+/ngsw.json
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache

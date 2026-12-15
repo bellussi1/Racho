@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage } from 'node:http';
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { z } from 'zod';
 import { checkChanges, Failure, requireThat, writeSchema, type Snapshot } from './validation';
@@ -220,7 +221,7 @@ export async function createApi(directory?: string) {
   await db.transaction(async (tx) => {
     await tx.exec('create table if not exists migrations(version int primary key)');
     if (!(await tx.query('select 1 from migrations where version=1')).rows.length) {
-      await tx.exec(await readFile('server/migrations/001.sql', 'utf8'));
+      await tx.exec(await readFile(fileURLToPath(new URL('./migrations/001.sql', import.meta.url)), 'utf8'));
       await tx.exec('insert into migrations values(1)');
     }
   });

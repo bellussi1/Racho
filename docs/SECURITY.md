@@ -16,6 +16,15 @@ O servidor limita a 600 requisições/minuto e 24 tentativas de conta ou login p
 - PUT recebe a versão base, um UUID de operação e o grupo. A transação confere a versão e grava o estado junto de uma revisão integral. Repetir a mesma operação e corpo retorna a revisão original. Divergência produz 409. O papel da API não pode alterar revisões. Acesso administrativo ao arquivo continua capaz de modificar dados.
 - Limites técnicos por requisição de escrita incluem 2 MB, 500 pessoas e até 10 mil despesas e 10 mil acertos. A soma bruta é limitada ao intervalo seguro de inteiros. As revisões integrais têm custo crescente. Não há paginação nem compactação.
 
+## Superfície pública e frontend
+
+- As 13 páginas públicas (`/` + 12 rotas de calculadora/conteúdo) são pré-renderizadas e não acessam dados autenticados nem a API. Elas não incluem dados de grupos; grupos privados só existem após login e não são indexados (não há rotas públicas para grupos, convites ou perfil). `robots.txt` bloqueia `/api/`.
+- `SeoService` define canonical, Open Graph, Twitter e JSON-LD por rota; `SITE_URL` é um placeholder (`https://racho.app.br`) que precisa ser trocado pelo domínio real antes de publicar.
+- O service worker (`ngsw-config.json`) faz cache apenas de assets estáticos (JS/CSS/HTML/ícones/imagens); **não** cacheia `/api`. Dados offline vêm do IndexedDB (Dexie), apagado no logout.
+- `public/_headers` (Cloudflare Pages) define CSP restritiva (`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` porque o Angular injeta estilos de componente, `img-src 'self' data: blob:` para QR/downloads, `connect-src 'self'`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` e `Permissions-Policy`. Ajuste `connect-src` se a API for servida em outra origem. Esses cabeçalhos e a CSP ainda não foram validados em um deploy real.
+- `scripts/preview.mjs` adiciona `X-Content-Type-Options`/`Referrer-Policy`, cache longo apenas para arquivos com hash e `no-cache` para HTML; é uma ferramenta local, não um servidor de produção.
+- O QR Code (Pix e convite) é gerado no navegador via `qrcode` (helper `src/app/shared/qr.ts`); a chave Pix não é enviada à API nem logada. Evite registrar payloads Pix ou links de convite em logs/telemetria.
+
 ## Testes, backup e privacidade
 
 Execute `npx tsx --test server/api.test.ts` com Node 24.13 ou compatível. Os testes usam bancos descartáveis. O seed opcional exige servidor ativo e variáveis DEMO_LOGIN e DEMO_PASSWORD para uma conta nova, seguido de `npx tsx server/seed.ts`. Limpe as variáveis depois. Não use senhas reais.
@@ -25,3 +34,5 @@ Para backup local, pare a API, copie todo o diretório de dados para armazenamen
 O banco, o cache do navegador e a sessão local não têm criptografia própria no dispositivo. XSS e acesso ao perfil do navegador podem comprometê-los. Antes de lançamento público, revisar armazenamento de sessão, CSP, HTTPS, restrição de origens, retenção e exclusão de históricos e backups, revogação, segregação de ambientes, restauração, anexos privados e proteção de chaves Pix. Evitar dados financeiros em telemetria.
 
 Para o Brasil, mapear finalidades, bases legais e fornecedores, minimizar coleta, documentar prazos, atender direitos de titulares, planejar resposta a incidentes e revisar transferências internacionais com especialista. Ver [LGPD, especialmente arts. 6, 7, 18, 33, 46 e 48](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm). Não há garantia de conformidade.
+
+Pendências obrigatórias antes de lançamento público: exclusão automatizada de conta (hoje só existe logout com limpeza local e exportação), canal de contato e prazos de retenção, limpeza de sessões/convites expirados, rate limit distribuído por IP e conta, proteção contra credential stuffing, verificação de e-mail/recuperação de senha se o login local for mantido, anexos em bucket privado com URLs assinadas e teste real de restauração de backup. O rascunho de privacidade (`/privacidade`) e os termos (`/termos`) descrevem o comportamento atual e precisam de revisão jurídica.

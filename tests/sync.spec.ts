@@ -45,6 +45,7 @@ test('convite individual, conciliação offline, conflito e isolamento de grupos
 
   await a.getByRole('button',{name:'Convidar',exact:true}).click();
   await a.getByRole('button',{name:'Convidar '+friend}).click();
+  await expect(a.getByAltText('QR Code de convite')).toBeVisible();
   const invite=await a.getByLabel('Link de convite').inputValue();
   await a.getByRole('button',{name:'Fechar'}).click();
   const b=await browser.newPage({baseURL});

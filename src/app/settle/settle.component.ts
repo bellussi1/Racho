@@ -1,5 +1,6 @@
 import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { balances, money, parseMoney, pix, simplify } from '../../domain';
+import { qrDataUrl } from '../shared/qr';
 import type { Group, Settlement } from '../../model';
 
 @Component({
@@ -104,8 +105,7 @@ export class SettleComponent {
     try {
       const payload = pix(key, this.name(transfer.to), city, this.read());
       this.loading.set(true);
-      const qr = await import('qrcode');
-      const url = await qr.toDataURL(payload, { width: 300, margin: 4 });
+      const url = await qrDataUrl(payload, 300, 4);
       if (this.revision === revision && this.choice() === transfer)
         this.details.set({ payload, url });
     } catch (e) {

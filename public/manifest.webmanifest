@@ -1,0 +1,52 @@
+{
+  "name": "Rachô — Divida contas com amigos",
+  "short_name": "Rachô",
+  "description": "Divida despesas com amigos, casais e colegas, acerte por Pix e resolva as contas do rolê. Grátis, sem anúncios e sem cadastro obrigatório.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f8f9f3",
+  "theme_color": "#123d31",
+  "categories": ["finance", "productivity", "social"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dividir conta",
+      "short_name": "Dividir conta",
+      "description": "Calculadora rápida de divisão de conta",
+      "url": "/dividir-conta",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Abrir o Rachô",
+      "short_name": "Abrir",
+      "description": "Ir para os seus grupos",
+      "url": "/?comecar=1",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import {
   normalizePixKey,
   parseMoney,
   pix,
+  proportional,
   restaurant,
   simplify,
   split,
@@ -155,6 +156,12 @@ it('recognizes confirmed payments once and excludes reversed entries', () => {
 it('converts, schedules and formats without decimal drift', () => {
   expect(convert(15, '0,5')).toBe(8);
   expect(convert(1000, '5.6792')).toBe(5679);
+  expect(proportional(500, 1, 3)).toBe(167);
+  expect(proportional(1000, 1, 3)).toBe(333);
+  expect(proportional(5490, 4000, 1000)).toBe(21960);
+  expect(proportional(0, 999, 1000)).toBe(0);
+  expect(() => proportional(1, 1, 0)).toThrow();
+  expect(() => proportional(-1, 1, 1)).toThrow();
   expect(installments(100, 3)).toEqual([34, 33, 33]);
   expect(dueDate('2024-01-31', 1)).toBe('2024-02-29');
   expect(dueDate('2024-01-31', 2)).toBe('2024-03-31');

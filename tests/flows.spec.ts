@@ -8,7 +8,7 @@ function button(page:Page,name:string){
 
 async function synced(page:Page){
  await expect(page.getByRole('dialog')).toBeHidden();
- await expect(button(page,'Sincronizar')).toHaveText('Em dia',{timeout:20000});
+ await expect(page.locator('button.sync')).toHaveText('Em dia',{timeout:20000});
  await expect(page.getByRole('alert')).toHaveCount(0);
 }
 

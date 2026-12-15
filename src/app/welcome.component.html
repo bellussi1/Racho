@@ -17,4 +17,37 @@
 <div aria-live="polite">@if(result();as r){<small>{{r.extra?'Divisão exata':'Por pessoa'}}</small><strong [class.long]="r.extra">{{r.extra||r.label}}</strong>}@else{Confira o valor}</div>
 <button class="btn" aria-label="Criar grupo com este cálculo" [disabled]="!result()" (click)="calculate.emit(result()!)"><lucide-icon [img]="icons.ArrowRight"/></button></section>
 <section id="como"><h2>Como funciona</h2><div class="steps"><article><b>01 &nbsp; Junte a turma</b><p>Crie um grupo com os nomes das pessoas. Compartilhe um convite individual com quem quiser participar.</p></article><article><b>02 &nbsp; Anote o que rolou</b><p>Registre quem pagou e divida igualmente, por valor ou por item. Pode lançar até sem sinal depois de entrar.</p></article><article><b>03 &nbsp; Acerte por Pix</b><p>Confira os saldos, gere o código e pague no seu banco. Quem recebeu confirma o acerto no Rachô.</p></article></div></section>
-</main><footer>Rachô &nbsp; · &nbsp; <a href="/ajuda/">Ajuda</a> &nbsp; <a href="/privacidade/">Privacidade</a> &nbsp; <a href="/termos/">Termos</a></footer>
+</main>
+<footer>
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" routerLink="/"><img src="/logo.svg" alt="" width="41" height="41">rachô</a>
+      <p>Rachou a conta. Resolveu.</p>
+    </div>
+    <nav aria-label="Calculadoras de contas">
+      <b>Dividir contas</b>
+      <a routerLink="/dividir-conta">Dividir conta</a>
+      <a routerLink="/dividir-conta-restaurante">Conta de restaurante</a>
+      <a routerLink="/dividir-conta-por-item">Dividir conta por item</a>
+      <a routerLink="/calculadora-de-churrasco">Calculadora de churrasco</a>
+    </nav>
+    <nav aria-label="Calculadoras de casa e viagem">
+      <b>Casa e viagem</b>
+      <a routerLink="/dividir-aluguel">Dividir aluguel</a>
+      <a routerLink="/dividir-gastos-casal">Gastos do casal</a>
+      <a routerLink="/dividir-gastos-republica">Gastos da república</a>
+      <a routerLink="/dividir-viagem">Dividir viagem</a>
+    </nav>
+    <nav aria-label="Institucional">
+      <b>Rachô</b>
+      <a routerLink="/alternativa-splitwise">Alternativa ao Splitwise</a>
+      <a routerLink="/ajuda">Ajuda</a>
+      <a routerLink="/privacidade">Privacidade</a>
+      <a routerLink="/termos">Termos</a>
+    </nav>
+  </div>
+  <small class="foot-note"
+    >Rachô · Feito no Brasil · O Rachô não movimenta dinheiro: os acertos acontecem direto entre as
+    pessoas.</small
+  >
+</footer>
