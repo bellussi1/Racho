@@ -53,3 +53,54 @@ export function projectGroup(group: Group, userId: string): GroupProjection {
     })),
   };
 }
+
+export interface ProjectionIndex {
+  select(groups: Group[], userId: string): Map<string, GroupProjection>;
+  readonly stats: { recomputed: number; reused: number };
+  reset(): void;
+}
+
+type Projector = (group: Group, userId: string) => GroupProjection;
+
+/**
+ * Cache incremental por grupo: reutiliza a projeção quando a referência do
+ * grupo e o usuário não mudaram. O Store preserva a referência de grupos
+ * inalterados (inclusive entre polls e alterações locais pendentes), então
+ * apenas o grupo alterado recalcula o ledger.
+ */
+export function createProjectionIndex(project: Projector = projectGroup): ProjectionIndex {
+  const cache = new Map<string, { group: Group; userId: string; projection: GroupProjection }>();
+  let recomputed = 0;
+  let reused = 0;
+  return {
+    select(groups, userId) {
+      const result = new Map<string, GroupProjection>();
+      const alive = new Set<string>();
+      for (const group of groups) {
+        alive.add(group.id);
+        const cached = cache.get(group.id);
+        if (cached && cached.group === group && cached.userId === userId) {
+          result.set(group.id, cached.projection);
+          reused++;
+        } else {
+          const projection = project(group, userId);
+          cache.set(group.id, { group, userId, projection });
+          result.set(group.id, projection);
+          recomputed++;
+        }
+      }
+      for (const id of cache.keys()) {
+        if (!alive.has(id)) cache.delete(id);
+      }
+      return result;
+    },
+    get stats() {
+      return { recomputed, reused };
+    },
+    reset() {
+      cache.clear();
+      recomputed = 0;
+      reused = 0;
+    },
+  };
+}

@@ -4,7 +4,8 @@ import { performance } from 'node:perf_hooks';
 
 import type { Expense, Group, Person } from '../src/model';
 import { balances, simplify } from '../src/domain';
-import { projectGroup } from '../src/app/core/state/projections';
+import { filterActivity, recentActivity } from '../src/app/core/state/activity';
+import { createProjectionIndex, projectGroup } from '../src/app/core/state/projections';
 
 function makeGroup(peopleCount: number, expenseCount: number): Group {
   const people: Person[] = Array.from({ length: peopleCount }, (_, i) => ({
@@ -84,6 +85,40 @@ const cases = [
   { people: 100, expenses: 10000 },
 ];
 
+const groups = Array.from({ length: 100 }, (_, index) => ({
+  ...makeGroup(5, 50),
+  id: 'g' + index,
+  name: 'Grupo ' + index,
+}));
+const index = createProjectionIndex();
+const startInitial = performance.now();
+index.select(groups, 'user-0');
+const initialMs = Number((performance.now() - startInitial).toFixed(2));
+const initialStats = { ...index.stats };
+const changedGroup = {
+  ...groups[0]!,
+  expenses: [
+    ...groups[0]!.expenses,
+    { ...groups[0]!.expenses[0]!, id: 'local-extra', title: 'Alteração local pendente' },
+  ],
+};
+const changedGroups = [changedGroup, ...groups.slice(1)];
+const startChange = performance.now();
+index.select(changedGroups, 'user-0');
+const oneChangeMs = Number((performance.now() - startChange).toFixed(2));
+const afterChange = { ...index.stats };
+
+const bigGroup = makeGroup(20, 10000);
+const recentRun = measure('5 recentes', () =>
+  recentActivity([bigGroup], 5).reduce((sum, row) => sum + row.e.total, 0),
+);
+const fullRun = measure('histórico completo', () =>
+  filterActivity([bigGroup], '').reduce((sum, row) => sum + row.e.total, 0),
+);
+const searchRun = measure('busca pontual', () =>
+  filterActivity([bigGroup], 'despesa 9999').reduce((sum, row) => sum + row.e.total, 0),
+);
+
 console.log(
   JSON.stringify(
     {
@@ -103,6 +138,21 @@ console.log(
           ledgerCalls: { old: people + 3, new: 1 },
         };
       }),
+      incrementalProjections: {
+        groups: 100,
+        expensesPerGroup: 50,
+        initialMs,
+        initialRecomputed: initialStats.recomputed,
+        afterOneLocalChangeMs: oneChangeMs,
+        recomputedOnChange: afterChange.recomputed - initialStats.recomputed,
+        reusedOnChange: afterChange.reused - initialStats.reused,
+      },
+      activity: {
+        expenses: 10000,
+        recent5Ms: recentRun.ms,
+        fullSortedMs: fullRun.ms,
+        searchOneMs: searchRun.ms,
+      },
     },
     null,
     2,

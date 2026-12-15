@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Expense, Group } from '../../../model';
-import { projectGroup } from './projections';
+import { createProjectionIndex, projectGroup } from './projections';
 
 const people = [
   { id: 'a', name: 'Ana', userId: 'user-a' },
@@ -68,5 +68,46 @@ describe('projectGroup', () => {
     expect(result.meId).toBe('');
     expect(result.myBalance).toBe(0);
     expect(result.balanceRows.every((row) => !row.isMe)).toBe(true);
+  });
+});
+
+describe('createProjectionIndex', () => {
+  it('reutiliza projeções de grupos inalterados e recalcula só o grupo novo', () => {
+    const first = group();
+    const second = { ...group(), id: 'g2', name: 'Viagem' };
+    const index = createProjectionIndex();
+    const initial = index.select([first, second], 'user-a');
+    expect(index.stats).toEqual({ recomputed: 2, reused: 0 });
+    expect(initial.get('g1')?.myBalance).toBe(4000);
+
+    const nextFirst = {
+      ...first,
+      expenses: [
+        expense,
+        {
+          ...expense,
+          id: 'e2',
+          title: 'Táxi',
+          total: 1000,
+          paid: { b: 1000 },
+          shares: { a: 1000 },
+        },
+      ],
+    };
+    const next = index.select([nextFirst, second], 'user-a');
+    expect(index.stats).toEqual({ recomputed: 3, reused: 1 });
+    expect(next.get('g1')?.myBalance).toBe(3000);
+    expect(next.get('g2')).toBe(initial.get('g2'));
+  });
+
+  it('recalcula todos quando o usuário muda e limpa grupos removidos', () => {
+    const first = group();
+    const index = createProjectionIndex();
+    index.select([first], 'user-a');
+    index.select([first], 'user-b');
+    expect(index.stats).toEqual({ recomputed: 2, reused: 0 });
+    index.select([], 'user-b');
+    index.select([{ ...first, id: 'g1' }], 'user-b');
+    expect(index.stats).toEqual({ recomputed: 3, reused: 0 });
   });
 });

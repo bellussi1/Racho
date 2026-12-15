@@ -122,16 +122,37 @@ export class Store {
   private async open() {
     this.db?.close();
     this.db = new Cache(this.session()!.userId);
-    await this.refresh(this.db);
+    const groups = await this.db.groups.toArray();
+    const pending = await this.db.queue.count();
+    if (this.db) {
+      this.groups.set(groups);
+      this.pending.set(pending);
+    }
     await this.sync(true);
   }
-  private async refresh(db: Cache) {
-    const groups = await db.groups.toArray(),
-      n = await db.queue.count();
-    if (db === this.db) {
-      this.groups.set(groups);
-      this.pending.set(n);
+  private replaceGroup(group: Group): void {
+    const current = this.groups();
+    const index = current.findIndex((item) => item.id === group.id);
+    if (index < 0) {
+      this.groups.set([...current, group]);
+      return;
     }
+    if (current[index] === group) return;
+    const next = current.slice();
+    next[index] = group;
+    this.groups.set(next);
+  }
+  private removeGroup(id: string): void {
+    const current = this.groups();
+    if (current.some((group) => group.id === id)) {
+      this.groups.set(current.filter((group) => group.id !== id));
+    }
+  }
+  private setGroups(next: Group[]): void {
+    const current = this.groups();
+    if (current.length === next.length && current.every((group, index) => group === next[index]))
+      return;
+    this.groups.set(next);
   }
   async logout() {
     if (this.pending() || this.busy()) throw Error('Espere a sincronização antes de sair.');
@@ -153,18 +174,20 @@ export class Store {
   async join(token: string) {
     const group = await this.api<Group>('join', { token });
     await this.db!.groups.put(group);
-    await this.refresh(this.db!);
+    this.replaceGroup(group);
     return group;
   }
   async save(group: Group, base?: Group) {
     const db = this.db!;
+    let next = group;
     await db.transaction('rw', db.groups, db.queue, async () => {
       const current = await db.groups.get(group.id);
-      if (current && base && !same(base, current)) group = reconcile(base, group, current);
-      await db.queue.add({ id: group.id, group, base: current ?? group, operationId: uuid() });
-      await db.groups.put(group);
+      if (current && base && !same(base, current)) next = reconcile(base, group, current);
+      await db.queue.add({ id: next.id, group: next, base: current ?? next, operationId: uuid() });
+      await db.groups.put(next);
     });
-    await this.refresh(db);
+    this.replaceGroup(next);
+    this.pending.set(await db.queue.count());
     void this.sync(true);
   }
   async discard(id: string) {
@@ -177,7 +200,9 @@ export class Store {
       if (group) await db.groups.put(group);
       else await db.groups.delete(id);
     });
-    await this.refresh(db);
+    if (group) this.replaceGroup(group);
+    else this.removeGroup(id);
+    this.pending.set(await db.queue.count());
     await this.sync(true);
   }
   failedId = signal('');
@@ -188,9 +213,23 @@ export class Store {
     this.failedId.set('');
     let id = '';
     try {
-      const remote = new Map((await this.api<Group[]>('groups')).map((g) => [g.id, g]));
+      const previous = new Map(this.groups().map((group) => [group.id, group]));
+      const jobs = await db.queue.toArray();
+      const pendingAtStart = new Set(jobs.map((job) => job.id));
+      const remote = new Map<string, Group>();
+      for (const incoming of await this.api<Group[]>('groups')) {
+        const prev = previous.get(incoming.id);
+        // Versão igual e sem alteração local pendente => snapshot imutável: preserva a referência.
+        remote.set(
+          incoming.id,
+          prev && !pendingAtStart.has(incoming.id) && prev.version === incoming.version
+            ? prev
+            : incoming,
+        );
+      }
       this.offline.set(false);
-      for (const job of await db.queue.toArray()) {
+      const persisted = new Set<string>();
+      for (const job of jobs) {
         id = job.id;
         let current = remote.get(id);
         const put = (group: Group, operationId: string) =>
@@ -217,19 +256,39 @@ export class Store {
         remote.set(id, current && current.version > saved.version ? current : saved);
         await db.transaction('rw', db.queue, db.groups, async () => {
           await db.queue.delete(job.seq!);
-          if (!(await db.queue.where('id').equals(id).count()))
+          if (!(await db.queue.where('id').equals(id).count())) {
             await db.groups.put(remote.get(id)!);
+            persisted.add(id);
+          }
         });
       }
       id = '';
+      const pendingJobs = await db.queue.toArray();
+      const pendingIds = new Set(pendingJobs.map((job) => job.id));
+      const latest = new Map(this.groups().map((group) => [group.id, group]));
+      const next: Group[] = [];
       await db.transaction('rw', db.queue, db.groups, async () => {
-        const pending = new Set((await db.queue.toArray()).map((j) => j.id));
-        for (const g of await db.groups.toArray())
-          if (!remote.has(g.id) && !pending.has(g.id)) await db.groups.delete(g.id);
-        for (const group of remote.values())
-          if (!pending.has(group.id) && (await db.groups.get(group.id))?.version !== group.version)
-            await db.groups.put(group);
+        for (const groupId of latest.keys()) {
+          if (!remote.has(groupId) && !pendingIds.has(groupId)) await db.groups.delete(groupId);
+        }
+        for (const [groupId, remoteGroup] of remote) {
+          if (pendingIds.has(groupId)) {
+            const local = latest.get(groupId);
+            if (local) next.push(local);
+            continue;
+          }
+          const old = latest.get(groupId);
+          if (!persisted.has(groupId) && (!old || old.version !== remoteGroup.version)) {
+            await db.groups.put(remoteGroup);
+          }
+          next.push(remoteGroup);
+        }
+        for (const [groupId, local] of latest) {
+          if (!remote.has(groupId) && pendingIds.has(groupId)) next.push(local);
+        }
       });
+      this.setGroups(next);
+      this.pending.set(pendingJobs.length);
       this.error.set('');
       this.retry = this.next = 0;
     } catch (e) {
@@ -245,8 +304,7 @@ export class Store {
         this.error.set(e instanceof Error ? e.message : 'Falha na sincronização');
       }
     } finally {
-      if (db === this.db) await this.refresh(db);
-      this.busy.set(false);
+      if (db === this.db) this.busy.set(false);
     }
   }
 }
