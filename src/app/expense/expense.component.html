@@ -1,0 +1,186 @@
+@let method = form.controls.method.value;
+@let result = preview().result;
+<div class="headline">
+  <div>
+    <small>{{ group().name }}</small>
+    <h2>{{ expense() ? 'Editar despesa' : 'Nova despesa' }}</h2>
+  </div>
+  <button type="button" (click)="cancel.emit()" aria-label="Fechar">
+    <lucide-icon [img]="icons.X" [size]="20" />
+  </button>
+</div>
+<form [formGroup]="form" (ngSubmit)="save()" (input)="resetWarnings()">
+  @if (method !== 'items') {
+    <label class="amount"
+      >R$
+      <input
+        formControlName="amount"
+        inputmode="decimal"
+        placeholder="0,00"
+        aria-label="Valor em reais"
+        autofocus
+      />
+    </label>
+  }
+  <label
+    >Descrição
+    <input formControlName="title" placeholder="Ex. Pizza de sexta" maxlength="160" />
+  </label>
+  <div class="pair">
+    <label
+      >Quem pagou?
+      <select formControlName="payer">
+        @for (p of group().people; track p.id) {
+          <option [value]="p.id">{{ p.name }}{{ p.id === me() ? ' (você)' : '' }}</option>
+        }
+        <option value="multiple">Várias pessoas</option>
+        <option value="individual">Cada um pagou sua parte</option>
+      </select>
+    </label>
+    <label
+      >Como dividir?
+      <select formControlName="method">
+        <option value="equal">Igualmente</option>
+        <option value="exact">Valores exatos</option>
+        <option value="percent">Porcentagem</option>
+        <option value="weights">Pesos ou cotas</option>
+        <option value="items">Por item · Comanda</option>
+      </select>
+    </label>
+  </div>
+  @if (form.controls.payer.value === 'multiple') {
+    <div class="block">
+      @for (row of rows.controls; track row; let i = $index) {
+        <label class="line"
+          >{{ group().people[i].name }} pagou
+          <input inputmode="decimal" [formControl]="row.controls.paid" placeholder="R$ 0,00" />
+        </label>
+      }
+    </div>
+  }
+  @if (method === 'items') {
+    @for (item of items.controls; track item; let i = $index) {
+      <div [formGroup]="item" class="block">
+        <div class="line">
+          <b>Item {{ i + 1 }}</b>
+          <button
+            type="button"
+            (click)="items.removeAt(i)"
+            [attr.aria-label]="'Remover item ' + (i + 1)"
+          >
+            <lucide-icon [img]="icons.Trash2" [size]="17" />
+          </button>
+        </div>
+        <input
+          formControlName="name"
+          [attr.aria-label]="'Nome do item ' + (i + 1)"
+          placeholder="Ex. Porção de fritas"
+          maxlength="120"
+        />
+        <div class="pair">
+          <label
+            >Quantidade<input formControlName="quantity" maxlength="5" inputmode="numeric"
+          /></label>
+          <label
+            >Preço unitário<input formControlName="unit" inputmode="decimal" placeholder="R$ 0,00"
+          /></label>
+        </div>
+        <b>Quem consumiu?</b>
+        <div class="chips">
+          @for (p of group().people; track p.id) {
+            @let selected = item.controls.people.value.includes(p.id);
+            <button type="button" [attr.aria-pressed]="selected" (click)="toggle(i, p.id)">
+              @if (selected) {
+                <lucide-icon [img]="icons.Check" [size]="15" />
+              }
+              {{ p.name }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    <button type="button" class="add" [disabled]="items.length >= 500" (click)="addItem()">
+      <lucide-icon [img]="icons.Plus" [size]="18" />Adicionar item
+    </button>
+    <div class="pair">
+      <label
+        >Taxas e gorjeta<input formControlName="extra" inputmode="decimal" placeholder="R$ 0,00"
+      /></label>
+      <label
+        >Desconto<input formControlName="discount" inputmode="decimal" placeholder="R$ 0,00"
+      /></label>
+    </div>
+    <small>Os acréscimos e descontos são proporcionais ao consumo.</small>
+    <strong class="line"
+      >Total da comanda <span>{{ result ? money(result.total) : '—' }}</span></strong
+    >
+  }
+  @if (method === 'weights') {
+    <small>Use cotas, noites ou renda. Deixe em branco para isentar.</small>
+  }
+  <div>
+    @for (row of rows.controls; track row; let i = $index) {
+      @let p = group().people[i];
+      <div class="line">
+        @if (method === 'equal') {
+          <label class="check"
+            ><input type="checkbox" [formControl]="row.controls.included" />{{ p.name }}</label
+          >
+        } @else {
+          <span>{{ p.name }}</span>
+          @if (method !== 'items') {
+            <input
+              [attr.aria-label]="
+                p.name +
+                ' · ' +
+                (method === 'exact' ? 'Valor' : method === 'percent' ? 'Porcentagem' : 'Peso')
+              "
+              inputmode="decimal"
+              [formControl]="
+                method === 'exact'
+                  ? row.controls.exact
+                  : method === 'percent'
+                    ? row.controls.percent
+                    : row.controls.weight
+              "
+              [placeholder]="method === 'exact' ? 'R$ 0,00' : method === 'percent' ? '0%' : '0'"
+            />
+          }
+        }
+        @if (method !== 'exact') {
+          <b>{{ result ? money(result.shares[p.id] || 0) : '—' }}</b>
+        }
+      </div>
+    }
+  </div>
+  @if (
+    !error() &&
+    !result &&
+    (attempted() || form.dirty) &&
+    (method === 'items' || form.controls.amount.value)
+  ) {
+    <small aria-live="polite">{{ preview().message }}</small>
+  }
+  <details>
+    <summary>{{ form.controls.category.value }} · Data e detalhes</summary>
+    <div class="block">
+      <label
+        >Categoria<select formControlName="category">
+          @for (cat of categories; track cat) {
+            <option>{{ cat }}</option>
+          }
+        </select></label
+      >
+      <label>Data e hora<input type="datetime-local" formControlName="date" /></label>
+      <label
+        >Observações<textarea formControlName="notes" rows="2" maxlength="2000"></textarea>
+      </label>
+    </div>
+  </details>
+  @if (error()) {
+    <div role="alert">{{ error() }}</div>
+  }
+  <button class="submit" type="submit">
+    {{ duplicate() ? 'Salvar mesmo assim' : expense() ? 'Salvar alterações' : 'Salvar despesa' }}
+  </button>
+</form>

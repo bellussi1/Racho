@@ -1,0 +1,68 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+header {
+  justify-content: space-between;
+}
+.close {
+  font-size: 1.5rem;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+details {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0 14px;
+}
+details .stack {
+  padding-bottom: 16px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 14px 0;
+}
+img {
+  justify-self: center;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.5;
+}
+article {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+article small {
+  margin: 4px 0 10px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.actions button {
+  flex: 1 1 auto;
+  white-space: normal;
+}
+input,
+select,
+label {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}

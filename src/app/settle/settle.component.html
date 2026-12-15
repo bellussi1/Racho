@@ -1,0 +1,114 @@
+<div class="stack">
+  <header class="row">
+    <h2>Acertar contas</h2>
+    <button class="soft close" type="button" aria-label="Fechar" (click)="cancel.emit()">×</button>
+  </header>
+  @if (choice(); as transfer) {
+    <label
+      >Quem paga para quem
+      <select
+        [value]="index() < 0 ? 0 : index()"
+        (change)="index.set(+$any($event.target).value); reset()"
+      >
+        @for (o of options(); track $index) {
+          <option [value]="$index" [selected]="$index === index()">
+            {{ name(o.from) }} → {{ name(o.to) }} · {{ money(o.amount) }}
+          </option>
+        }
+      </select>
+    </label>
+    <label
+      >Valor do acerto (R$)
+      <input
+        inputmode="decimal"
+        [value]="amount()"
+        (input)="amount.set($any($event.target).value); reset()"
+      />
+    </label>
+    <small
+      >Até {{ money(transfer.amount) }}. A sugestão compensa os saldos do grupo e reserva os
+      pagamentos pendentes.</small
+    >
+    @for (recipient of [transfer.to]; track recipient) {
+      <details (toggle)="!panel.open && reset()" #panel>
+        <summary>Gerar Pix para {{ name(recipient) }}</summary>
+        <div class="stack">
+          <label
+            >Chave Pix de {{ name(recipient) }}
+            <input
+              #key
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              (input)="reset()"
+            />
+          </label>
+          <label
+            >Cidade do recebedor
+            <input #city autocomplete="off" (input)="reset()" />
+          </label>
+          <button
+            type="button"
+            class="soft"
+            [disabled]="loading()"
+            (click)="generate(key.value, city.value)"
+          >
+            {{ loading() ? 'Gerando…' : 'Gerar QR Code' }}
+          </button>
+          @if (details(); as qr) {
+            <img [src]="qr.url" alt="QR Code Pix do acerto" width="220" height="220" />
+            <label
+              >Pix Copia e Cola<input
+                readonly
+                [value]="qr.payload"
+                (focus)="$any($event.target).select()"
+            /></label>
+            <button class="soft" type="button" (click)="copy(qr.payload)">Copiar Pix</button>
+            <button class="soft" type="button" (click)="sharePix(qr.payload)">
+              Compartilhar Pix pelo WhatsApp
+            </button>
+          }
+          <small
+            >O Rachô não salva a chave. Confira o nome e o valor no banco antes de pagar.</small
+          >
+        </div>
+      </details>
+    }
+    <div class="actions">
+      @if (represents(transfer.from)) {
+        <button type="button" class="btn" (click)="declare()">Registrar pagamento</button>
+      }
+      <button type="button" class="soft" (click)="share()">Lembrar pelo WhatsApp</button>
+    </div>
+    <small
+      >O registro não envia dinheiro. O saldo muda quando o recebedor confirmar. O administrador
+      representa convidados sem conta.</small
+    >
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+  } @else {
+    <p>Não há novos acertos sugeridos.</p>
+  }
+  @if (history().length) {
+    <h3>Histórico de acertos</h3>
+    @for (s of history(); track s.id) {
+      <article>
+        <strong>{{ name(s.from) }} → {{ name(s.to) }} · {{ money(s.amount) }}</strong>
+        <small
+          >{{ status[s.status] }} · {{ displayDate(s.date) }}</small
+        >
+        <div class="actions">
+          @if (s.status === 'pending' && represents(s.to)) {
+            <button type="button" class="btn" (click)="change(s, 'confirmed')">
+              Confirmar recebimento
+            </button>
+            <button type="button" class="soft" (click)="change(s, 'disputed')">Contestar</button>
+          } @else if (s.status === 'confirmed' && represents(s.from)) {
+            <button type="button" class="soft" (click)="change(s, 'reversed')">Reverter</button>
+          }
+        </div>
+      </article>
+    }
+  }
+</div>

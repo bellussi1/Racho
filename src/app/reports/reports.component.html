@@ -1,0 +1,80 @@
+<section class="stack" aria-label="Resumo de despesas">
+  @if (active().length) {
+    <label
+      >Período
+      <select [value]="period()" (change)="period.set($any($event.target).value); copied.set('')">
+        <option value="">Todo o período</option>
+        @for (m of months(); track m) {
+          <option [value]="m">{{ month(m) }}</option>
+        }
+      </select>
+    </label>
+    <div>
+      <small>Despesas do grupo</small>
+      <strong class="total">{{ money(total()) }}</strong>
+      @if (change() !== null) {
+        <small>{{
+          change() === 0
+            ? 'Mesmo valor do mês anterior'
+            : money(change()!) + ' em relação ao mês anterior'
+        }}</small>
+      }
+    </div>
+    @if (group().budget; as budget) {
+      <div>
+        <strong>Orçamento do grupo · {{ money(budget) }}</strong>
+        <progress
+          aria-label="Orçamento utilizado em todo o período"
+          [max]="budget"
+          [value]="allTime()"
+        ></progress>
+        <small
+          >{{ budgetLeft() >= 0 ? 'Disponível' : 'Acima do orçamento' }} em todo o período ·
+          {{ money(budgetLeft() >= 0 ? budgetLeft() : -budgetLeft()) }}</small
+        >
+      </div>
+    }
+    <div>
+      <h3>Por categoria</h3>
+      @for (category of categories(); track category[0]) {
+        <div class="pair">
+          <span>{{ category[0] }}</span
+          ><strong>{{ money(category[1]) }}</strong>
+        </div>
+        <progress [attr.aria-label]="category[0]" [value]="category[1]" [max]="total()"></progress>
+      }
+    </div>
+    <div>
+      <h3>Por pessoa</h3>
+      @for (person of people(); track person.id) {
+        <article>
+          <strong>{{ person.name }}{{ person.id === me() ? ' (você)' : '' }}</strong>
+          <div class="pair">
+            Consumo <b>{{ money(person.consumed) }}</b>
+          </div>
+          <div class="pair">
+            Pago em despesas <span>{{ money(person.paid) }}</span>
+          </div>
+          @if (person.advanced) {
+            <div class="pair">
+              Adiantado <span>{{ money(person.advanced) }}</span>
+            </div>
+          }
+        </article>
+      }
+      <small
+        >O adiantamento é o que a pessoa pagou além do próprio consumo no período. Os acertos não
+        entram neste relatório.</small
+      >
+    </div>
+    <button type="button" class="soft" (click)="copy()">Copiar resumo por categoria</button>
+    @if (copied()) {
+      <small role="status">{{ copied() }}</small>
+    }
+    @if (copied().startsWith('Selecione')) {
+      <textarea aria-label="Resumo por categoria" readonly [value]="summary()"></textarea>
+    }
+  } @else {
+    <p>Adicione uma despesa para ver o consumo por pessoa e por categoria.</p>
+  }
+</section>

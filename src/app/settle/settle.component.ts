@@ -1,0 +1,155 @@
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { balances, money, parseMoney, pix, simplify } from '../../domain';
+import type { Group, Settlement } from '../../model';
+
+@Component({
+  selector: 'app-settle',
+  templateUrl: './settle.component.html',
+  styleUrl: './settle.component.scss',
+})
+export class SettleComponent {
+  group = input.required<Group>();
+  me = input.required<string>();
+  saved = output<Settlement>();
+  cancel = output<void>();
+  money = money;
+  displayDate(value: string) {
+    if(value.length===10) return value.split('-').reverse().join('/');
+    return new Date(value).toLocaleDateString('pt-BR');
+  }
+  status = {
+    pending: 'A confirmar',
+    confirmed: 'Confirmado',
+    disputed: 'Contestado',
+    reversed: 'Revertido',
+  };
+  history = computed(() => [...this.group().settlements].reverse());
+  options = computed(() => {
+    const net = balances(this.group());
+    // Reserve pending amounts for suggestions only. Never change the posted balance.
+    for (const s of this.history()) {
+      if (s.status !== 'pending') continue;
+      const reserved = Math.max(0, Math.min(s.amount, -net[s.from], net[s.to]));
+      net[s.from] += reserved;
+      net[s.to] -= reserved;
+    }
+    return simplify(net).sort(
+      (a, b) => Number(b.from === this.me()) - Number(a.from === this.me()),
+    );
+  });
+  index = linkedSignal(() =>
+    this.options().findIndex((o) => this.represents(o.from) || o.to === this.me()),
+  );
+  choice = computed(() => this.options()[this.index() < 0 ? 0 : this.index()]);
+  amount = linkedSignal(() => {
+    const cents = this.choice()?.amount;
+    return cents ? money(cents).replace('R$ ', '') : '';
+  });
+  details = linkedSignal<{ payload: string; url: string } | null>(() => {
+    this.choice();
+    return null;
+  });
+  message = signal('');
+  loading = signal(false);
+  private revision = 0;
+  name(id: string) {
+    return this.group().people.find((p) => p.id === id)?.name ?? '';
+  }
+  represents(id: string) {
+    const people = this.group().people;
+    const person = people.find((p) => p.id === id);
+    const actor = people.find((p) => p.id === this.me())?.userId;
+    return !!person && !!actor && (person.userId ?? this.group().ownerId) === actor;
+  }
+  reset() {
+    this.revision++;
+    this.loading.set(false);
+    this.details.set(null);
+    this.message.set('');
+  }
+  private read() {
+    const amount = parseMoney(this.amount());
+    if (!amount || amount > this.choice().amount)
+      throw Error('Informe um valor positivo até o saldo sugerido.');
+    return amount;
+  }
+  private error(e: unknown) {
+    this.message.set(e instanceof Error ? e.message : 'Não foi possível concluir.');
+  }
+  declare() {
+    try {
+      const { from, to } = this.choice();
+      if (!this.represents(from)) return;
+      this.saved.emit({
+        id: crypto.randomUUID(),
+        from,
+        to,
+        amount: this.read(),
+        date: new Date().toISOString(),
+        status: 'pending',
+      });
+    } catch (e) {
+      this.error(e);
+    }
+  }
+  change(s: Settlement, status: Settlement['status']) {
+    if (status === 'reversed' && !confirm('Reverter este pagamento? O valor voltará ao saldo.'))
+      return;
+    this.saved.emit({ ...s, status });
+  }
+  async generate(key: string, city: string) {
+    this.reset();
+    const revision = this.revision;
+    const transfer = this.choice();
+    try {
+      const payload = pix(key, this.name(transfer.to), city, this.read());
+      this.loading.set(true);
+      const qr = await import('qrcode');
+      const url = await qr.toDataURL(payload, { width: 300, margin: 4 });
+      if (this.revision === revision && this.choice() === transfer)
+        this.details.set({ payload, url });
+    } catch (e) {
+      if (this.revision === revision) this.error(e);
+    } finally {
+      if (this.revision === revision) this.loading.set(false);
+    }
+  }
+  async copy(payload: string) {
+    try {
+      await navigator.clipboard.writeText(payload);
+      this.message.set('Pix copiado.');
+    } catch {
+      this.message.set('Selecione e copie o código manualmente.');
+    }
+  }
+  sharePix(payload: string) {
+    if (confirm('Abrir o WhatsApp com o código Pix? A chave e o valor estarão visíveis no link.'))
+      window.open(
+        'https://wa.me/?text=' + encodeURIComponent(payload),
+        '_blank',
+        'noopener,noreferrer',
+      );
+  }
+  share() {
+    try {
+      const { from, to } = this.choice();
+      const text =
+        'Oi, ' +
+        this.name(from) +
+        '! O acerto de ' +
+        this.group().name +
+        ' ficou em ' +
+        money(this.read()) +
+        ' para ' +
+        this.name(to) +
+        '. Quando pagar, avise no Rachô.';
+      window.open(
+        'https://wa.me/?text=' + encodeURIComponent(text),
+        '_blank',
+        'noopener,noreferrer',
+      );
+    } catch (e) {
+      this.error(e);
+    }
+  }
+}
