@@ -167,20 +167,22 @@ Rachô quando o pipeline existir.
 - **Não ensaiado:** o procedimento de recuperação de desastre do D1 ainda não foi testado de ponta
   a ponta nesta sessão.
 
-## 9. Custos estimados de infraestrutura (referências; conferir valores atuais)
+## 9. Custos — regra: somente planos gratuitos
 
-| Item                                      | Estimativa                                        | Observação                                                                 |
-| ----------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
-| Cloudflare Pages (frontend estático)      | US$ 0 no plano Free                               | Suficiente para o tráfego inicial; domínio próprio incluso.                |
-| Supabase (Postgres/Auth/Storage/Realtime) | US$ 0 no Free; ~US$ 25/mês no Pro                 | Free pausa projetos inativos e tem limites; Pro recomendado para produção. |
-| Cloudflare Workers                        | US$ 0 até a cota diária; ~US$ 5/mês no plano pago | API intermediária se adotada.                                              |
-| Domínio `.com.br`                         | ~R$ 40–60/ano                                     | Verificar registro.br.                                                     |
-| VPS pequena (alternativa à API)           | ~US$ 5–10/mês                                     | Precisaria de TLS, backup e monitoramento.                                 |
-| Apple Developer Program                   | ~US$ 99/ano                                       | Necessário para App Store.                                                 |
-| Google Play Console                       | ~US$ 25 único                                     | Verificar valor atual.                                                     |
+| Item                                             | Plano                                          | Custo           | Limites / observações                                                                                                                                                                               |
+| ------------------------------------------------ | ---------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloudflare Workers (frontend + API `/api/*`)     | Workers Free                                   | US$ 0           | 100.000 req/dia, 10 ms CPU/invocação; assets estáticos livres e ilimitados.                                                                                                                         |
+| Cloudflare D1 (produção atual)                   | D1 Free                                        | US$ 0           | 5M linhas lidas/dia, 100k escritas/dia, 5 GB, 10 bancos.                                                                                                                                            |
+| Cloudflare Hyperdrive (quando ligar ao Supabase) | Incluído no Workers Free                       | US$ 0           | 100.000 queries de banco/dia; excedente falha no Free (não cobra).                                                                                                                                  |
+| Cloudflare Workers Logs/Traces                   | Observability Free                             | US$ 0           | 0,5 GB/dia de ingestão e retenção de 7 dias; acima disso para de ingerir, sem cobrança.                                                                                                             |
+| Supabase (`Racho`)                               | Free                                           | US$ 0           | 500 MB de banco, 5 GB egress, 50k MAU, 1 GB Storage, 500k Edge Function invocations, 2M mensagens/200 conexões Realtime; sem backups/PITR; **pausa após 1 semana sem atividade** (despausa grátis). |
+| Domínio `racho.bellussi.dev`                     | subdomínio da zona `bellussi.dev` já existente | US$ 0 adicional | Registro/renovação do domínio raiz é externo ao Cloudflare.                                                                                                                                         |
 
-Meta comercial inicial: ~R$ 300/mês de lucro operacional com custo fixo mínimo. Isso exige manter
-infra no plano gratuito ou muito barato e validar disposição a pagar antes de contratar Pro.
+Não contratar: Workers Paid (US$ 5/mês), Supabase Pro (US$ 25/mês), IPv4 add-on, PITR, Read Replicas,
+Custom Domain add-on, Image Transformations ou Advanced MFA por telefone. Backups são feitos por
+exportação gratuita (`wrangler d1 export` / `supabase db dump`). No Supabase Free, se o projeto
+pausar por inatividade os dados permanecem e o unpause no dashboard é gratuito; para dados centrais
+sem pausa, o D1 atual continua sendo uma alternativa 100% gratuita.
 
 ## 10. Estratégia de monetização (não implementada)
 

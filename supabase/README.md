@@ -54,6 +54,17 @@ pnpm.cmd exec supabase db advisors --remote=bafotkzlvrdojmckdlyq
   login é Google/visitante próprio (sem Supabase Auth), tabelas de dados do app não devem ser
   expostas a `anon`/`authenticated`: o acesso será pelo Worker com credencial de servidor.
 
+## Custo: somente plano Free
+
+- Projeto no **Supabase Free ($0)**: 500 MB de banco, 5 GB de egress, 1 GB de Storage, 50.000 MAU,
+  até 2 projetos ativos; **pausa após 1 semana sem atividade** (dados preservados; despausa grátis
+  no dashboard). Não contratar Pro, IPv4 add-on, PITR, read replicas, custom domain add-on nem
+  image transformations.
+- **Cloudflare Workers Free ($0)** + **D1 Free** (5M linhas lidas/dia, 100k escritas/dia, 5 GB) +
+  **Hyperdrive Free** (100k queries/dia; sem assinatura paga necessária). No plano Free, excedentes
+  falham/param em vez de gerar cobrança; assets estáticos são livres e ilimitados.
+- Backups gratuitos: exportar via CLI (`supabase db dump`/`wrangler d1 export`), sem PITR pago.
+
 ## Próxima integração (requer segredo/OK)
 
 O schema hospedado está criado e vazio com RLS fechado. Para o Worker de produção passar a usar
