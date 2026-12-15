@@ -42,6 +42,7 @@ Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase loca
   ADR 0004 (Supabase hospedado + Cloudflare Worker Hono) **não implementada** nesta sessão:
   bloqueada por `supabase login`/OAuth e OK explícito para mudanças remotas; operação incremental/
   Realtime/cookies HttpOnly/Storage/rate limit distribuído ficam DEFERRED/BLOCKED.
+- **SEO/GEO e mídia:** cards OG/Twitter 1200×630 por rota (`og-image`, `og-calculadoras`, `og-restaurante`, `og-churrasco`, `og-casa`, `og-viagem`) gerados por `pnpm assets`; `og:image:width/height/type/alt`, `twitter:image:alt`, favicons 32/96/SVG/ICO e PWA 192/512/maskable; `robots.txt` com regras explícitas para crawlers de IA (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot etc.) bloqueando `/api`, `/groups`, `/activity`, `/profile`; `llms.txt`, sitemap com `lastmod`/`image:image`, JSON-LD WebApplication/WebSite/Organization + FAQ/Breadcrumb; headers/cache validados em produção.
 - **Domínio/produção:** frontend estático **publicado** em `https://racho.bellussi.dev` no
   Cloudflare Worker `racho` (Static Assets; `wrangler.jsonc`, custom domain/AAAA `100::` proxied na
   zona `bellussi.dev`, fallback SPA, CSP/_headers validados em produção, `pnpm deploy`). A API
@@ -55,9 +56,9 @@ Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase loca
 
 | Verificação                       | Resultado real                                                                                                                                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm validate`                   | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest **42/42 (9 arquivos)**, depcruise 57 módulos/139 deps/0 violações.                                                                        |
+| `pnpm validate`                   | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest **43/43 (9 arquivos)**, depcruise 57 módulos/139 deps/0 violações.                                                                        |
 | `pnpm test:api` / `test:coverage` | API 2/2; coverage exit 0 com thresholds do domínio.                                                                                                                                                    |
-| `pnpm build`                      | exit 0: 13 rotas SSG; inicial **502,90 kB / 142,05 kB gzip**; SW 34 precache + 7 lazy públicos (82,2 kB).                                                                                              |
+| `pnpm build`                      | exit 0: 13 rotas SSG; inicial **504,07 kB / 142,25 kB gzip**; SW 34 precache + 7 lazy públicos (82,2 kB).                                                                                              |
 | `pnpm test:e2e:chromium`          | exit 0: **15/15** (fluxos, sync/offline, público, axe WCAG 2.2 AA), pós-refactor de rotas.                                                                                                             |
 | `pnpm test:pwa`                   | exit 0: rotas/voltar/reload/deep-link + PWA offline de grupo/despesa + chunk público lazy (`lazyBefore 0 → lazyAfter 2`).                                                                              |
 | `pnpm bench`                      | projeções 12×–101× (microbenchmark); incremental 100 grupos: 13,06 ms→0,13 ms e 1 recalculado/99 reutilizados; `recentActivity` 1,94 ms vs histórico completo 2,49 ms / busca 18,12 ms (10k despesas). |

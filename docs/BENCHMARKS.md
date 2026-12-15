@@ -34,7 +34,7 @@ ordenar todo o histórico) vs `filterActivity` ordenando tudo 2,49 ms; busca tex
 
 | Métrica                                                  | Antes (fase 1)        | Depois (fase 2)           | Observação                                                                                                          |
 | -------------------------------------------------------- | --------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Bundle inicial Angular (bruto / gzip)                    | 510,85 kB / 142,70 kB | **502,90 kB / 142,05 kB** | Rotas/páginas em chunks lazy e diálogos extraídos reduziram ~7,9 kB brutos; budgets ok (650/800 kB).                |
+| Bundle inicial Angular (bruto / gzip)                    | 510,85 kB / 142,70 kB | **504,07 kB / 142,25 kB** | Rotas/páginas em chunks lazy + diálogos extraídos; metadados SEO/GEO adicionaram ~1,2 kB; budgets ok (650/800 kB).  |
 | Rotas estáticas                                          | 13                    | 13                        | Inalterado.                                                                                                         |
 | URLs no precache inicial do service worker (grupo `app`) | 15 (9 JS)             | **34 (28 JS)**            | Aumentou para manter essenciais offline (rotas do app, modais, relatórios, import/export, QR/Pix, `theme-init.js`). |
 | Chunks públicos lazy sob demanda                         | 14 (170,5 kB)         | **7 (82,2 kB)**           | Apenas calculadoras/conteúdo públicos; cache sob demanda validado.                                                  |
