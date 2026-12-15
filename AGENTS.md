@@ -16,10 +16,10 @@ complexidade acidental: a solução mais simples correta, sem overengineering.
 ## Stack e mapa
 
 - **Frontend (`src/app/`):** Angular 21 standalone + signals + Reactive Forms + SCSS/tokens.
-  - `core/` — `state/store.ts` (Dexie/fila/sync), `seo/{seo,site}.ts`.
+  - `core/` — `state/{store,projections}.ts` (Dexie/fila/sync + projeção memoizada de saldos/acertos), `seo/{seo,site}.ts`, `theme/theme.service.ts` (light/dark/system, persistência, sync entre abas, theme-color).
   - `layouts/` — `app-shell/` (shell autenticado) e `public-layout/` (shell público).
   - `features/` — `welcome/`, `expenses/` (+`allocation.ts`), `settlements/`, `reports/`, `import-export/` (+`csv.ts`), `calculators/<slug>/` (`equal-split`, `item-split`, `churrasco`, `house-split`, `travel`), `content/`.
-  - `shared/` — `handoff/handoff.ts`, `utilities/qr.ts`.
+  - `shared/` — `handoff/handoff.ts`, `theme-toggle/`, `utilities/qr.ts`. O tema inicial é aplicado antes do primeiro paint por `public/theme-init.js` (script externo permitido pela CSP).
   - `src/domain/` motor financeiro puro; `src/model.ts` contrato; `src/styles/{index,public}.scss`; `src/environments/supabase.generated.ts` (gerado por `pnpm env:sync`, gitignored, reservado à integração hospedada). A UI não expõe painel de teste do Supabase local.
 - **API local:** `server/` Node 24 HTTP + PGlite (`api.ts`), Zod (`validation.ts`), migração
   SQL/RLS (`migrations/001.sql`), testes (`api.test.ts`), `seed.ts`/`demo.ts`.
@@ -50,7 +50,7 @@ complexidade acidental: a solução mais simples correta, sem overengineering.
 | `pnpm preview`                                                     | Serve `dist/racho/browser` em 4300 com proxy `/api`.                      |
 | `pnpm validate`                                                    | format:check + lint + typecheck + test:unit + check:architecture.         |
 | `pnpm validate:full`                                               | validate + test:api + build + test:e2e:chromium.                          |
-| `pnpm test:unit` / `test:property` / `test:coverage`               | Vitest / fast-check no domínio / cobertura.                               |
+| `pnpm test:unit` / `test:property` / `test:coverage` / `bench`     | Vitest / fast-check no domínio / cobertura / microbenchmark financeiro.   |
 | `pnpm test:api`                                                    | `node:test` da API (PGlite descartável: RLS, concorrência, convites).     |
 | `pnpm test:e2e` / `test:e2e:chromium` / `test:a11y`                | Playwright (sobe API/dev server se local).                                |
 | `pnpm lint` / `lint:fix` / `format` / `format:check` / `typecheck` | ESLint / Prettier / tsc strict.                                           |

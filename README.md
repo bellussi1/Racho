@@ -20,7 +20,8 @@ lançamento público**: veja [Limitações conhecidas](#limitações-conhecidas)
   convites individuais, despesas com 5 formas de rateio (incluindo comanda por item), acertos com
   Pix e confirmação manual, offline-first com detecção de conflito, histórico versionado,
   importação CSV (Splitwise e genérica), exportação CSV/JSON/impressão, relatórios por grupo,
-  PWA instalável com service worker, 13 páginas públicas pré-renderizadas (calculadoras + conteúdo)
+  tema claro/escuro/sistema global com toggle no cabeçalho, PWA instalável com service worker
+  seletivo (chunks lazy sob demanda e offline validado), 13 páginas públicas pré-renderizadas (calculadoras + conteúdo)
   com SEO/JSON-LD/sitemap, testes unitários, de API, E2E em Chromium/Firefox/WebKit e axe WCAG 2.2 AA.
 - **Fundação de engenharia:** pnpm + lockfile, TS strict ampliado, ESLint flat + Angular ESLint,
   Prettier, Lefthook + lint-staged + commitlint, dependency-cruiser, Knip, coverage thresholds,
@@ -92,6 +93,7 @@ Remove-Item Env:DEMO_LOGIN, Env:DEMO_PASSWORD
 | `pnpm typecheck`                                                          | `tsc --noEmit` em app, specs e Node (servidor/testes/configs).                          |
 | `pnpm test` / `pnpm test:unit` / `pnpm test:property`                     | Vitest (todos) / unitários / fast-check do domínio.                                     |
 | `pnpm test:coverage`                                                      | Vitest + cobertura V8 com thresholds do domínio.                                        |
+| `pnpm bench`                                                              | Microbenchmark reproduzível das projeções financeiras (`docs/BENCHMARKS.md`).           |
 | `pnpm test:api`                                                           | `node:test` da API/RLS/concorrência com PGlite descartável.                             |
 | `pnpm test:e2e` / `pnpm test:e2e:chromium` / `pnpm test:a11y`             | Playwright (fluxos, sync, público, axe).                                                |
 | `pnpm check:architecture` / `pnpm check:unused`                           | dependency-cruiser / Knip.                                                              |
@@ -158,11 +160,11 @@ src/
   domain/            motor financeiro puro + testes property-based
   environments/      supabase.generated.ts (gitignored, gerado por `pnpm env:sync`)
   app/
-    core/            state/store.ts (Dexie/fila offline), seo/{seo,site}.ts, supabase/*
+    core/            state/{store,projections}.ts (Dexie/fila offline + projeções), seo/, theme/
     layouts/         app-shell (autenticado) e public-layout (páginas públicas)
     features/        welcome, expenses, settlements, reports, import-export,
                      calculators/<slug>, content
-    shared/          handoff/handoff.ts, utilities/qr.ts
+    shared/          handoff/handoff.ts, theme-toggle/, utilities/qr.ts
   styles/            index.scss (tokens e base) e public.scss
 server/              API local, validação Zod, migração SQL/RLS, testes, seed
 supabase/            config.jsonc, migrations versionadas, README local-first
@@ -184,7 +186,7 @@ docs/                especificação, arquitetura, padrões, segurança, status,
 - [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — identidade, tokens e componentes.
 - [docs/SECURITY.md](docs/SECURITY.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — segurança e ameaças.
 - [docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md) · [docs/CODE_CONVENTIONS.md](docs/CODE_CONVENTIONS.md) · [docs/QUALITY_GATES.md](docs/QUALITY_GATES.md)
-- [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) · [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md)
+- [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) · [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md) · [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 - [docs/OFFLINE_SYNC.md](docs/OFFLINE_SYNC.md) · [docs/PLATFORM.md](docs/PLATFORM.md)
 - [docs/DATABASE_STANDARDS.md](docs/DATABASE_STANDARDS.md) · [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md)
 - [docs/CI_CD.md](docs/CI_CD.md) · [docs/DEPENDENCY_POLICY.md](docs/DEPENDENCY_POLICY.md)

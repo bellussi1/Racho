@@ -12,9 +12,14 @@ existem; são evolução futura. Código principal: `src/app/core/state/store.ts
   - `groups` (chave `id`) — último snapshot conhecido;
   - `queue` (`++seq`, `id`, `base`, `group`, `operationId`) — fila persistente de operações.
 - **Identidade:** trocar de usuário/sair fecha e apaga o banco local (`Store.logout()`); logout é
-  bloqueado se houver fila pendente ou sync em andamento.
+  bloqueado se houver fila pendente ou sync em andamento, mas funciona offline/servidor
+  indisponível quando a fila está vazia (limpa a sessão local; o token expira no servidor).
 - **Service worker:** `ngsw-config.json` cacheia apenas assets estáticos; `/api` nunca é cacheado no
-  SW. O offline de dados é responsabilidade do Dexie.
+  SW. O offline de dados é responsabilidade do Dexie. O pós-build `scripts/optimize-sw.mjs` usa o
+  `stats.json` do Angular para deixar no precache inicial só o app shell (main + chunks estáticos);
+  calculadoras, conteúdo, modais e QR ficam em `lazy-code` (`installMode: lazy`) e são cacheados
+  sob demanda. O script também ajusta `ngsw.index` para `/index.html` (evita tela em branco no
+  reload offline).
 
 ## Fluxo de escrita e sincronização
 

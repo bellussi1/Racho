@@ -37,8 +37,13 @@ Constantes da marca: verde profundo `#123d31`/`#163f33` (card de saldo e resulta
 lima `#c1f377`, off-white `#f8f9f3`, grafite `#252A28` (referência). Cores de avatar na landing:
 lilás `#d3befc`, coral `#ffa67f`, azul `#8bdcd9`, lima `#c1f686`.
 
-Tema: `data-theme="auto|light|dark"` em `<html>` (preferência salva em `localStorage`), com
-`prefers-color-scheme` para automático. `color-scheme` acompanha para controles nativos.
+Tema: `ThemeService` global (`src/app/core/theme/theme.service.ts`) com preferência
+`light | dark | system` (valor legado `auto` é lido como `system`), salva em `localStorage` e
+sincronizada entre abas. `data-theme="light|dark"` em `<html>` quando manual; sem atributo quando
+`system` (CSS usa `prefers-color-scheme`). `public/theme-init.js` (externo, CSP `script-src 'self'`)
+aplica o tema antes do primeiro paint e atualiza `meta[name="theme-color"]`; o toggle acessível
+(`app-theme-toggle`, Sol/Lua) aparece no cabeçalho do app, da landing e das páginas públicas, e o
+seletor com as três opções fica no Perfil. `color-scheme` acompanha para controles nativos.
 
 ## 3. Tipografia
 
