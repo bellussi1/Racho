@@ -149,3 +149,11 @@ Formato curto: contexto → decisão → consequências. Datas em 2026-12-15 (co
 - **Consequências:** destrava auth Google/magic link, backups e storage, mas exige portar o
   servidor de PGlite/Node para Postgres/Worker; execução remota bloqueada até `supabase login`/
   OAuth e OK explícito. API local Node+PGlite continua para desenvolvimento.
+
+## D-19 - Auth: convidado ou Google (sem login/senha próprio)
+
+- **Decisão:** manter duas identidades: convidado (sessão anônima) ou Google Auth via Supabase Auth,
+  vinculando o Google à conta anônima ao entrar; remover login/senha/scrypt do produto (ADR 0005).
+- **Consequências:** simplifica segurança de credenciais e preserva “sem cadastro obrigatório”, mas
+  ainda depende de configurar Supabase hospedado, Google OAuth e Worker API; nada disso está ativo
+  em produção ainda.

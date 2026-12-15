@@ -14,6 +14,7 @@ ferramentas) devem ser adicionadas aqui como arquivos numerados usando o templat
 | [0002](./0002-opencode-agents-mcp-skills.md)   | Setup OpenCode: MCPs, Skills, subagentes e context engineering                                   | Aceita                                | 2026-12-15 |
 | [0003](./0003-supabase-integration-pending.md) | Integração Supabase (projeto Racho) - local-first                                                | Aceita (local)                        | 2026-12-15 |
 | [0004](./0004-hosted-supabase-worker-api.md)   | Arquitetura de produção: Supabase hospedado + Cloudflare Worker (Hono)                           | Aceita (execução bloqueada por login) | 2026-12-15 |
+| [0005](./0005-auth-guest-or-google.md)         | Autenticação: convidado ou Google Auth (sem login/senha próprio)                                 | Aceita (implementação bloqueada)      | 2026-12-15 |
 
 ## Template
 

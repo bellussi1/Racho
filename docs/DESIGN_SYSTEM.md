@@ -88,9 +88,10 @@ seletor com as três opções fica no Perfil. `color-scheme` acompanha para cont
   Perfil e bloco de usuário no rodapé; mobile barra inferior fixa com 4 destinos e botão central “+”
   de 48 px; safe areas respeitadas. Landing e páginas públicas usam header pill sticky translúcido
   (`color-mix` + `backdrop-filter`, borda `--line` e sombra suave); na landing a navegação central
-  é o menu “Calculadoras grátis”, que lista as 8 rotas de calculadoras agrupadas em “Dividir contas”
-  e “Casa e viagem” (sem âncoras internas), e no mobile vira menu acessível (`aria-expanded`, fecha
-  com Escape/clique fora, foco volta ao botão) com as mesmas rotas, “Entrar” e “Começar grátis”.
+  é o megamenu “Calculadoras grátis”, com largura total do container do header, 8 rotas agrupadas
+  em “Dividir contas” e “Casa e viagem” com descrições curtas (sem âncoras internas); no mobile
+  vira menu acessível (`aria-expanded`, fecha com Escape/clique fora, foco volta ao botão) com as
+  mesmas rotas, “Entrar” e “Começar grátis”.
 - **Chips de seleção:** `.pub-chips button[aria-pressed]` nas calculadoras e `.chips` no modal de
   despesa (consumidores de item).
 - **Listas financeiras:** linhas com divisores, valor alinhado à direita, tabular, rótulo textual

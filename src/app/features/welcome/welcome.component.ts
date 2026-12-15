@@ -61,19 +61,51 @@ export class WelcomeComponent {
     {
       title: 'Dividir contas',
       links: [
-        { path: '/dividir-conta', label: 'Dividir conta' },
-        { path: '/dividir-conta-restaurante', label: 'Conta de restaurante' },
-        { path: '/dividir-conta-por-item', label: 'Dividir conta por item' },
-        { path: '/calculadora-de-churrasco', label: 'Calculadora de churrasco' },
+        {
+          path: '/dividir-conta',
+          label: 'Dividir conta',
+          description: 'Igual, com centavos certos',
+        },
+        {
+          path: '/dividir-conta-restaurante',
+          label: 'Conta de restaurante',
+          description: 'Por item, com taxa de 10%',
+        },
+        {
+          path: '/dividir-conta-por-item',
+          label: 'Dividir conta por item',
+          description: 'Cada um paga o que pediu',
+        },
+        {
+          path: '/calculadora-de-churrasco',
+          label: 'Calculadora de churrasco',
+          description: 'Carne, bebida e custo por pessoa',
+        },
       ],
     },
     {
       title: 'Casa e viagem',
       links: [
-        { path: '/dividir-aluguel', label: 'Dividir aluguel' },
-        { path: '/dividir-gastos-casal', label: 'Gastos do casal' },
-        { path: '/dividir-gastos-republica', label: 'Gastos da república' },
-        { path: '/dividir-viagem', label: 'Dividir viagem' },
+        {
+          path: '/dividir-aluguel',
+          label: 'Dividir aluguel',
+          description: 'Proporcional à renda',
+        },
+        {
+          path: '/dividir-gastos-casal',
+          label: 'Gastos do casal',
+          description: 'Contas a dois, sem planilha',
+        },
+        {
+          path: '/dividir-gastos-republica',
+          label: 'Gastos da república',
+          description: 'Rateio entre moradores',
+        },
+        {
+          path: '/dividir-viagem',
+          label: 'Dividir viagem',
+          description: 'Orçamento por pessoa e dia',
+        },
       ],
     },
   ];

@@ -69,7 +69,8 @@ test('landing: menu de calculadoras do header abre e navega', async ({ page }) =
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const menu = page.locator('#tools-menu');
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'Dividir conta', exact: true })).toBeVisible();
+  await expect(menu.getByRole('link')).toHaveCount(8);
+  await expect(menu.getByRole('link', { name: /Igual, com centavos certos/ })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Dividir viagem' })).toBeVisible();
 
   await page.keyboard.press('Escape');

@@ -20,7 +20,10 @@
             <nav [attr.aria-label]="group.title">
               <b>{{ group.title }}</b>
               @for (link of group.links; track link.path) {
-                <a [routerLink]="link.path" (click)="closeTools()">{{ link.label }}</a>
+                <a [routerLink]="link.path" (click)="closeTools()">
+                  <span>{{ link.label }}</span>
+                  <small>{{ link.description }}</small>
+                </a>
               }
             </nav>
           }
