@@ -17,6 +17,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Menu,
   Minus,
   Plus,
@@ -46,6 +47,7 @@ export class WelcomeComponent {
   readonly icons = {
     ArrowRight,
     Check,
+    ChevronDown,
     Menu,
     Minus,
     Plus,
@@ -55,12 +57,34 @@ export class WelcomeComponent {
     QrCode,
     X,
   };
+  readonly toolGroups = [
+    {
+      title: 'Dividir contas',
+      links: [
+        { path: '/dividir-conta', label: 'Dividir conta' },
+        { path: '/dividir-conta-restaurante', label: 'Conta de restaurante' },
+        { path: '/dividir-conta-por-item', label: 'Dividir conta por item' },
+        { path: '/calculadora-de-churrasco', label: 'Calculadora de churrasco' },
+      ],
+    },
+    {
+      title: 'Casa e viagem',
+      links: [
+        { path: '/dividir-aluguel', label: 'Dividir aluguel' },
+        { path: '/dividir-gastos-casal', label: 'Gastos do casal' },
+        { path: '/dividir-gastos-republica', label: 'Gastos da república' },
+        { path: '/dividir-viagem', label: 'Dividir viagem' },
+      ],
+    },
+  ];
   startRequested = output<string>();
   calculate = output<{ total: number; count: number }>();
   count = signal(4);
   amount = signal('180,00');
   readonly menuOpen = signal(false);
+  readonly toolsOpen = signal(false);
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
+  private readonly toolsToggle = viewChild<ElementRef<HTMLButtonElement>>('toolsToggle');
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
@@ -78,20 +102,36 @@ export class WelcomeComponent {
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
+    const target = event.target instanceof Element ? event.target : null;
+    if (this.toolsOpen() && !target?.closest('.tools-wrap')) this.toolsOpen.set(false);
     if (!this.menuOpen()) return;
-    const target = event.target as Node | null;
     const header = (this.host.nativeElement as HTMLElement).querySelector('header');
-    if (target && header && !header.contains(target)) this.menuOpen.set(false);
+    if (!target || !header || !header.contains(target)) this.menuOpen.set(false);
   }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.toolsOpen()) {
+      this.toolsOpen.set(false);
+      this.toolsToggle()?.nativeElement.focus();
+      return;
+    }
     if (!this.menuOpen()) return;
     this.menuOpen.set(false);
     this.menuToggle()?.nativeElement.focus();
   }
 
+  toggleTools(): void {
+    this.menuOpen.set(false);
+    this.toolsOpen.update((open) => !open);
+  }
+
+  closeTools(): void {
+    this.toolsOpen.set(false);
+  }
+
   toggleMenu(): void {
+    this.toolsOpen.set(false);
     this.menuOpen.update((open) => !open);
   }
 

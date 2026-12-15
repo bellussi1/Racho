@@ -35,8 +35,9 @@ Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase loca
   `app-datetime`, dropzone CSV, wrapper de busca e tokens `--field*`); landing com sublinhado
   desenhado, entrada escalonada e parallax rAF no `.scene` fora do `NgZone`; partes do rateio com
   `white-space: nowrap` para não quebrar valores monetários em colunas estreitas; header pill sticky
-  translúcido na landing e nas páginas públicas, com menu mobile acessível na landing. Detalhes em
-  `docs/DESIGN_SYSTEM.md`.
+  translúcido na landing e nas páginas públicas, com menu “Calculadoras grátis” no desktop/mobile
+  listando as rotas free (dividir contas e casa/viagem) e menu mobile acessível na landing. Detalhes
+  em `docs/DESIGN_SYSTEM.md`.
 - **Ilustrações/cards/favicon:** as artes vetoriais atualizadas (`public/illustrations/*.svg`)
   entraram no topo das calculadoras (notinha, restaurante, churrasco, casa, viagem), no cache
   offline do SW e na geração dos 6 cards OG/Twitter (`pnpm assets`); `rio.svg` continua na landing e
@@ -69,8 +70,8 @@ Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase loca
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `pnpm validate`                   | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest **43/43 (9 arquivos)**, depcruise 60 módulos/148 deps/0 violações.                                                                        |
 | `pnpm test:api` / `test:coverage` | API 2/2; coverage exit 0 com thresholds do domínio.                                                                                                                                                    |
-| `pnpm build`                      | exit 0: 13 rotas SSG; inicial **524,24 kB / 146,10 kB gzip**; SW 33 URLs precache + 7 chunks públicos lazy.                                                                                            |
-| `pnpm test:e2e:chromium`          | exit 0: **18/18** (fluxos, sync/offline, público, axe WCAG 2.2 AA), incluindo rateio da landing e menu mobile do header.                                                                               |
+| `pnpm build`                      | exit 0: 13 rotas SSG; inicial **527,74 kB / 146,66 kB gzip**; SW 33 URLs precache + 7 chunks públicos lazy.                                                                                            |
+| `pnpm test:e2e:chromium`          | exit 0: **19/19** (fluxos, sync/offline, público, axe WCAG 2.2 AA), incluindo rateio da landing, menu de calculadoras e menu mobile do header.                                                         |
 | `pnpm test:pwa`                   | exit 0: rotas/voltar/reload/deep-link + PWA offline de grupo/despesa + chunk público lazy (`lazyBefore 0 → lazyAfter 2`).                                                                              |
 | `pnpm bench`                      | projeções 12×–101× (microbenchmark); incremental 100 grupos: 13,06 ms→0,13 ms e 1 recalculado/99 reutilizados; `recentActivity` 1,94 ms vs histórico completo 2,49 ms / busca 18,12 ms (10k despesas). |
 | Qualidade                         | `check:unused`, `check:secrets`, `check:security` OK; `gitleaks` sem leaks; visual audit/e2e axe sem violations no Chromium.                                                                           |

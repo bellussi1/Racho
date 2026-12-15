@@ -60,6 +60,27 @@ test('landing: cálculo com sobra mantém cada parte do rateio inteira', async (
   ).toBe(true);
 });
 
+test('landing: menu de calculadoras do header abre e navega', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Calculadoras grátis' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const menu = page.locator('#tools-menu');
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Dividir conta', exact: true })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Dividir viagem' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await menu.getByRole('link', { name: 'Calculadora de churrasco' }).click();
+  await expect(page).toHaveURL(/\/calculadora-de-churrasco$/);
+});
+
 test('landing: menu mobile abre, fecha e navega pelo teclado', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -70,7 +91,7 @@ test('landing: menu mobile abre, fecha e navega pelo teclado', async ({ page }) 
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#landing-menu')).toBeVisible();
   await expect(
-    page.locator('#landing-menu').getByRole('link', { name: 'Como funciona' }),
+    page.locator('#landing-menu').getByRole('link', { name: 'Calculadora de churrasco' }),
   ).toBeVisible();
 
   await page.keyboard.press('Escape');
@@ -78,12 +99,13 @@ test('landing: menu mobile abre, fecha e navega pelo teclado', async ({ page }) 
   await expect(toggle).toBeFocused();
 
   await toggle.click();
-  await page.locator('#landing-menu').getByRole('link', { name: 'Calculadora' }).click();
+  await page.mouse.click(5, 760);
   await expect(page.locator('#landing-menu')).toHaveCount(0);
 
   await toggle.click();
-  await page.mouse.click(12, 700);
+  await page.locator('#landing-menu').getByRole('link', { name: 'Dividir viagem' }).click();
   await expect(page.locator('#landing-menu')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/dividir-viagem$/);
 });
 
 test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ page }) => {

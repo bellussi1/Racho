@@ -1,10 +1,33 @@
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header>
   <a class="brand" href="/"><img src="/logo.svg" alt="" width="38" height="38" />rachô</a>
-  <nav class="desktop-nav" aria-label="Seções da página">
-    <a href="#como">Como funciona</a>
-    <a href="#calcular">Calculadora</a>
-  </nav>
+  <div class="desktop-nav">
+    <div class="tools-wrap">
+      <button
+        #toolsToggle
+        type="button"
+        class="tools-toggle"
+        [attr.aria-expanded]="toolsOpen()"
+        [attr.aria-controls]="toolsOpen() ? 'tools-menu' : null"
+        (click)="toggleTools()"
+      >
+        Calculadoras grátis
+        <lucide-icon [img]="icons.ChevronDown" [size]="16" />
+      </button>
+      @if (toolsOpen()) {
+        <div id="tools-menu" class="tools-menu">
+          @for (group of toolGroups; track group.title) {
+            <nav [attr.aria-label]="group.title">
+              <b>{{ group.title }}</b>
+              @for (link of group.links; track link.path) {
+                <a [routerLink]="link.path" (click)="closeTools()">{{ link.label }}</a>
+              }
+            </nav>
+          }
+        </div>
+      }
+    </div>
+  </div>
   <div class="header-actions">
     <app-theme-toggle />
     <button type="button" class="outline header-enter" (click)="startRequested.emit('Entrar')">
@@ -24,14 +47,16 @@
   </div>
   @if (menuOpen()) {
     <div id="landing-menu" class="mobile-menu">
-      <nav aria-label="Menu da página">
-        <a href="#como" (click)="closeMenu()">
-          Como funciona <lucide-icon [img]="icons.ArrowUpRight" [size]="17" />
-        </a>
-        <a href="#calcular" (click)="closeMenu()">
-          Calculadora <lucide-icon [img]="icons.ArrowUpRight" [size]="17" />
-        </a>
-      </nav>
+      @for (group of toolGroups; track group.title) {
+        <nav [attr.aria-label]="group.title">
+          <b class="menu-group-label">{{ group.title }}</b>
+          @for (link of group.links; track link.path) {
+            <a [routerLink]="link.path" (click)="closeMenu()">
+              {{ link.label }} <lucide-icon [img]="icons.ArrowUpRight" [size]="16" />
+            </a>
+          }
+        </nav>
+      }
       <div class="menu-actions">
         <button type="button" class="outline" (click)="closeMenu(); startRequested.emit('Entrar')">
           Entrar
