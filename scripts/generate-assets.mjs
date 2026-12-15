@@ -10,6 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'public');
 const icons = resolve(out, 'icons');
 await mkdir(icons, { recursive: true });
+const logoTemplate = (await readFile(resolve(out, 'logo.svg'), 'utf8')).trim();
 
 const MARK = `<g fill="#123d31" transform="rotate(-12 28 28)"><circle cx="18" cy="16" r="6"/><circle cx="38" cy="40" r="6"/><rect x="7" y="24" width="42" height="8" rx="4" transform="rotate(-32 28 28)"/></g>`;
 const MARK_LIGHT = `<g fill="#123d31" transform="rotate(-12 28 28)"><circle cx="18" cy="16" r="6"/><circle cx="38" cy="40" r="6"/><rect x="7" y="24" width="42" height="8" rx="4" transform="rotate(-32 28 28)"/></g>`;
@@ -19,6 +20,10 @@ function markSvg(size, bg, markScale = 1.22) {
     <rect width="56" height="56" fill="${bg}"/>
     <g transform="translate(28 28) scale(${markScale}) translate(-28 -28)">${MARK}</g>
   </svg>`;
+}
+
+function logoSvg(size) {
+  return logoTemplate.replace('<svg ', `<svg width="${size}" height="${size}" `);
 }
 
 function icoFromPngs(images) {
@@ -130,7 +135,7 @@ try {
 
   const favicon = [];
   for (const size of [16, 32, 48]) {
-    const png = await renderSvg(markSvg(size, '#c1f377'), size);
+    const png = await renderSvg(logoSvg(size), size);
     favicon.push({ size, png });
   }
   await writeFile(resolve(out, 'favicon.ico'), icoFromPngs(favicon));
