@@ -23,7 +23,13 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/icons/**", "/og-image.png", "/apple-touch-icon.png", "/media/**"]
+        "files": [
+          "/icons/**",
+          "/illustrations/**",
+          "/og-image.png",
+          "/apple-touch-icon.png",
+          "/media/**"
+        ]
       }
     }
   ]

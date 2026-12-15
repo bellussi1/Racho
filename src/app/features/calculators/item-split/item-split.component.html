@@ -1,9 +1,19 @@
 <app-public-layout>
   <article>
     <header class="calc-intro">
-      <p class="kicker">Calculadora grátis · sem cadastro</p>
-      <h1 [innerHTML]="copy.h1"></h1>
-      <p class="lead">{{ copy.lead }}</p>
+      <div class="calc-intro-copy">
+        <p class="kicker">Calculadora grátis · sem cadastro</p>
+        <h1 [innerHTML]="copy.h1"></h1>
+        <p class="lead">{{ copy.lead }}</p>
+      </div>
+      <img
+        class="calc-art"
+        src="/illustrations/restaurante.svg"
+        alt=""
+        width="600"
+        height="530"
+        decoding="async"
+      />
     </header>
 
     <div class="calc-layout">

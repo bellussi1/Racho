@@ -14,8 +14,10 @@ Notion e personalidade moderada do Duolingo — sem copiar marcas.
 - **Assets gerados por `scripts/generate-assets.mjs`:** `public/icons/icon-192.png`,
   `icon-512.png`, `icon-maskable-512.png` (fundo verde profundo, logo na zona segura),
   `public/apple-touch-icon.png` (180), `public/og-image.png` (1200×630), `public/favicon.ico`.
-- **Ilustração:** `public/rio.svg` (praia carioca com bondinho, guarda-sol e mar) usada na landing e
-  no card de saldo do dashboard.
+- **Ilustrações:** `public/rio.svg` (praia carioca com bondinho, guarda-sol e mar) na landing e no
+  card de saldo do dashboard; `public/illustrations/{notinha,restaurante,churrasco,casa,viagem}.svg`
+  no topo das calculadoras correspondentes (moldura arredondada, paleta tropical e granulação; `casa`
+  em 600×600, as demais em 600×530) e usadas para gerar os cards OG/Twitter via `pnpm assets`.
 
 ## 2. Tokens (CSS custom properties em `src/styles/index.scss`)
 
