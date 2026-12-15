@@ -36,13 +36,14 @@ devDependency, `supabase init` executado (config v3 em JSONC), stack local em `1
    vazios de segredos para o usuário; `scripts/sync-env.mjs` gera
    `src/environments/supabase.generated.ts` (gitignored) apenas com URL + publishable key.
    Segredos nunca entram no bundle.
-5. **Cliente Angular:** `@supabase/supabase-js` carregado sob demanda (lazy import) em
-   `src/app/core/supabase/supabase.service.ts` para não inflar o bundle inicial; verificação em
-   `features/supabase-status` no Perfil do app-shell.
-6. **Validação mínima:** migration `20261215164333_create_todos_table.sql` cria `public.todos`
-   com RLS habilitado, policy/grant de leitura pública (`anon`, `authenticated`) e uma linha;
-   o app leu a linha via interface (Playwright) sem erros de console. Tipos gerados em
-   `src/app/core/supabase/database.types.ts` (gerados, não formatados manualmente).
+5. **Cliente Angular:** não há cliente Supabase nem painel de teste na UI; a validação inicial
+   (`SupabaseService` + `features/supabase-status`, com `@supabase/supabase-js` lazy) foi
+   **removida** em 2026-12-15 a pedido do usuário. O SDK será readicionado apenas na fase de
+   produção (ADR 0004, Supabase Auth/Storage).
+6. **Validação mínima (concluída e removida):** a migration temporária `20261215164333_create_todos_table.sql`
+   (`public.todos`, RLS de leitura pública) e a linha de teste foram removidas; o banco local foi
+   resetado (`public` vazio, 0 migrations). O MCP `supabase-local` foi validado com
+   `get_project_url`, `list_tables` e `list_migrations`; não há tabela de teste no app.
 7. **Arquitetura do frontend:** `src/app/` reorganizado em `core/`, `layouts/`, `features/` e
    `shared/`; estilos em `src/styles/` (`index.scss`, `public.scss`); rotas lazy, aliases de
    componente e docs/skills/agentes atualizados.
@@ -55,7 +56,7 @@ devDependency, `supabase init` executado (config v3 em JSONC), stack local em `1
   (env gerada com strings vazias e serviço indicando "não configurado").
 - O projeto hospedado permanece intocado até o usuário rodar `supabase login`, autorizar OAuth
   no MCP `supabase` (se quiser) e aprovar mudanças remotas (migrations/RLS/deploy).
-- `todos` é uma tabela temporária de validação; manter ou remover exige decisão do usuário
-  (remover = nova migration).
-- Auth (Google/magic link), Storage, Realtime e Edge Functions ainda não foram implementados no
-  local; seguem como trabalho futuro.
+- A UI não mostra status/conexão Supabase local; o stack local fica restrito a CLI/MCP de
+  desenvolvimento. O projeto hospedado segue vazio e intocado até a Fase 1 do ADR 0004.
+- Auth (Google/magic link), Storage, Realtime e Edge Functions ainda não foram implementados;
+  seguem no plano de produção (ADR 0004).

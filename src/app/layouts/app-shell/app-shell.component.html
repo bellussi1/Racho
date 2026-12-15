@@ -81,7 +81,6 @@
           ><button class="soft" (click)="backup()">Exportar meus grupos em JSON</button>
           <button class="outline" (click)="open('Sair')">Sair deste dispositivo</button>
         </section>
-        <app-supabase-status />
       } @else if (group(); as g) {
         <div class="tools">
           @if (!g.archived) {

@@ -161,7 +161,7 @@ src/
     core/            state/store.ts (Dexie/fila offline), seo/{seo,site}.ts, supabase/*
     layouts/         app-shell (autenticado) e public-layout (páginas públicas)
     features/        welcome, expenses, settlements, reports, import-export,
-                     calculators/<slug>, content, supabase-status
+                     calculators/<slug>, content
     shared/          handoff/handoff.ts, utilities/qr.ts
   styles/            index.scss (tokens e base) e public.scss
 server/              API local, validação Zod, migração SQL/RLS, testes, seed
@@ -210,10 +210,11 @@ cliente via `pnpm env:sync`; siga `supabase/README.md`.
 - A API é um processo Node local com PGlite; **não há deploy público da API** nem adapter para
   PostgreSQL/Supabase gerenciado ou Cloudflare Workers. O frontend estático pode ir para Cloudflare
   Pages, mas precisa de uma API pública para as funções de conta/grupos.
-- Supabase está conectado **apenas no ambiente local** (stack Docker, migration `todos` com RLS de
-  leitura, cliente Angular lazy e verificação no Perfil). O projeto hospedado
-  (`bafotkzlvrdojmckdlyq`) não foi alterado e exige `supabase login`/OAuth do MCP antes de
-  qualquer mudança remota aprovada (ver `docs/MCP_SETUP.md` e `supabase/README.md`).
+- Supabase local é usado **apenas como ferramenta de desenvolvimento** (stack Docker + MCPs);
+  a UI não expõe painel de teste. O projeto hospedado (`bafotkzlvrdojmckdlyq`, plano Free) segue
+  **vazio e intocado**; a arquitetura-alvo de produção é Supabase hospedado + Cloudflare Worker
+  (Hono) + frontend em `https://racho.bellussi.dev` (ADR 0004), pendente de OK explícito para
+  mudanças remotas (ver `docs/MCP_SETUP.md` e `supabase/README.md`).
 - Login Google, magic link, OCR/recibos, recorrências, parcelamento na UI, multi-moeda, notificações
   push, anexos, comentários/reações, monetização e busca avançada **não estão implementados**.
 - Android/iOS: projetos Capacitor gerados, mas o build não foi compilado neste ambiente (JDK 1.8,

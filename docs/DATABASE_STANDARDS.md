@@ -40,14 +40,15 @@ version`; índice GIN em `(data->'people') jsonb_path_ops`.
   versionado (CLI v3.6.0). Comandos: `pnpm db:start|stop|status|reset|new|migrate|types`
   (ver `supabase/README.md`). Use `supabase migration new <nome>` + `pnpm db:migrate`; nunca edite
   migration já aplicada. No CLI v3, alvos remotos usam `--remote=<ref|branch|url>`.
-- Tabela de validação `public.todos` (migration `20261215164333_create_todos_table.sql`):
-  `id bigint identity pk`, `title text not null check (1..200)`, `created_at timestamptz default now()`.
-  RLS habilitado; policy `todos are publicly readable` (`for select to anon, authenticated using
-(true)`) + `grant select` para `anon, authenticated`; **sem** policies/grants de escrita.
-  Esses grants explícitos são necessários porque o Data API só expõe o que o papel pode acessar.
-- Cliente: `src/app/core/supabase/supabase.service.ts` (SDK lazy, apenas URL + publishable key
-  geradas por `scripts/sync-env.mjs`); segredos (`SUPABASE_SECRET_KEY`, `SUPABASE_DB_PASSWORD`,
-  `SERVICE_ROLE_KEY`, `JWT_SECRET`) nunca entram no bundle nem no git.
+- Estado atual: banco `public` local **vazio** (0 tabelas, 0 migrations). A migration temporária
+  `todos` usada para validar a conexão local e seu painel no Perfil foram removidos em
+  2026-12-15; não há cliente Supabase nem painel de teste na UI. O schema real (`users`,
+  `sessions`, `groups`, `revisions`, `invites`, funções e RLS) será criado como migration
+  versionada em `supabase/migrations/` na Fase 1 do ADR 0004, testado localmente antes de aplicar
+  no hospedado.
+- `scripts/sync-env.mjs` gera `src/environments/supabase.generated.ts` (gitignored) apenas com URL +
+  publishable key; segredos (`SUPABASE_SECRET_KEY`, `SUPABASE_DB_PASSWORD`, `SERVICE_ROLE_KEY`,
+  `JWT_SECRET`) nunca entram no bundle nem no git.
 - MCP `supabase-local` (leitura validada: `list_tables`, `list_migrations`, `get_project_url`);
   `apply_migration`/`execute_sql` exigem aprovação (`ask`) no OpenCode.
 - Projeto hospedado: intocado; `supabase login`/OAuth e qualquer push remoto dependem de OK

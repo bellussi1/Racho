@@ -40,14 +40,12 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 | `src/domain`                                | Aritmética monetária, rateios, ledger, saldos, simplificação, Pix estático | Não acessa Angular, rede, storage nem relógio |
 | `src/app/core/state/store.ts`               | Sessão, cache Dexie, fila offline, sync, merge/conflito                    | Não calcula dinheiro                          |
 | `src/app/core/seo/`                         | SEO/metadata das rotas públicas (`seo.ts`, `site.ts`)                      | Não acessa dados financeiros                  |
-| `src/app/core/supabase/`                    | Cliente Supabase lazy (só URL + publishable key) + tipos gerados           | Não guarda segredos nem regra financeira      |
 | `src/app/layouts/{app-shell,public-layout}` | Shells autenticado e público                                               | Não valida regras financeiras                 |
 | `src/app/features/expenses`                 | Formulário reativo + prévia de rateio (`allocation.ts`)                    | Não persiste nem decide autoria               |
 | `src/app/features/settlements`              | Sugestões de acerto, estados, geração de Pix/QR                            | Não confirma pagamento bancário               |
 | `src/app/features/import-export`            | CSV/JSON/PDF (`transfer`, `csv.ts`)                                        | Não decide autoria                            |
 | `src/app/features/calculators`              | Calculadoras públicas por slug (`equal-split`, `item-split`, ...)          | Não acessa API autenticada                    |
 | `src/app/features/content`                  | Páginas de conteúdo/ajuda/legal e `content.ts`                             | Não acessa API autenticada                    |
-| `src/app/features/supabase-status`          | Verificação de conexão com o Supabase local no Perfil                      | Não escreve no Supabase                       |
 | `src/app/shared/`                           | `handoff/handoff.ts` (sessionStorage), `utilities/qr.ts`                   | Sem regra de negócio                          |
 | `server/validation.ts`                      | Schema Zod do snapshot e regras de mudança por ator                        | Não acessa banco diretamente                  |
 | `server/api.ts`                             | HTTP, autenticação, transações, RLS, histórico                             | Não contém regra de UI                        |
@@ -68,14 +66,13 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
   tráfego e escrita proporcionais ao grupo (limites: 2 MB, 10 mil despesas/acertos). A normalização
   completa em tabelas relacionais (`expenses`, `expense_payers`, ...) foi descartada nesta fase
   (ver `docs/DECISIONS.md`) e é pré-requisito para escala pública.
-- **Supabase local (incremental, ADR 0003):** stack Docker em `127.0.0.1:54321` (API/MCP) e
-  `54322` (Postgres); migrations versionadas em `supabase/migrations/`. O cliente Angular
-  (`core/supabase/supabase.service.ts`) importa `@supabase/supabase-js` sob demanda (lazy) e lê
-  apenas URL/publishable key geradas por `scripts/sync-env.mjs` a partir de `.env.local`
-  (gitignored). A tabela `public.todos` é a validação mínima: RLS habilitado, leitura pública via
-  policy + `grant select` para `anon`/`authenticated`, sem escrita pelo cliente. O núcleo do
-  produto continua na API Node + PGlite; o projeto hospedado não recebe mudanças sem login/OAuth e
-  aprovação explícita.
+- **Supabase (local em dev; hospedado em produção — ADRs 0003/0004):** stack Docker em
+  `127.0.0.1:54321` (API/MCP) e `54322` (Postgres) para desenvolvimento via CLI/MCP; o banco local
+  `public` está vazio (0 migrations) e a UI **não** expõe painel de teste. `scripts/sync-env.mjs`
+  gera `src/environments/supabase.generated.ts` (gitignored) apenas com URL + publishable key a
+  partir de `.env.local`, reservado para o cliente hospedado futuro. O projeto hospedado
+  `bafotkzlvrdojmckdlyq` (plano Free) está vazio e intocado; a arquitetura-alvo é Supabase
+  hospedado + API Cloudflare Worker (Hono), sem mudanças remotas sem aprovação explícita.
 
 ## 4. Fluxos críticos
 

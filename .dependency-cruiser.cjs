@@ -49,6 +49,7 @@ module.exports = {
           '^src/main\\.server\\.ts$',
           '^server/index\\.ts$',
           '^server/seed\\.ts$',
+          '^src/environments/supabase\\.generated\\.ts$',
         ],
       },
       to: {},

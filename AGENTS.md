@@ -16,18 +16,19 @@ complexidade acidental: a solução mais simples correta, sem overengineering.
 ## Stack e mapa
 
 - **Frontend (`src/app/`):** Angular 21 standalone + signals + Reactive Forms + SCSS/tokens.
-  - `core/` — `state/store.ts` (Dexie/fila/sync), `seo/{seo,site}.ts`, `supabase/{supabase.service.ts,database.types.ts}`.
+  - `core/` — `state/store.ts` (Dexie/fila/sync), `seo/{seo,site}.ts`.
   - `layouts/` — `app-shell/` (shell autenticado) e `public-layout/` (shell público).
-  - `features/` — `welcome/`, `expenses/` (+`allocation.ts`), `settlements/`, `reports/`, `import-export/` (+`csv.ts`), `calculators/<slug>/` (`equal-split`, `item-split`, `churrasco`, `house-split`, `travel`), `content/`, `supabase-status/`.
+  - `features/` — `welcome/`, `expenses/` (+`allocation.ts`), `settlements/`, `reports/`, `import-export/` (+`csv.ts`), `calculators/<slug>/` (`equal-split`, `item-split`, `churrasco`, `house-split`, `travel`), `content/`.
   - `shared/` — `handoff/handoff.ts`, `utilities/qr.ts`.
-  - `src/domain/` motor financeiro puro; `src/model.ts` contrato; `src/styles/{index,public}.scss`; `src/environments/supabase.generated.ts` (gerado por `pnpm env:sync`, gitignored).
+  - `src/domain/` motor financeiro puro; `src/model.ts` contrato; `src/styles/{index,public}.scss`; `src/environments/supabase.generated.ts` (gerado por `pnpm env:sync`, gitignored, reservado à integração hospedada). A UI não expõe painel de teste do Supabase local.
 - **API local:** `server/` Node 24 HTTP + PGlite (`api.ts`), Zod (`validation.ts`), migração
   SQL/RLS (`migrations/001.sql`), testes (`api.test.ts`), `seed.ts`/`demo.ts`.
-- **Supabase local (Docker):** `supabase/config.jsonc`, `supabase/migrations/*.sql`; stack em
-  `127.0.0.1:54321` (API/MCP) e `54322` (Postgres); `.env.local` gitignored (apenas URL e
-  publishable key vão ao cliente via `pnpm env:sync`; segredos ficam em branco para o usuário).
-  MCP `supabase-local` = `http://127.0.0.1:54321/mcp`. Hospedado `bafotkzlvrdojmckdlyq`: MCP
-  `supabase` aguarda OAuth e `supabase login`; **nenhum push remoto sem OK explícito**.
+- **Supabase local (Docker, ferramenta de dev):** `supabase/config.jsonc`; stack em
+  `127.0.0.1:54321` (API/MCP) e `54322` (Postgres), banco `public` vazio (sem migrations ainda);
+  a UI não expõe painel de teste. `.env.local` gitignored (apenas URL e publishable key via
+  `pnpm env:sync`; segredos em branco para o usuário). MCP `supabase-local` =
+  `http://127.0.0.1:54321/mcp`; MCP hospedado `supabase` conectado. Hospedado `bafotkzlvrdojmckdlyq`
+  (plano Free): CLI ainda sem login; **nenhum push/migration remoto sem OK explícito**.
 - **Testes:** `tests/{flows,sync,public,a11y}.spec.ts`; unitários `src/**/*.spec.ts`.
 - **Scripts:** `scripts/{dev,preview,sync-env,generate-assets,visual-audit,perf-audit,check-secrets}.mjs`.
 - **Infra/entrega:** `opencode.json`, `.opencode/agents/`, `.agents/skills/`, `eslint.config.mjs`,

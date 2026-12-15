@@ -14,7 +14,6 @@ export default defineConfig({
         'src/app/features/import-export/csv.ts',
         'src/app/core/seo/seo.ts',
         'src/app/shared/handoff/handoff.ts',
-        'src/app/core/supabase/supabase.service.ts',
       ],
       exclude: ['**/*.spec.ts'],
       thresholds: {

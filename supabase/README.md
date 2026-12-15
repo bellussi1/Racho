@@ -29,13 +29,13 @@ pnpm.cmd db:stop           # para o stack preservando volumes (nunca use --no-ba
 
 `supabase stop --no-backup` apaga os dados locais; não use sem autorização explícita.
 
-## Primeira migration
+## Migrations
 
-`20261215164333_create_todos_table.sql` cria `public.todos` apenas para validar a conexão do
-app com o Supabase local: RLS habilitado, leitura pública (`anon`, `authenticated`) via policy +
-`grant select`, sem policies de escrita, e uma linha inicial. O app lê essa tabela em
-**Perfil → Conexão Supabase**. Se o usuário decidir não manter, crie uma nova migration para
-remover a tabela (nunca edite a migration já aplicada).
+Ainda não há migrations de produto: o banco local `public` está vazio (0 tabelas) e a migration
+temporária `todos` usada só para validar a conexão foi removida em 2026-12-15, junto com o painel
+de teste da UI (`Perfil → Conexão Supabase` não existe mais). O schema real será criado na Fase 1
+do ADR 0004 e testado localmente antes de qualquer aplicação no projeto hospedado (plano Free),
+que segue vazio e intocado. Nunca edite uma migration já aplicada em ambiente compartilhado.
 
 ## Regras
 

@@ -24,11 +24,12 @@ de alterar schema, políticas ou consultas.
   version/data, CRUD em invites) e policies de membership/claim/owner/history.
 - Acesso privilegiado (criar usuário/sessão, consumir convite) só no processo da API antes de
   assumir `racho_member` na mesma transação (`set local role` + `set_config`).
-- **Supabase local (Docker, permitido):** stack em `127.0.0.1:54321/54322`; migrations
-  versionadas em `supabase/migrations/` criadas com `supabase migration new <nome>` e aplicadas
+- **Supabase local (Docker, ferramenta de dev):** stack em `127.0.0.1:54321/54322`; banco `public`
+  local vazio (0 migrations no momento); a UI não expõe painel de teste do Supabase. Migrations
+  versionadas em `supabase/migrations/` são criadas com `supabase migration new <nome>` e aplicadas
   com `pnpm db:migrate` (CLI v3.6: `supabase migration up`); toda tabela em schema exposto tem RLS
-  - policies testadas (ex.: `public.todos`, leitura pública via policy + `grant select`). Tipos TS
-    gerados em `src/app/core/supabase/database.types.ts` via `pnpm db:types`. Guia da CLI v3.6:
+  - policies testadas e grants explícitos. Tipos TS gerados via `pnpm db:types` em
+    `src/app/core/supabase/database.types.ts` quando o schema existir. Guia da CLI v3.6:
     `.agents/skills/supabase/references/cli-v3.6-guidance.md`.
 - **Supabase hospedado (`bafotkzlvrdojmckdlyq`)**: continua **pendente** de login/OAuth e
   aprovação explícita do usuário; não rode CLI/SQL remoto (`--remote=...`), `db push` nem

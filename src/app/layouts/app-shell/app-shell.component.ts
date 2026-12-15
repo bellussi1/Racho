@@ -43,7 +43,6 @@ import { ExpenseComponent } from '../../features/expenses/expense.component';
 import { TransferComponent } from '../../features/import-export/transfer.component';
 import { ReportsComponent } from '../../features/reports/reports.component';
 import { SettleComponent } from '../../features/settlements/settle.component';
-import { SupabaseStatusComponent } from '../../features/supabase-status/supabase-status.component';
 import { WelcomeComponent } from '../../features/welcome/welcome.component';
 import { type Handoff, HandoffService } from '../../shared/handoff/handoff';
 import { qrDataUrl } from '../../shared/utilities/qr';
@@ -66,7 +65,6 @@ const browser = typeof window !== 'undefined';
     SettleComponent,
     TransferComponent,
     ReportsComponent,
-    SupabaseStatusComponent,
   ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
