@@ -1,7 +1,7 @@
 # 0004 - Arquitetura de produção: Supabase hospedado + API em Cloudflare Worker (Hono)
 
-- **Status:** Aceita (direção); execução remota bloqueada até `supabase login`/OAuth e OK explícito
-  do usuário para mudanças no projeto hospedado.
+- **Status:** Substituída por [0006](./0006-cloudflare-d1-worker-google-auth.md) (2026-12-15): a
+  produção passou a usar Cloudflare Worker + D1 e Google OAuth direto, sem Supabase Auth/Postgres.
 - **Data:** 2026-12-15
 - **Relacionadas:** `docs/decisions/0003-supabase-integration-pending.md`, `docs/DEPLOYMENT.md` §4-5,
   `docs/DATABASE_STANDARDS.md`, `docs/SECURITY.md`, `docs/API_CONTRACTS.md`, `docs/MCP_SETUP.md`,

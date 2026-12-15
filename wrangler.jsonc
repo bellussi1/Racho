@@ -1,13 +1,33 @@
 {
   "name": "racho",
-  "compatibility_date": "2026-12-08",
+  "main": "server/worker.ts",
+  "compatibility_date": "2026-12-15",
   "observability": {
     "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05,
+    },
+  },
+  "vars": {
+    "APP_ORIGIN": "https://racho.bellussi.dev",
   },
   "assets": {
     "directory": "./dist/racho/browser",
     "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "racho-db",
+      "database_id": "5d584f26-ebac-4561-95e9-14fe0119d363",
+    },
+  ],
   "routes": [
     {
       "pattern": "racho.bellussi.dev",

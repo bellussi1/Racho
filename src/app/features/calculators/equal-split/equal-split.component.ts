@@ -14,7 +14,7 @@ const FAQ: Faq[] = [
   },
   {
     q: 'Preciso criar uma conta para calcular?',
-    a: 'Não. A calculadora funciona no navegador sem cadastro. Se quiser registrar a despesa em um grupo, você pode continuar como convidado e vincular um login depois.',
+    a: 'Não. A calculadora funciona no navegador sem cadastro. Se quiser registrar a despesa em um grupo, você pode continuar como convidado e vincular uma conta Google depois.',
   },
   {
     q: 'O cálculo vira um grupo de verdade?',

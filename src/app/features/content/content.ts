@@ -41,8 +41,8 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: 'Quais dados o Rachô usa',
         bullets: [
-          'Nome ou apelido informado ao criar a conta ou entrar como convidado.',
-          'Login e senha, quando você opta por criar uma conta. A senha é armazenada apenas como verificação derivada com scrypt e salt individual; não guardamos a senha em texto puro. Não pedimos e-mail nesta versão.',
+          'Nome ou apelido informado ao entrar como convidado.',
+          'Quando você opta por entrar com Google: identificador da conta Google, nome, e-mail e foto de perfil públicos do Google. Não armazenamos senha.',
           'Dados dos grupos: nomes dos participantes, despesas, divisões, acertos, descrições e histórico de versões.',
           'No seu navegador: sessão, tema, favoritos e um cache local dos grupos (IndexedDB) para funcionar offline.',
           'Chave Pix e cidade do recebedor, quando você gera um código Pix: usadas somente na memória do seu navegador, sem envio para o servidor.',
@@ -51,7 +51,7 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: 'Onde os dados ficam',
         paragraphs: [
-          'Na versão de desenvolvimento local, os dados ficam em um banco PostgreSQL embutido (PGlite) no próprio computador que roda a API. Em um deploy público, o banco fica no provedor configurado, com isolamento por grupo via Row Level Security: uma pessoa só acessa os grupos dos quais participa.',
+          'Em produção, os dados ficam no Cloudflare D1 (SQLite gerenciado) atrás de uma API no Cloudflare Worker; em desenvolvimento local, usam o mesmo schema em um arquivo SQLite no computador. A API verifica a participação no grupo antes de devolver ou alterar qualquer dado: uma pessoa só acessa os grupos dos quais participa.',
           'Convites são links individuais de uso único, com prazo de sete dias, armazenados apenas como hash. Ao sair da conta, o Rachô apaga a sessão e remove o cache local daquele usuário no navegador.',
         ],
       },
@@ -122,7 +122,7 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: '3. Sua conta e seus grupos',
         bullets: [
-          'Você é responsável por manter suas credenciais em segurança e por avisar as pessoas certas quando usar um acesso de convidado.',
+          'Você é responsável por manter sua conta Google e seu dispositivo em segurança e por avisar as pessoas certas quando usar um acesso de convidado.',
           'Links de convite são individuais, expiram em sete dias e dão acesso ao histórico do grupo. Envie apenas ao destinatário.',
           'Quem cria o grupo pode gerenciar participantes, convites e despesas de convidados sem conta. Cada participante vinculado representa a si próprio nos acertos.',
           'Você é responsável pelo conteúdo que registra, como descrições, observações e nomes de participantes.',
@@ -165,9 +165,9 @@ export const DOCS: Record<string, ContentDoc> = {
     lead: 'Tudo o que você precisa para sair do “depois a gente vê” para uma conta resolvida em poucos toques.',
     sections: [
       {
-        heading: '1. Entre como convidado ou crie uma conta',
+        heading: '1. Entre como convidado ou com Google',
         paragraphs: [
-          'Você não precisa de cadastro para começar. Em “Usar como convidado”, o Rachô cria uma sessão anônima neste dispositivo. Se quiser acessar de outros aparelhos ou proteger o acesso, crie uma conta com login e senha (mínimo de 12 caracteres) — ou vincule um login depois, em Perfil.',
+          'Você não precisa de cadastro para começar. Em "Continuar como convidado", o Rachô cria uma sessão anônima neste dispositivo. Se quiser acessar de outros aparelhos ou manter o acesso, entre com Google — se já estiver como convidado, a conta Google é vinculada à sua sessão em Perfil, preservando seus grupos.',
         ],
       },
       {
@@ -211,7 +211,7 @@ export const DOCS: Record<string, ContentDoc> = {
     faq: [
       {
         q: 'Perdi o acesso de convidado. E agora?',
-        a: 'Contas de convidado ficam vinculadas apenas a este dispositivo. Se você limpou os dados do navegador ou saiu sem vincular um login, não é possível recuperar a sessão anônima. Crie uma conta e peça um novo convite ao administrador do grupo, se ainda houver uma vaga sua.',
+        a: 'Sessões de convidado ficam vinculadas apenas a este dispositivo. Se você limpou os dados do navegador ou saiu sem vincular uma conta Google, não é possível recuperar a sessão anônima. Entre com Google e peça um novo convite ao administrador do grupo, se ainda houver uma vaga sua.',
       },
       {
         q: 'O administrador pode editar despesas de todo mundo?',
@@ -261,8 +261,8 @@ export const DOCS: Record<string, ContentDoc> = {
           'Transparência também faz parte da comparação. Nesta versão, o Rachô ainda não oferece:',
         ],
         bullets: [
-          'Login com Google e login por link mágico de e-mail (o ambiente local usa login com senha e sessão anônima; a integração com Supabase Auth está planejada).',
-          'Leitura automática de recibos por OCR ou QR Code de NFC-e — o modo restaurante é manual, por item.',
+          'Login por link mágico de e-mail (a autenticação disponível é visitante ou conta Google).',
+          'Leitura automática de recibos por OCR ou QR Code de NFC-e - o modo restaurante é manual, por item.',
           'Notificações push e lembretes automáticos.',
           'Aplicativos publicados na App Store e no Google Play — o empacotamento com Capacitor está preparado, mas não publicado.',
           'Recursos avançados como recorrências automáticas, múltiplas moedas e planos pagos.',

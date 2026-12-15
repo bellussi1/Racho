@@ -1,103 +1,61 @@
 # Padrões de banco de dados — Rachô
 
-Aplicável ao PostgreSQL local da API (PGlite, `server/migrations/`) e ao Supabase local (stack
-Docker, `supabase/migrations/`). O projeto hospedado (`bafotkzlvrdojmckdlyq`) somente recebe
-mudanças com login/OAuth e aprovação explícita. Guia operacional: skill
-`racho-database-standards`; ameaças: `docs/THREAT_MODEL.md`.
+## Stack atual
 
-## Estado atual (implementado e testado)
+- **Produção:** Cloudflare D1 `racho-db` (SQLite gerenciado, região ENAM), binding `DB` em
+  `wrangler.jsonc`. Acesso apenas pelo Worker `server/worker.ts` via `createD1Adapter`
+  (`server/db.ts`).
+- **Local/testes:** `node:sqlite` no arquivo `.racho-data/racho.sqlite` (ou `:memory:`), usando o
+  mesmo SQL e o mesmo `server/core.ts`. Não há mais PGlite/Postgres/Supabase no runtime.
+- Schema único e idempotente: `server/schema.sql`. Em D1, aplicar com
+  `wrangler d1 execute racho-db --remote --file=server/schema.sql`; alterações de schema devem ser
+  compatíveis com SQLite/D1 e atualizar docs/testes.
+- Supabase/Auth **não** são usados (ADR 0006); `supabase/` restante é histórico local.
 
-- Migração versionada `server/migrations/001.sql` aplicada em transação e registrada em
-  `migrations(version)` por `createApi()` (`server/api.ts`); reabertura não reaplica.
-- Tabelas:
-  - `users(id uuid pk, name, login unique, salt, verifier bytea)` com check de consistência
-    login/salt/verifier.
-  - `sessions(digest text pk, user_id uuid fk, expires timestamptz)` — só hash SHA-256 do token.
-  - `groups(id uuid pk, owner_id uuid fk, version int ≥1, data jsonb)` com check
-    `data->>'id' = id::text`, `data->>'ownerId' = owner_id::text`, `(data->>'version')::int =
-version`; índice GIN em `(data->'people') jsonb_path_ops`.
-  - `revisions(group_id, version, user_id, occurred timestamptz, operation_id, request_hash, data)`
-    — PK (`group_id`,`version`), unique (`user_id`,`operation_id`); histórico imutável para
-    `racho_member` (sem grant de update/delete).
-  - `invites(digest pk, group_id fk, person_id, expires timestamptz)` — unique
-    (`group_id`,`person_id`), só hash do token.
-- RLS habilitado em todas as tabelas. `actor()` lê `current_setting('racho.actor', true)`.
-  Policies: membership/claim em `groups` (select/update), creator em insert (`owner_id = actor()`
-  e `version = 1`), history em `revisions` via grupo visível, record em insert conferindo que a
-  revisão corresponde ao snapshot atual do grupo e `user_id = actor()`, manage em `invites` só
-  para o dono.
-- Papel `racho_member` sem BYPASSRLS com grants mínimos: select/insert em groups/revisions,
-  update apenas (`version`,`data`) em groups, select/insert/delete em invites.
-- API: acesso privilegiado (criar usuário/sessão, consumir convite) ocorre no processo antes de
-  `set local role racho_member` + `set_config('racho.actor'/'racho.claim')` na mesma transação.
-- Testes: `server/api.test.ts` usa bancos descartáveis; cobre isolamento direto sob
-  `racho_member`, membership, convite revogado/reutilizado, concorrência (200/409) e reabertura
-  sem reaplicar migração.
+## Tabelas (`server/schema.sql`)
 
-## Supabase local (Docker, conectado em 2026-12-15)
+- `users(id text pk, name, email unique, google_sub unique, picture, created_at)` — visitante tem
+  `email`/`google_sub` nulos; conta Google tem `google_sub` e e-mail verificado.
+- `sessions(digest text pk, user_id, expires_at, created_at)` — apenas SHA-256 do bearer token,
+  validade de 30 dias; índice por usuário.
+- `groups(id text pk, owner_id, version, data text)` — snapshot JSON validado por Zod;
+  `CHECK json_extract(...)` garante `id`/`ownerId`/`version` coerentes com as colunas.
+- `revisions(group_id, version, user_id, occurred, operation_id, request_hash, data)` — histórico
+  completo; `PRIMARY KEY(group_id, version)`, `UNIQUE(user_id, operation_id)` para idempotência;
+  índice por grupo/versão desc.
+- `invites(digest text pk, group_id, person_id, expires_at)` — token só como hash; único por
+  grupo/pessoa; expira em 7 dias.
+- `oauth_states(digest text pk, link_user_id, return_to, expires_at)` — state OAuth de uso único
+  (hash, 10 min), opcionalmente vinculado a uma sessão visitante.
+- `auth_codes(digest text pk, user_id, expires_at)` — código de troca única pós-Google (90s).
+- `rate_limits(key text pk, window_start integer, count integer)` — janela fixa por minuto por IP.
+- `schema_meta(version integer pk)` — versão do schema (atual 1).
 
-- Stack em `127.0.0.1:54321` (API REST/Auth/MCP) e `54322` (Postgres); `supabase/config.jsonc`
-  versionado (CLI v3.6.0). Comandos: `pnpm db:start|stop|status|reset|new|migrate|types`
-  (ver `supabase/README.md`). Use `supabase migration new <nome>` + `pnpm db:migrate`; nunca edite
-  migration já aplicada. No CLI v3, alvos remotos usam `--remote=<ref|branch|url>`.
-- Estado atual: banco `public` local **vazio** (0 tabelas, 0 migrations). A migration temporária
-  `todos` usada para validar a conexão local e seu painel no Perfil foram removidos em
-  2026-12-15; não há cliente Supabase nem painel de teste na UI. O schema real (`users`,
-  `sessions`, `groups`, `revisions`, `invites`, funções e RLS) será criado como migration
-  versionada em `supabase/migrations/` na Fase 1 do ADR 0004, testado localmente antes de aplicar
-  no hospedado.
-- `scripts/sync-env.mjs` gera `src/environments/supabase.generated.ts` (gitignored) apenas com URL +
-  publishable key; segredos (`SUPABASE_SECRET_KEY`, `SUPABASE_DB_PASSWORD`, `SERVICE_ROLE_KEY`,
-  `JWT_SECRET`) nunca entram no bundle nem no git.
-- MCP `supabase-local` (leitura validada: `list_tables`, `list_migrations`, `get_project_url`);
-  `apply_migration`/`execute_sql` exigem aprovação (`ask`) no OpenCode.
-- Projeto hospedado: intocado; `supabase login`/OAuth e qualquer push remoto dependem de OK
-  explícito do usuário.
+## Regras de escrita e isolamento
 
-## Regras obrigatórias
+1. **Servidor é autoridade:** toda escrita passa por Zod strict (`writeSchema`) e
+   `checkChanges`; campos derivados (`id`, `authorId`, `version`, `ownerId`, `userId`) são
+   verificados no servidor.
+2. **Autorização em código:** D1 não tem RLS; `server/core.ts` filtra grupos por dono/participante
+   vinculado e retorna 404 para grupos inacessíveis em leitura/histórico/convite.
+3. **Transações:** operações multi-statement (criar/atualizar grupo, revisão, consumir convite)
+   usam `db.batch` (D1 batch transacional / BEGIN IMMEDIATE no Node) com condições de guarda no
+   `WHERE`/`EXISTS`; resultados são inspecionados e violação vira 409 sem efeitos parciais.
+4. **Concorrência/idempotência:** update condicional por `version`; revisão inserida somente se o
+   grupo estiver na nova versão/dados; replay por `(user_id, operation_id)` devolve a revisão
+   original e divergência retorna 409.
+5. **Tokens/hashes:** sessão, convite, state e auth code são aleatórios (32 bytes) e só o SHA-256
+   fica no banco; nunca logar valores em claro.
+6. **Limpeza:** sessões/convites/states/codes expirados são deletados nas rotas de sessão/auth;
+   rate_limits pode ser limpo periodicamente (linhas antigas não têm efeito).
+7. **Backup:** `wrangler d1 export racho-db --remote --output=...`; restauração deve ser ensaiada
+   em banco separado antes de produção.
 
-1. **Migrations:** toda alteração estrutural em nova migration numerada e versionada; nunca editar
-   migration já aplicada em ambiente compartilhado; reproduzível, revisável, testável; documentar
-   estratégia de rollback/correção progressiva; compatível com o deploy.
-2. **Integridade:** PKs estáveis (UUID), FKs, unique/check constraints, `NOT NULL`; integridade
-   referencial; nunca desabilitar constraints para contornar inconsistência; estratégia de exclusão
-   explícita (soft/hard/cascade) definida antes de implementar.
-3. **Tipos:** dinheiro = inteiro de centavos (nunca float/double/real); taxas de câmbio = decimal
-   exato/string validada; instantes = `timestamptz` em UTC; datas civis sem horário = `date`;
-   timezone explícito para recorrências/eventos; `snake_case` em inglês.
-4. **RLS:** todas as tabelas privadas expostas com RLS + policies; `SECURITY DEFINER` exige revisão
-   específica de `search_path`, grants e validação de identidade; nunca usar service role/BYPASSRLS
-   como atalho. Testes negativos obrigatórios: anônimo, convidado, membro comum, admin de grupo,
-   usuário de outro grupo, participante removido, convite revogado, usuário sem autorização.
-5. **SQL seguro:** sempre parametrizado; nunca concatenar input não confiável; JSONB é validado
-   pela API antes de persistir (a validação do snapshot é responsabilidade de `server/validation.ts`
-   - domínio).
-6. **Transações/concorrência:** operações multi-entidade atômicas; concorrência otimista por
-   `version` (409); idempotência por `(user_id, operation_id)` + hash do corpo.
-7. **Performance:** índices orientados a padrões reais de acesso (ex.: GIN de membership); evitar
-   N+1, consultas sem limite em históricos, saldos materializados sem reconciliação; medir plano
-   antes de indexar. O snapshot JSONB cresce com o grupo (limites: 2 MB, 10 mil despesas/acertos);
-   normalização é evolução planejada para escala pública.
-8. **Dados sensíveis:** sessões/convites só como hash; senhas com scrypt+salt; sem chaves Pix no
-   banco; backups contêm dados pessoais (proteger e testar restauração).
-
-## Supabase (planejado — NÃO executado)
-
-- Projeto: `bafotkzlvrdojmckdlyq`, URL `https://bafotkzlvrdojmckdlyq.supabase.co` (publishable key
-  é pública; secret key e senha do banco nunca no chat/repo).
-- Fluxo acordado com o usuário (pendente de go-ahead): CLI `supabase` como devDependency,
-  `supabase init`, `supabase login` manual do usuário, link com o project ref, migrations
-  versionadas em `supabase/schemas`/`supabase/migrations`; antes de qualquer mudança no hospedado:
-  explicar em linguagem simples, `db push --dry-run`, aprovação explícita, depois `db push --yes
---remote` (e `config push`/`functions deploy` só se necessário).
-- MCP `supabase` (`https://mcp.supabase.com/mcp?project_ref=bafotkzlvrdojmckdlyq`) exige OAuth
-  (AUTH_REQUIRED); usar leitura em auditorias e nunca como dependência de runtime.
-
-## Verificação
+## Testes
 
 ```bash
-pnpm test:api     # PGlite descartável: migrations, RLS, isolamento, concorrência, reabertura
+pnpm.cmd test:api     # SQLite em memória: auth, Google mockado, isolamento, convites, concorrência
+pnpm.cmd test:e2e:chromium
 ```
 
-Ao mudar schema/policies/registro de migration, adicione testes negativos correspondentes em
-`server/api.test.ts` e registre em `docs/TEST_MATRIX.md`.
+Não usar SQL interpolado com dados do usuário; sempre `?` + parâmetros vinculados.

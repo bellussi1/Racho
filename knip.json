@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.{mjs,ts}", "tests/**/*.spec.ts"],
+  "entry": ["scripts/*.{mjs,ts}", "tests/**/*.spec.ts", "server/worker.ts"],
   "project": ["src/**/*.ts", "server/**/*.ts", "tests/**/*.ts", "scripts/**/*.{mjs,ts}"],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": ["@fontsource-variable/plus-jakarta-sans"]

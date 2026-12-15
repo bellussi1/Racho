@@ -21,11 +21,11 @@ Monólito modular, web-first, com domínio financeiro puro e uma API local de pr
 └───────────────────────────────────────┬──────────────────────────────────────────────────────┘
                                         │ HTTP JSON /api (proxy mesma origem em dev/preview)
 ┌───────────────────────────────────────▼──────────────────────────────────────────────────────┐
-│  API local Node 24 (server/api.ts) — 127.0.0.1:8787                                          │
-│  rotas: /api/account, /api/session, /api/login, /api/join, /api/groups[/:id[/invite|/history]]│
-│  Zod (writeSchema) → checkChanges (autoria/rateio) → transação PGlite                        │
-│  PGlite (.racho-data) com migração 001.sql: users, sessions, groups(jsonb), revisions, invites│
-│  RLS: papel racho_member + actor()/claim; revisões imutáveis para o papel da API              │
+│  API compartilhada (server/core.ts): /api/session, /api/auth/*, /api/join, /api/groups...    │
+│  Zod (writeSchema) → checkChanges (autoria/rateio) → autorização por participante → batch    │
+│  Produção: Cloudflare Worker server/worker.ts + D1 racho-db (SQLite)                         │
+│  Local/testes: server/api.ts Node 24 + node:sqlite em .racho-data/racho.sqlite               │
+│  Schema único server/schema.sql: users, sessions, groups, revisions, invites, oauth_states...│
 └──────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -48,31 +48,28 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 | `src/app/features/content`                  | Páginas de conteúdo/ajuda/legal e `content.ts`                             | Não acessa API autenticada                    |
 | `src/app/shared/`                           | `handoff/handoff.ts` (sessionStorage), `utilities/qr.ts`                   | Sem regra de negócio                          |
 | `server/validation.ts`                      | Schema Zod do snapshot e regras de mudança por ator                        | Não acessa banco diretamente                  |
-| `server/api.ts`                             | HTTP, autenticação, transações, RLS, histórico                             | Não contém regra de UI                        |
-| `server/migrations`                         | DDL versionado, funções, policies RLS                                      | —                                             |
-| `supabase/migrations`                       | Migrations versionadas do Supabase local; RLS em schema exposto            | Não aplica em remoto sem OK                   |
+| `server/core.ts`                            | HTTP/Web API, auth visitante/Google, autorização, idempotência, histórico  | Não contém regra de UI                        |
+| `server/worker.ts` + `server/db.ts`         | Adaptador Cloudflare D1 e handler do Worker de produção                    | Não duplica regra de negócio                  |
+| `server/api.ts`                             | Adaptador Node 24 + `node:sqlite` local/testes                             | Mesmo contrato de produção                    |
+| `server/schema.sql`                         | DDL SQLite/D1 compartilhado                                                | —                                             |
 
 ## 3. Fronteira de dados e persistência
 
-- **Fonte de verdade:** banco PostgreSQL (`groups.data` snapshot JSONB + `revisions` imutáveis +
-  `users`, `sessions`, `invites`).
+- **Fonte de verdade:** D1/SQLite (`groups.data` snapshot JSON + `revisions` imutáveis + `users`,
+  `sessions`, `invites`, `oauth_states`, `auth_codes`, `rate_limits`).
 - **Cache local:** Dexie `racho-<userId>` com `groups` (último estado) e `queue` (`base`, `group`,
   `operationId`). Apagado ao sair da conta.
 - **Escrita:** PUT do grupo inteiro com `baseVersion` + `operationId`. A API valida tudo
   (`writeSchema` + `checkChanges` + motor puro), incrementa a versão, grava `groups` e insere
   revisão na mesma transação. Repetição idempotente devolve a revisão original.
-- **Leitura:** `GET /api/groups` retorna todos os grupos visíveis via RLS; histórico por grupo.
+- **Leitura:** `GET /api/groups` retorna apenas grupos em que o usuário é dono/participante; histórico por grupo com a mesma checagem.
 - **Por que snapshot JSONB:** simplicidade e atomicidade para um app de um mantenedor; custo é
   tráfego e escrita proporcionais ao grupo (limites: 2 MB, 10 mil despesas/acertos). A normalização
   completa em tabelas relacionais (`expenses`, `expense_payers`, ...) foi descartada nesta fase
   (ver `docs/DECISIONS.md`) e é pré-requisito para escala pública.
-- **Supabase (local em dev; hospedado em produção — ADRs 0003/0004):** stack Docker em
-  `127.0.0.1:54321` (API/MCP) e `54322` (Postgres) para desenvolvimento via CLI/MCP; o banco local
-  `public` está vazio (0 migrations) e a UI **não** expõe painel de teste. `scripts/sync-env.mjs`
-  gera `src/environments/supabase.generated.ts` (gitignored) apenas com URL + publishable key a
-  partir de `.env.local`, reservado para o cliente hospedado futuro. O projeto hospedado
-  `bafotkzlvrdojmckdlyq` (plano Free) está vazio e intocado; a arquitetura-alvo é Supabase
-  hospedado + API Cloudflare Worker (Hono), sem mudanças remotas sem aprovação explícita.
+- **Cloudflare Worker + D1 (produção, ADR 0006):** `https://racho.bellussi.dev` serve os assets
+  estáticos e `/api/*` pelo Worker `racho`, com D1 `racho-db`. Auth é visitante ou Google OAuth
+  direto (ADR 0005); Supabase/Auth não fazem parte do runtime (ADR 0004 substituído).
 
 ## 4. Fluxos críticos
 
@@ -140,6 +137,7 @@ Ver `AGENTS.md` (mapa) e `README.md` (árvore). Arquivos centrais: `src/domain/*
 
 - Snapshot inteiro por escrita limita grupos grandes; sem paginação nem compactação de revisões.
 - Sincronização é pull completo (`GET /api/groups`) a cada ciclo; sem Realtime/WebSocket.
-- Um processo Node + PGlite, sem réplica nem transações concorrentes entre processos.
+- D1/SQLite é um banco único regional (ENAM), com limites de escrita/consulta do D1 e sem
+  Realtime/Storage/RLS nativa; autorização fica na API. Local usa SQLite em um único processo.
 - `AppShellComponent` concentra o shell autenticado; próximos incrementos devem extrair dashboard,
   grupos e modais para componentes próprios.

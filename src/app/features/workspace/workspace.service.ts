@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { parseMoney, split, sum } from '../../../domain';
@@ -13,6 +13,7 @@ const upsert = <T extends { id: string }>(rows: T[], item: T) =>
     ? rows.map((r) => (r.id === item.id ? item : r))
     : [...rows, item];
 const browser = typeof window !== 'undefined';
+const CALC_KEY = 'racho-calc';
 
 /** Diálogos e operações da área autenticada (mantém o App Shell só com layout/navegação). */
 @Injectable({ providedIn: 'root' })
@@ -39,10 +40,9 @@ export class WorkspaceService {
   readonly mode = signal('');
   readonly error = signal('');
   readonly waiting = signal(false);
+  readonly googleEnabled = computed(() => this.store.authConfig().google);
 
   name = '';
-  login = '';
-  password = '';
   title = '';
   type = 'Amigos';
   people = '';
@@ -59,7 +59,19 @@ export class WorkspaceService {
   invite: string | null = null;
 
   constructor() {
-    if (browser) this.invite = new URLSearchParams(location.hash.slice(1)).get('convite');
+    if (!browser) return;
+    this.invite = new URLSearchParams(location.hash.slice(1)).get('convite');
+    try {
+      const raw = sessionStorage.getItem(CALC_KEY);
+      if (raw) {
+        const data = JSON.parse(raw) as { total?: unknown; count?: unknown };
+        if (typeof data.total === 'number' && typeof data.count === 'number') {
+          this.calc = { total: data.total, count: data.count };
+        }
+      }
+    } catch {
+      sessionStorage.removeItem(CALC_KEY);
+    }
   }
 
   uid(): string {
@@ -72,6 +84,7 @@ export class WorkspaceService {
 
   startCalculation(calc: { total: number; count: number }): void {
     this.calc = calc;
+    if (browser) sessionStorage.setItem(CALC_KEY, JSON.stringify(calc));
     this.open('Começar');
   }
 
@@ -117,26 +130,38 @@ export class WorkspaceService {
   close(): void {
     this.mode.set('');
     this.error.set('');
-    this.password = '';
     this.calc = undefined;
+    if (browser) sessionStorage.removeItem(CALC_KEY);
     this.handoff = null;
     this.handoffService.clear();
   }
 
-  async authenticate(): Promise<void> {
-    const mode = this.mode(),
-      convert = mode === 'Vincular';
-    await this.store.auth(
-      mode === 'Entrar' ? 'login' : mode === 'Começar' ? 'session' : 'account',
-      {
-        ...(mode !== 'Entrar' && !convert ? { name: this.name.trim() } : {}),
-        ...(mode !== 'Começar' ? { login: this.login.trim(), password: this.password } : {}),
-      },
-    );
-    this.password = '';
+  private afterAuth(): void {
     if (this.invite) this.open('Convite');
-    else if (this.calc || this.handoff) this.open('Grupo');
-    else this.close();
+    else if (this.calc || this.handoff || this.handoffService.pending()) {
+      this.handoff = this.handoff ?? this.handoffService.pending();
+      this.open('Grupo');
+    } else this.close();
+  }
+
+  async authenticate(): Promise<void> {
+    const name = this.name.trim();
+    if (!name) throw Error('Informe seu nome.');
+    await this.store.guest(name);
+    this.afterAuth();
+  }
+
+  async startGoogle(): Promise<void> {
+    const url = await this.store.startGoogle();
+    location.assign(url);
+  }
+
+  async finishGoogleAuth(code: string): Promise<void> {
+    this.mode.set('Entrar');
+    await this.run(async () => {
+      await this.store.exchangeGoogle(code);
+      this.afterAuth();
+    });
   }
 
   async join(): Promise<void> {

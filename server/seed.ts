@@ -3,19 +3,16 @@ import { randomUUID } from 'node:crypto';
 import { demo } from './demo';
 
 async function seed() {
-  const login = process.env['DEMO_LOGIN'],
-    password = process.env['DEMO_PASSWORD'];
-  if (!login || !password)
-    throw new Error('Defina DEMO_LOGIN e DEMO_PASSWORD para uma nova conta local de demonstração.');
   const api = 'http://127.0.0.1:8787/api';
   const headers = { 'Content-Type': 'application/json' };
-  const response = await fetch(api + '/account', {
+  const name = process.env['DEMO_NAME'] ?? 'Demonstração';
+  const response = await fetch(api + '/session', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ name: 'Demonstração', login, password }),
+    body: JSON.stringify({ name }),
   });
   if (!response.ok)
-    throw new Error('Falha ao criar a conta de demonstração (' + response.status + ').');
+    throw new Error('Falha ao criar a sessão de demonstração (' + response.status + ').');
   const { userId, token } = await response.json();
   const group = demo(userId);
   const auth = { ...headers, Authorization: 'Bearer ' + token };
@@ -27,6 +24,6 @@ async function seed() {
   await fetch(api + '/session', { method: 'DELETE', headers: auth });
   if (!created.ok)
     throw new Error('Falha ao criar grupo de demonstração (' + created.status + ').');
-  console.log('Conta de demonstração criada com uma viagem e cinco despesas.');
+  console.log('Sessão de demonstração criada com uma viagem e cinco despesas.');
 }
 void seed();

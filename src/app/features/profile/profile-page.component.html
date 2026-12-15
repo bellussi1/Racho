@@ -10,11 +10,16 @@
         (ngModelChange)="theme.set($event)"
       />
     </div>
-    <p>
-      Está usando uma sessão de convidado? Vincule um login antes de sair para recuperar o acesso.
-    </p>
-    <button class="soft" (click)="workspace.open('Vincular')">Vincular login ao convidado</button
-    ><button class="soft" (click)="workspace.backup()">Exportar meus grupos em JSON</button>
+    @if (user.provider === 'google') {
+      <p>Conta Google conectada{{ user.email ? ' · ' + user.email : '' }}.</p>
+    } @else {
+      <p>
+        Você está usando uma sessão de convidado. Entre com Google para manter seus grupos em outros
+        aparelhos e recuperar o acesso quando quiser.
+      </p>
+      <button class="soft" (click)="workspace.open('Vincular')">Vincular conta Google</button>
+    }
+    <button class="soft" (click)="workspace.backup()">Exportar meus grupos em JSON</button>
     <button class="outline" (click)="workspace.open('Sair')">Sair deste dispositivo</button>
   </section>
 }

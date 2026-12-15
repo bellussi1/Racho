@@ -152,8 +152,16 @@ Formato curto: contexto → decisão → consequências. Datas em 2026-12-15 (co
 
 ## D-19 - Auth: convidado ou Google (sem login/senha próprio)
 
-- **Decisão:** manter duas identidades: convidado (sessão anônima) ou Google Auth via Supabase Auth,
+- **Decisão:** manter duas identidades: convidado (sessão anônima) ou conta Google via OAuth direto,
   vinculando o Google à conta anônima ao entrar; remover login/senha/scrypt do produto (ADR 0005).
-- **Consequências:** simplifica segurança de credenciais e preserva “sem cadastro obrigatório”, mas
-  ainda depende de configurar Supabase hospedado, Google OAuth e Worker API; nada disso está ativo
-  em produção ainda.
+- **Consequências:** simplifica segurança de credenciais e preserva “sem cadastro obrigatório”.
+  Implementado no Worker; botão Google em produção aguarda `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`.
+
+## D-20 - Produção: Cloudflare Worker + D1 (sem Supabase)
+
+- **Decisão:** substituir o alvo Supabase hospedado/Postgres por Cloudflare D1 (SQLite) + Worker
+  único (`server/core.ts`, adaptadores D1 e `node:sqlite`), com OAuth Google direto e autorização
+  em código; detalhes no ADR 0006.
+- **Consequências:** API `/api/*` ativa em `racho.bellussi.dev`, banco gerenciado D1, ambiente
+  local usa o mesmo schema SQLite; RLS do Postgres deixa de existir e vira teste de autorização na
+  API. Ainda sem Realtime/Storage/backup automatizado.

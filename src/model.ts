@@ -45,4 +45,6 @@ export interface Session {
   token: string;
   userId: string;
   name: string;
+  provider?: 'guest' | 'google';
+  email?: string | undefined;
 }

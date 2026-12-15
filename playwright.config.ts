@@ -30,7 +30,7 @@ export default defineConfig({
             timeout: 60000,
           },
           {
-            command: 'node scripts/sync-env.mjs && pnpm exec ng serve --port 4200',
+            command: 'pnpm exec ng serve --port 4200',
             url: 'http://localhost:4200',
             reuseExistingServer: true,
             timeout: 180000,

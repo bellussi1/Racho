@@ -12,7 +12,13 @@
               ? workspace.base
                 ? 'Gerenciar grupo'
                 : 'Novo grupo'
-              : workspace.mode()
+              : workspace.mode() === 'Entrar'
+                ? 'Entrar no Rachô'
+                : workspace.mode() === 'Começar'
+                  ? 'Começar no Rachô'
+                  : workspace.mode() === 'Vincular'
+                    ? 'Vincular conta Google'
+                    : workspace.mode()
           }}
         </h2>
         <button aria-label="Fechar" (click)="workspace.close()">
@@ -20,56 +26,59 @@
         </button>
       </div>
     }
-    @if (['Começar', 'Entrar', 'Criar conta', 'Vincular'].includes(workspace.mode())) {
-      <form class="stack" (ngSubmit)="workspace.run(workspace.authenticate.bind(workspace))">
-        @if (workspace.mode() !== 'Entrar' && workspace.mode() !== 'Vincular') {
-          <label
-            >Seu nome<input
-              required
-              maxlength="80"
-              name="name"
-              [(ngModel)]="workspace.name"
-              autocomplete="nickname"
-          /></label>
-        }
-        @if (workspace.mode() !== 'Começar') {
-          <label
-            >Login<input
-              name="login"
-              required
-              minlength="3"
-              maxlength="80"
-              autocomplete="username"
-              [(ngModel)]="workspace.login" /></label
-          ><label
-            >Senha (mínimo 12 caracteres)<input
-              name="pass"
-              type="password"
-              minlength="12"
-              maxlength="128"
-              required
-              [autocomplete]="workspace.mode() === 'Entrar' ? 'current-password' : 'new-password'"
-              [(ngModel)]="workspace.password"
-          /></label>
-        } @else {
-          <small
-            >Como convidado, o acesso fica neste dispositivo. Você pode vincular um login
-            depois.</small
-          >
-        }
-        <button class="btn" [disabled]="workspace.waiting()">
-          {{ workspace.mode() === 'Começar' ? 'Continuar como convidado' : workspace.mode() }}
-        </button>
-        @if (workspace.mode() !== 'Vincular') {
-          @for (m of ['Começar', 'Entrar', 'Criar conta']; track m) {
-            @if (m !== workspace.mode()) {
-              <button type="button" (click)="workspace.open(m)">
-                {{ m === 'Começar' ? 'Usar como convidado' : m }}
-              </button>
-            }
+    @if (['Começar', 'Entrar', 'Vincular'].includes(workspace.mode())) {
+      @if (workspace.mode() === 'Vincular') {
+        <div class="stack">
+          <p>
+            Entre com Google para manter sua sessão de convidado e seus grupos em outros aparelhos.
+            Seus dados atuais continuam com você.
+          </p>
+          @if (workspace.googleEnabled()) {
+            <button
+              type="button"
+              class="btn google-btn"
+              [disabled]="workspace.waiting()"
+              (click)="workspace.run(workspace.startGoogle.bind(workspace))"
+            >
+              <lucide-icon [img]="icons.LogIn" [size]="18" /> Continuar com Google
+            </button>
+          } @else {
+            <p role="status">Login com Google não está configurado neste ambiente.</p>
           }
-        }
-      </form>
+          <button type="button" class="soft" (click)="workspace.close()">Agora não</button>
+        </div>
+      } @else {
+        <div class="stack">
+          @if (workspace.googleEnabled()) {
+            <button
+              type="button"
+              class="btn google-btn"
+              [disabled]="workspace.waiting()"
+              (click)="workspace.run(workspace.startGoogle.bind(workspace))"
+            >
+              <lucide-icon [img]="icons.LogIn" [size]="18" /> Continuar com Google
+            </button>
+            <div class="auth-divider"><span>ou</span></div>
+          }
+          <form class="stack" (ngSubmit)="workspace.run(workspace.authenticate.bind(workspace))">
+            <label
+              >Seu nome<input
+                required
+                maxlength="80"
+                name="name"
+                [(ngModel)]="workspace.name"
+                autocomplete="nickname"
+            /></label>
+            <small
+              >Como convidado, o acesso fica neste dispositivo. Você pode vincular uma conta Google
+              depois.</small
+            >
+            <button class="outline" [disabled]="workspace.waiting()">
+              Continuar como convidado
+            </button>
+          </form>
+        </div>
+      }
     }
     @switch (workspace.mode()) {
       @case ('Grupo') {
@@ -276,7 +285,7 @@
         }
       }
       @case ('Sair') {
-        <p>Se você não vinculou um login, perderá o acesso de convidado.</p>
+        <p>Se você não vinculou uma conta Google, perderá o acesso de convidado.</p>
         <button class="btn" (click)="workspace.run(workspace.store.logout.bind(workspace.store))">
           Confirmar saída
         </button>

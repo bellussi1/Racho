@@ -1,9 +1,9 @@
 # Contratos de API — Rachô
 
-API local em `server/api.ts` (Node 24 HTTP nativo, `127.0.0.1:8787`), validação em
-`server/validation.ts` (Zod 4 + domínio). Guia operacional: skill `racho-api-contracts`. Em
-produção o alvo é PostgreSQL/Supabase + Worker/API dedicada (ver `docs/DEPLOYMENT.md`); estes
-contratos são a referência de comportamento a preservar.
+API compartilhada em `server/core.ts` (Web Request/Response), validação em `server/validation.ts`
+(Zod 4 + domínio). Em produção roda em `server/worker.ts` no Cloudflare Worker `racho` + D1
+(`server/db.ts`); local/testes rodam em `server/api.ts` (Node 24 + `node:sqlite`). Guia operacional:
+skill `racho-api-contracts`. Estes contratos valem para local e produção.
 
 ## Convenções gerais
 
@@ -13,31 +13,34 @@ contratos são a referência de comportamento a preservar.
 - Status: `400` validação/Zod/JSON inválido, `401` sessão ausente/inválida, `403` autorização,
   `404` inexistente/invisível (RLS), `409` conflito/versão/idempotência/duplicado, `413` tamanho,
   `415` content-type, `429` rate limit, `500` erro genérico (log só com código).
-- Autenticação: `Authorization: Bearer <token>` (base64url 43 chars). Sessões expiram em 30 dias.
-- Erros de domínio/validação são convertidos para `Failure` com status; Zod → 400; unique
-  violation (23505) → 409; RLS (42501) → 403.
+- Autenticação: sessão visitante (`POST /api/session`) ou conta Google via OAuth direto; as rotas
+  privadas usam `Authorization: Bearer <token>` (base64url 43 chars), sessões expiram em 30 dias.
+  Não existe login/senha (`/api/account` e `/api/login` retornam 404).
+- Erros de domínio/validação são convertidos para `Failure` com status; Zod → 400; constraint
+  SQLite/D1 → 409; acesso a grupo de não participante → 404/403 conforme a rota.
 - RFC 9457 (Problem Details) está **avaliado** para evolução; não implementado. Se adotado, fazer
   como mudança versionada de contrato com testes e atualização deste doc.
 - Limites: 500 pessoas, 10 mil despesas, 10 mil acertos, valores em centavos ≤ 999999999999,
   soma bruta ≤ `Number.MAX_SAFE_INTEGER`, ids UUID minúsculos.
-- Rate limit local: 600 requisições/min e 24 tentativas de `/api/account` ou `/api/login` por
-  minuto por processo (proteção de desenvolvimento; não substitui limites distribuídos em produção).
+- Rate limit em D1 por IP: 600 requisições/min e 60 requisições/min em rotas de autenticação
+  (`session`, `auth/*`, `POST/PUT/DELETE` em geral). Retorna 429.
 
 ## Rotas
 
-| Método | Rota                      | Auth          | Entrada                                                                            | Resposta                          | Observações                                                                                                      |
-| ------ | ------------------------- | ------------- | ---------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| POST   | `/api/account`            | não           | `{ name, login, password }` (login 3–80 `[a-zA-Z0-9._@-]` minúsculo; senha 12–128) | `Session { token, userId, name }` | Cria conta com scrypt (N=131072,r=8,p=1)                                                                         |
-| POST   | `/api/session`            | não           | `{ name }` (1–80, trim)                                                            | `Session`                         | Convidado anônimo; identidade só neste dispositivo                                                               |
-| POST   | `/api/login`              | não           | `{ login, password }`                                                              | `Session`                         | 401 genérico para login/senha inválidos                                                                          |
-| PUT    | `/api/account`            | bearer        | `{ login, password }`                                                              | `Session`                         | Só para usuário anônimo (`login is null`); vincula login, revoga sessões antigas e emite nova                    |
-| DELETE | `/api/session`            | bearer        | —                                                                                  | `{}`                              | Logout revoga a sessão atual                                                                                     |
-| POST   | `/api/join`               | bearer        | `{ token }` (43 chars)                                                             | `Group`                           | Consome convite de uso único; vincula `person.userId`; 404 inválido/expirado/usado; 409 vaga/sessão incompatível |
-| GET    | `/api/groups`             | bearer        | —                                                                                  | `Group[]`                         | Apenas grupos visíveis por RLS (membership)                                                                      |
-| PUT    | `/api/groups/:id`         | bearer        | `{ group, baseVersion, operationId }`                                              | `Group`                           | Snapshot completo; regras abaixo                                                                                 |
-| GET    | `/api/groups/:id/history` | bearer        | —                                                                                  | `{ date, userId, group }[]`       | Revisões completas em ordem decrescente; membros apenas                                                          |
-| POST   | `/api/groups/:id/invite`  | bearer (dono) | `{ personId }`                                                                     | `{ token }`                       | Cria convite para vaga sem `userId`; substitui convite anterior; expira em 7 dias; só hash no banco              |
-| DELETE | `/api/groups/:id/invite`  | bearer (dono) | —                                                                                  | `{}`                              | Revoga todos os convites do grupo                                                                                |
+| Método | Rota                        | Auth            | Entrada                               | Resposta                                                  | Observações                                                                                                      |
+| ------ | --------------------------- | --------------- | ------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/auth/config`          | não             | —                                     | `{ google: boolean }`                                     | Informa se Google OAuth está configurado no ambiente                                                             |
+| POST   | `/api/session`              | não             | `{ name }` (1–80, trim)               | `Session`                                                 | Visitante anônimo; `provider: "guest"`                                                                           |
+| POST   | `/api/auth/google/start`    | bearer opcional | `{ returnTo? }` (caminho relativo)    | `{ url }` + cookie HttpOnly `racho_oauth_state`           | Bearer presente vincula o Google à sessão visitante; 503 se não configurado                                      |
+| GET    | `/api/auth/google/callback` | cookie state    | `code`, `state` (query)               | `302` para `returnTo?auth_code=...` ou `/?auth_error=...` | Troca code no Google, consulta userinfo, cria/vincula por `google_sub`/e-mail verificado                         |
+| POST   | `/api/auth/exchange`        | não             | `{ code }` (43 chars, uso único, 90s) | `Session` (`provider: "guest" \| "google"`)               | Emite sessão bearer de 30 dias                                                                                   |
+| DELETE | `/api/session`              | bearer          | —                                     | `{}`                                                      | Logout revoga a sessão atual                                                                                     |
+| POST   | `/api/join`                 | bearer          | `{ token }` (43 chars)                | `Group`                                                   | Consome convite de uso único; vincula `person.userId`; 404 inválido/expirado/usado; 409 vaga/sessão incompatível |
+| GET    | `/api/groups`               | bearer          | —                                     | `Group[]`                                                 | Apenas grupos em que o usuário é dono ou participante vinculado                                                  |
+| PUT    | `/api/groups/:id`           | bearer          | `{ group, baseVersion, operationId }` | `Group`                                                   | Snapshot completo; regras abaixo                                                                                 |
+| GET    | `/api/groups/:id/history`   | bearer          | —                                     | `{ date, userId, group }[]`                               | Revisões completas em ordem decrescente; membros apenas                                                          |
+| POST   | `/api/groups/:id/invite`    | bearer (dono)   | `{ personId }`                        | `{ token }`                                               | Cria convite para vaga sem `userId`; substitui convite anterior; expira em 7 dias; só hash no banco              |
+| DELETE | `/api/groups/:id/invite`    | bearer (dono)   | —                                     | `{}`                                                      | Revoga todos os convites do grupo                                                                                |
 
 ## `PUT /api/groups/:id` — regras detalhadas
 
@@ -69,12 +72,13 @@ contratos são a referência de comportamento a preservar.
 
 ## Segurança e evolução
 
-- RLS + `racho_member` são aplicados na mesma transação após autenticação; detalhes em
-  `docs/DATABASE_STANDARDS.md` e `docs/THREAT_MODEL.md`.
+- D1/SQLite não tem RLS: a autorização por participante é verificada em `server/core.ts` antes de
+  ler/alterar grupos, histórico e convites; snapshots/revisões são gravados em batch transacional;
+  detalhes em `docs/DATABASE_STANDARDS.md` e `docs/THREAT_MODEL.md`.
 - Nunca aceitar campos derivados/controlados pelo servidor sem checagem (`id`, `authorId`,
   `version`, `ownerId`, `userId`).
-- Testes de contrato: `server/api.test.ts` (isolamento, RLS, idempotência, 409, convites, acertos,
-  validação, reabertura) e `tests/*.spec.ts` (cliente/sync).
+- Testes de contrato: `server/api.test.ts` (isolamento, autorização, idempotência, 409, convites,
+  acertos, OAuth Google mockado, reabertura) e `tests/*.spec.ts` (cliente/sync).
 - Paginação/ordenação/filtros não existem hoje (snapshot único); ao introduzir endpoints de lista
   (ex.: Supabase/PostgREST ou RPCs), definir paginação, ordenação, limites e testes.
 - RPCs/Edge Functions futuras: contratos versionados em migrations, validação Zod, `SECURITY

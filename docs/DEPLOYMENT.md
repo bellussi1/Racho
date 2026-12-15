@@ -10,26 +10,27 @@ pnpm install --frozen-lockfile
 pnpm dev        # API 127.0.0.1:8787 + app http://localhost:4200
 ```
 
-- API: `server/index.ts` → `createApi('.racho-data')` (PGlite persistente). Variáveis:
-  `RACHO_PORT` (padrão 8787), `RACHO_DATA_DIR` (padrão `.racho-data`), `RACHO_NATIVE=1` (CORS para
-  shells Capacitor).
+- API: `server/index.ts` → `createApi('.racho-data')` usa o mesmo schema SQLite de produção
+  (`server/schema.sql`) via `node:sqlite` em `.racho-data/racho.sqlite`. Variáveis: `RACHO_PORT`
+  (padrão 8787), `RACHO_DATA_DIR` (padrão `.racho-data`), `RACHO_NATIVE=1` (CORS para shells
+  Capacitor), `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (opcionais no dev) e `APP_ORIGIN`
+  (padrão do Google OAuth local: `http://localhost:4200`).
 - O dev server usa `proxy.json` para encaminhar `/api/**` a `127.0.0.1:8787` (mesma origem).
-- Primeiro uso: banco é criado e a migração `server/migrations/001.sql` é aplicada em transação;
-  versão registrada em `migrations`.
-- Seed opcional: definir `DEMO_LOGIN` e `DEMO_PASSWORD` (conta nova) e rodar `pnpm seed:demo` com
-  a API ativa. Limpe as variáveis depois.
+- Primeiro uso: o arquivo SQLite é criado e `server/schema.sql` é aplicado de forma idempotente.
+- Seed opcional: `DEMO_NAME` (padrão "Demonstração") e `pnpm seed:demo` com a API ativa; cria uma
+  sessão de visitante com uma viagem e cinco despesas.
 
 ### Solução de problemas
 
-| Sintoma                        | Causa provável / solução                                                                        |
-| ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `pnpm` bloqueado no PowerShell | ExecutionPolicy: use `pnpm.cmd`/`npx.cmd`.                                                      |
-| `/api` retorna 502 no preview  | API local não está rodando (`pnpm api`) ou `RACHO_API_URL` errado.                              |
-| Porta 4200/8787 ocupada        | Encerre o processo anterior ou use `pnpm exec ng serve --port <porta>` / `RACHO_PORT`.          |
-| `EADDRINUSE` no preview        | `RACHO_PREVIEW_PORT=4301 pnpm preview`.                                                         |
-| Convite inválido               | Token expirou (7 dias), já foi usado, foi substituído/revogado ou o link foi truncado.          |
-| Banco local corrompido         | Pare a API, faça cópia de `.racho-data` e recomece com um diretório vazio (perde dados locais). |
-| Build falha por memória        | Feche processos pesados; o prerender de 13 rotas usa Angular SSR em Node.                       |
+| Sintoma                        | Causa provável / solução                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `pnpm` bloqueado no PowerShell | ExecutionPolicy: use `pnpm.cmd`/`npx.cmd`.                                                                   |
+| `/api` retorna 502 no preview  | API local não está rodando (`pnpm api`) ou `RACHO_API_URL` errado.                                           |
+| Porta 4200/8787 ocupada        | Encerre o processo anterior ou use `pnpm exec ng serve --port <porta>` / `RACHO_PORT`.                       |
+| `EADDRINUSE` no preview        | `RACHO_PREVIEW_PORT=4301 pnpm preview`.                                                                      |
+| Convite inválido               | Token expirou (7 dias), já foi usado, foi substituído/revogado ou o link foi truncado.                       |
+| Banco local corrompido         | Pare a API, faça cópia de `.racho-data/racho.sqlite` e recomece com um diretório vazio (perde dados locais). |
+| Build falha por memória        | Feche processos pesados; o prerender de 13 rotas usa Angular SSR em Node.                                    |
 
 ## 2. Build e pré-visualização
 
@@ -45,19 +46,23 @@ O workflow `.github/workflows/ci.yml` roda unitários, API, build e Playwright/a
 
 ## 3. Variáveis de ambiente
 
-| Variável                       | Onde       | Padrão                    | Função                                                                |
-| ------------------------------ | ---------- | ------------------------- | --------------------------------------------------------------------- |
-| `RACHO_PORT`                   | API        | `8787`                    | Porta local (escuta em 127.0.0.1).                                    |
-| `RACHO_DATA_DIR`               | API        | `.racho-data`             | Diretório do PGlite.                                                  |
-| `RACHO_NATIVE`                 | API        | —                         | `1` habilita CORS para `https://localhost` e `capacitor://localhost`. |
-| `DEMO_LOGIN` / `DEMO_PASSWORD` | seed       | —                         | Credenciais da conta de demonstração (conta nova).                    |
-| `RACHO_PREVIEW_PORT`           | preview    | `4300`                    | Porta do servidor estático.                                           |
-| `RACHO_API_URL`                | preview    | `http://127.0.0.1:8787`   | Destino do proxy `/api`.                                              |
-| `E2E_BASE_URL`                 | Playwright | `http://localhost:4200`   | Alvo dos testes E2E (aceita preview).                                 |
-| `E2E_BROWSERS`                 | Playwright | `chromium,firefox,webkit` | Projetos habilitados.                                                 |
-| `AUDIT_BASE_URL`               | audits     | `http://localhost:4200`   | Alvo de `visual-audit.mjs`/`perf-audit.mjs`.                          |
+| Variável               | Onde       | Padrão                                        | Função                                                                |
+| ---------------------- | ---------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| `RACHO_PORT`           | API        | `8787`                                        | Porta local (escuta em 127.0.0.1).                                    |
+| `RACHO_DATA_DIR`       | API        | `.racho-data`                                 | Diretório do arquivo SQLite local `racho.sqlite`.                     |
+| `RACHO_NATIVE`         | API        | —                                             | `1` habilita CORS para `https://localhost` e `capacitor://localhost`. |
+| `DEMO_NAME`            | seed       | `Demonstração`                                | Nome da sessão visitante de demonstração.                             |
+| `GOOGLE_CLIENT_ID`     | API/Worker | -                                             | Client ID do OAuth Client Google (secret no Worker).                  |
+| `GOOGLE_CLIENT_SECRET` | API/Worker | -                                             | Client Secret do OAuth Client Google (secret no Worker).              |
+| `APP_ORIGIN`           | API/Worker | request origin / `https://racho.bellussi.dev` | Origem usada para montar o redirect URI do Google.                    |
+| `RACHO_PREVIEW_PORT`   | preview    | `4300`                                        | Porta do servidor estático.                                           |
+| `RACHO_API_URL`        | preview    | `http://127.0.0.1:8787`                       | Destino do proxy `/api`.                                              |
+| `E2E_BASE_URL`         | Playwright | `http://localhost:4200`                       | Alvo dos testes E2E (aceita preview).                                 |
+| `E2E_BROWSERS`         | Playwright | `chromium,firefox,webkit`                     | Projetos habilitados.                                                 |
+| `AUDIT_BASE_URL`       | audits     | `http://localhost:4200`                       | Alvo de `visual-audit.mjs`/`perf-audit.mjs`.                          |
 
 Frontend: nenhuma variável de build; `SITE_URL` é constante em `src/app/core/seo/site.ts`.
+Em produção, `GOOGLE_CLIENT_SECRET` nunca vai para o bundle nem para `wrangler.jsonc`.
 
 ## 4. Deploy do frontend (Cloudflare Workers Static Assets — `https://racho.bellussi.dev`, PUBLICADO)
 
@@ -76,44 +81,44 @@ O frontend estático está publicado em `https://racho.bellussi.dev` no Cloudfla
   para o `onload` de CSS crítico do Angular e permissão pontual para o beacon do Cloudflare Web
   Analytics (`static.cloudflareinsights.com` / `cloudflareinsights.com`); `X-Frame-Options: DENY`,
   `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
-- **Limitação atual:** somente o frontend está publicado. A API `/api/*` ainda é local (Node +
-  PGlite), então login/convidado/grupos não funcionam em produção até publicar o Worker Hono +
-  Supabase hospedado (ADR 0004). O Worker Static Assets pode receber `/api/*` na mesma origem no
-  futuro, mantendo `connect-src 'self'`.
+- **Estado atual:** o mesmo Worker também publica a API `/api/*` via `main: server/worker.ts`,
+  `assets.run_worker_first: ["/api/*"]` e binding D1 `DB` (`racho-db`). Visitante, grupos,
+  convites, histórico e sync funcionam em produção.
 
-## 5. Deploy da API — alvo definido (ADR 0004)
+## 5. Deploy da API - Cloudflare Worker + D1 (implementado, ADR 0006)
 
-**Situação:** a API local é um processo Node único com PGlite em disco; não há API pública. O
-domínio `racho.bellussi.dev` precisa de `/api` acessível na mesma origem.
+**Decisão (2026-12-15):** substituir o alvo Supabase/Postgres do ADR 0004 por **Cloudflare Worker
 
-**Decisão (2026-12-15, ADR 0004): Supabase hospedado (Postgres/Auth) + API em Cloudflare Worker
-(Hono)**, mantendo o contrato REST/Zod e migrando o cliente depois para Supabase Auth:
+- D1 (SQLite gerenciado)** com **Google OAuth direto** e sessão visitante (ADR 0005/0006). O
+  backend é `server/core.ts` (Web Request/Response, Zod, `writeSchema`/`checkChanges`, idempotência,
+  concorrência, autorização por participante), com adaptadores `server/worker.ts` (D1) e
+  `server/api.ts` (`node:sqlite` local).
 
-1. **Fase 1 — banco/schema remoto:** `supabase login`/OAuth no projeto `bafotkzlvrdojmckdlyq`;
-   migrations versionadas com schema equivalente ao `server/migrations/001.sql` (tabelas, funções,
-   RLS), aplicadas somente com OK explícito; connection string/pooler só em segredo do Worker.
-2. **Fase 2 — Worker Hono:** portar `server/api.ts` para Worker (Hono) usando Postgres do Supabase
-   (Hyperdrive/pooler), mantendo `/api/account`, `/api/session`, `/api/login`, `/api/join`,
-   `/api/groups...`, `writeSchema`/`checkChanges`, idempotência e RLS; rate limit distribuído
-   (Durable Object/KV) e segredos no Worker.
-3. **Fase 3 — auth:** Supabase Auth para Google/magic link, verificação de JWT no Worker, vínculo
-   com `users`/`people.userId` e RLS alinhada a `auth.uid()`; e-mail/recuperação de senha.
-4. **Fase 4 — Storage/Realtime e publicação:** anexos privados com URLs assinadas, realtime
-   opcional, Worker/Pages em `racho.bellussi.dev` com DNS/CNAME na zona `bellussi.dev`, validação
-   de `_headers`/CSP, Search Console.
+1. **Banco:** `wrangler d1 create racho-db --location enam` (já criado; ID
+   `5d584f26-ebac-4561-95e9-14fe0119d363`) e schema aplicado com
+   `wrangler d1 execute racho-db --remote --file=server/schema.sql`.
+2. **Worker:** `pnpm deploy` = `pnpm build && wrangler deploy`; `wrangler.jsonc` declara `main`,
+   D1 binding `DB`, `APP_ORIGIN` e Static Assets na mesma origem (CSP `connect-src 'self'`).
+3. **Google OAuth em produção:** criar OAuth Client (Web) no Google Cloud com redirect URI
+   `https://racho.bellussi.dev/api/auth/google/callback`, escopos `openid email profile`, e rodar:
+   `pnpm dlx wrangler@latest secret put GOOGLE_CLIENT_ID` e
+   `pnpm dlx wrangler@latest secret put GOOGLE_CLIENT_SECRET`. Sem esses secrets,
+   `/api/auth/config` retorna `{ google: false }` e o botão Google não aparece; o modo visitante
+   funciona normalmente.
+4. **Desenvolvimento local com Google:** exportar `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` e
+   `APP_ORIGIN=http://localhost:4200`; cadastrar `http://localhost:4200/api/auth/google/callback`
+   no OAuth Client.
+5. **Backup/limpeza:** exportar D1 periodicamente (`wrangler d1 export racho-db --remote --output=...`);
+   sessões/convites/oauth_states/auth_codes expirados são limpos pelas rotas de auth/sessão e rate
+   limit fica em D1.
 
-Alternativas guardadas: PostgREST/Auth direto no cliente (reescreve contrato/offline/validação e
-aumenta risco sobre invariantes financeiras; reavaliar só depois) e servidor Node dedicado com
-volume (atalho para testes, não é o alvo final).
+Checklist antes de ampliar o uso público (ver `docs/SECURITY.md`):
 
-Checklist mínimo antes de expor a API publicamente (ver `docs/SECURITY.md`):
-
-- HTTPS obrigatório, origem permitida explícita, rate limit por IP e por conta, proteção contra
-  abuso/credential stuffing, recuperação de senha e verificação de e-mail se houver login próprio.
-- Limpeza periódica de sessões expiradas e convites expirados.
-- Retenção, exclusão de conta e atendimento a titulares (LGPD), política de privacidade revisada.
-- Backups testados (restauração ensaiada) e monitoramento de erros sem dados financeiros em logs.
-- Impressão digital de moeda/multi-moeda e anexos com bucket privado + URLs assinadas.
+- Excluir conta/dados (LGPD), retenção e canal de contato; revisão jurídica de privacidade/termos.
+- Migrar sessão de `localStorage` para cookie HttpOnly no Worker ou storage seguro nativo, mantendo
+  o refresh da fila offline.
+- Backups testados e monitoramento de erros sem dados financeiros/tokens em logs.
+- Anexos/Storage e Realtime (ainda não implementados).
 
 ## 6. Android (Capacitor)
 
@@ -150,14 +155,17 @@ pnpm mobile:ios
 são os padrões do Capacitor; gerar assets nativos com `@capacitor/assets` a partir dos ícones do
 Rachô quando o pipeline existir.
 
-## 8. Backup e restauração (local)
+## 8. Backup e restauração
 
-- **Backup:** pare a API, copie todo o diretório `.racho-data` para armazenamento criptografado e
-  guarde a versão do projeto/lockfile. O backup contém sessões, hashes de senha, convites e dados
-  pessoais/financeiros.
-- **Restauração:** copie o backup para um diretório isolado, suba a API com `RACHO_DATA_DIR` apontando
-  para a cópia, valide grupos/revisões e só então substitua a instância em uso.
-- **Não ensaiado:** o procedimento de recuperação de desastre não foi testado nesta sessão.
+- **Produção (D1):** exportar periodicamente com
+  `wrangler d1 export racho-db --remote --output=racho-backup.sql` e guardar de forma criptografada.
+  O export contém dados pessoais/financeiros, hashes de sessão/convite e identidades Google; não
+  commitar no repositório. A restauração deve ser ensaiada em banco D1 separado antes de trocar o
+  de produção.
+- **Local:** pare a API e copie `.racho-data/racho.sqlite` (o schema é recriado de `schema.sql` se
+  o arquivo não existir).
+- **Não ensaiado:** o procedimento de recuperação de desastre do D1 ainda não foi testado de ponta
+  a ponta nesta sessão.
 
 ## 9. Custos estimados de infraestrutura (referências; conferir valores atuais)
 

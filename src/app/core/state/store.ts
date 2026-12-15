@@ -69,6 +69,7 @@ function storedSession(): Session | null {
 @Injectable({ providedIn: 'root' })
 export class Store {
   session = signal<Session | null>(storedSession());
+  authConfig = signal<{ google: boolean }>({ google: false });
   groups = signal<Group[]>([]);
   pending = signal(0);
   error = signal('');
@@ -80,8 +81,10 @@ export class Store {
   constructor() {
     if (!browser) return;
     this.offline.set(!navigator.onLine);
+    if (navigator.onLine) void this.loadAuthConfig();
     if (this.session()) void this.open();
     window.addEventListener('online', () => {
+      void this.loadAuthConfig();
       void this.sync(true);
     });
     window.addEventListener('offline', () => this.offline.set(true));
@@ -95,13 +98,26 @@ export class Store {
       if (!document.hidden && navigator.onLine && Date.now() > this.next) void this.sync();
     }, 7000);
   }
+  async loadAuthConfig(): Promise<void> {
+    try {
+      const response = await fetch('/api/auth/config', {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) return;
+      const data = (await response.json()) as { google?: boolean };
+      this.authConfig.set({ google: Boolean(data.google) });
+    } catch {
+      // API indisponível/offline: mantém provedores desativados até a próxima carga.
+    }
+  }
   async api<T>(path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<T> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const token = this.session()?.token;
+    if (token) headers['Authorization'] = 'Bearer ' + token;
     const res = await fetch('/api/' + path, {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + (this.session()?.token ?? ''),
-      },
+      headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(12000),
     });
@@ -109,15 +125,25 @@ export class Store {
     if (!res.ok) throw new HttpError(res.status, json.error || 'Operação recusada');
     return json;
   }
-  async auth(path: string, data: object) {
-    const s = await this.api<Session>(
-      path,
-      data,
-      path === 'account' && this.session() ? 'PUT' : 'POST',
-    );
+  private applySession(s: Session): void {
     localStorage.setItem('session', JSON.stringify(s));
     this.session.set(s);
+  }
+  async guest(name: string): Promise<void> {
+    const session = await this.api<Session>('session', { name }, 'POST');
+    this.applySession(session);
     await this.open();
+  }
+  async startGoogle(): Promise<string> {
+    const returnTo = location.pathname + location.search + location.hash;
+    const { url } = await this.api<{ url: string }>('auth/google/start', { returnTo }, 'POST');
+    return url;
+  }
+  async exchangeGoogle(code: string): Promise<Session> {
+    const session = await this.api<Session>('auth/exchange', { code }, 'POST');
+    this.applySession(session);
+    await this.open();
+    return session;
   }
   private async open() {
     this.db?.close();

@@ -12,3 +12,25 @@
     height: 42px;
   }
 }
+.google-btn {
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  &::before,
+  &::after {
+    content: '';
+    height: 1px;
+    flex: 1;
+    background: var(--line);
+  }
+}

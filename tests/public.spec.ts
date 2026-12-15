@@ -109,6 +109,40 @@ test('landing: menu mobile abre, fecha e navega pelo teclado', async ({ page }) 
   await expect(page).toHaveURL(/\/dividir-viagem$/);
 });
 
+test('login Google aparece no modal quando o provedor está configurado', async ({ page }) => {
+  await page.route('**/api/auth/config', (route) => route.fulfill({ json: { google: true } }));
+  await page.goto('/');
+  await page.getByRole('button', { name: /Começar grátis/ }).click();
+  await expect(page.getByRole('button', { name: 'Continuar com Google' })).toBeVisible();
+  await expect(page.getByLabel('Seu nome')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continuar como convidado' })).toBeVisible();
+});
+
+test('retorno de auth com erro limpa a URL e mostra o aviso no modal', async ({ page }) => {
+  await page.goto('/?auth_error=google_cancelled');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Entrada com Google cancelada.');
+  await expect.poll(() => new URL(page.url()).search).toBe('');
+});
+
+test('retorno de auth troca o código por sessão e abre o app', async ({ page }) => {
+  await page.route('**/api/auth/exchange', (route) =>
+    route.fulfill({
+      json: {
+        token: 'b'.repeat(43),
+        userId: randomUUID(),
+        name: 'Ana Google',
+        provider: 'google',
+        email: 'ana@example.com',
+      },
+    }),
+  );
+  await page.route('**/api/groups', (route) => route.fulfill({ json: [] }));
+  await page.goto('/?auth_code=' + 'a'.repeat(43));
+  await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
+  await expect.poll(() => new URL(page.url()).search).toBe('');
+});
+
 test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ page }) => {
   await page.goto('/dividir-conta-restaurante');
   await expect(page).toHaveTitle(/restaurante/);

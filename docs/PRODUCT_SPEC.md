@@ -28,7 +28,7 @@ Idioma principal pt-BR; moeda principal BRL (valores em centavos). Mercado inici
 
 ## 3. Modelo conceitual
 
-- **Usuário (conta/sessão):** identidade autenticada. Pode ser anônima (convidada) ou ter login/senha.
+- **Usuário (conta/sessão):** identidade autenticada. Pode ser visitante (sessão anônima) ou ter conta Google (OAuth direto); não há login/senha próprio.
 - **Participante financeiro:** pessoa dentro de um grupo; pode existir sem conta (`userId` ausente).
 - **Grupo:** espaço financeiro isolado com participantes, despesas, acertos, orçamento e histórico.
 - **Despesa:** título, valor total, data/hora, categoria, pagamentos (`paid`) e consumo (`shares`),
@@ -45,7 +45,7 @@ de um grupo é sempre zero (ver `docs/FINANCIAL_ENGINE.md`).
 
 ### 4.1 Entrar e criar grupo
 
-1. Landing → “Começar grátis” → modal com opções “Continuar como convidado”, “Entrar” e “Criar conta”.
+1. Landing → “Começar grátis” → modal com opções “Continuar com Google” (quando configurado) e “Continuar como convidado”.
 2. Criar grupo: nome, tipo, outros participantes (texto separado por vírgula), orçamento e descrição opcionais.
 3. Grupo aparece em Início/Grupos com saldo consolidado.
 
@@ -112,10 +112,10 @@ as parcelas calculadas; o usuário revisa nomes/valores antes de salvar.
 O estado detalhado por requisito (OK/PARCIAL/BLOQUEADO) está em `docs/IMPLEMENTATION_STATUS.md`.
 Resumo do escopo desta versão:
 
-- **Implementado:** autenticação local (convidado + login/senha + vínculo), grupos, convites,
+- **Implementado:** autenticação visitante + Google OAuth direto (vínculo preserva grupos), grupos, convites,
   despesas e rateios, comanda manual, saldos, acertos Pix/WhatsApp, histórico, offline/sync,
   relatórios por grupo, importação CSV, exportação CSV/JSON/PDF, PWA, calculadoras e páginas SEO.
-- **Não implementado nesta versão:** login Google/magic link (dependem de provedor externo),
+- **Não implementado nesta versão:** login por magic link/e-mail,
   OCR/foto/NFC-e, recorrências e parcelamento na interface, multi-moeda na UI, notificações push,
   anexos, busca avançada, recursos sociais, monetização, apps nativos publicados e API pública.
 

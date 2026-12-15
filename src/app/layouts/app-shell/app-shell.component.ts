@@ -81,6 +81,32 @@ export class AppShellComponent {
     });
     this.destroyRef.onDestroy(() => subscription.unsubscribe());
     if (!browser) return;
+    const params = new URLSearchParams(location.search);
+    const authCode = params.get('auth_code');
+    const authError = params.get('auth_error');
+    if (authCode || authError) {
+      params.delete('auth_code');
+      params.delete('auth_error');
+      const clean =
+        location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+      history.replaceState(null, '', clean);
+      if (authCode) {
+        void this.workspace.finishGoogleAuth(authCode);
+        return;
+      }
+      const messages: Record<string, string> = {
+        google_cancelled: 'Entrada com Google cancelada.',
+        google_state: 'A tentativa de entrada com Google expirou. Tente novamente.',
+        google_in_use: 'Esta conta Google já está vinculada a outro usuário.',
+        google_unverified: 'Confirme seu e-mail no Google e tente novamente.',
+        google_unavailable: 'Login com Google indisponível neste ambiente.',
+      };
+      this.workspace.open('Entrar');
+      this.workspace.error.set(
+        messages[authError ?? ''] ?? 'Não foi possível entrar com o Google. Tente novamente.',
+      );
+      return;
+    }
     const query = this.route.snapshot.queryParamMap;
     setTimeout(() => {
       if (this.workspace.invite) this.workspace.open(this.s.session() ? 'Convite' : 'Começar');
