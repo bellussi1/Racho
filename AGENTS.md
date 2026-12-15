@@ -147,6 +147,7 @@ Nunca declare sucesso sem evidência real; registre limitações/bloqueios.
 Sem credenciais/OAuth para Supabase hospedado e Google/magic link (zona Cloudflare `bellussi.dev`
 disponível; Wrangler CLI autenticado); API pública não implantada; arquitetura-alvo definida no
 ADR 0004 (Supabase hospedado + Worker Hono); Android sem JDK 21/SDK e iOS sem macOS/Xcode; CI não
-executado em runner real; 29 alertas `tar` em devDependencies (produção limpa); publicação em
-`racho.bellussi.dev` e backend pendem de `supabase login`/OAuth e OK explícito. Ver
+executado em runner real; 29 alertas `tar` em devDependencies (produção limpa); frontend está publicado em
+`racho.bellussi.dev` (Cloudflare Worker Static Assets + domínio/DNS), mas API pública/Worker
+Hono/Supabase hospedado pendem de `supabase login`/OAuth e OK explícito. Ver
 `docs/IMPLEMENTATION_STATUS.md`.

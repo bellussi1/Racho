@@ -104,6 +104,7 @@ Remove-Item Env:DEMO_LOGIN, Env:DEMO_PASSWORD
 | `pnpm seed:demo`                                                          | Conta/grupo de demonstração (requer `DEMO_LOGIN`/`DEMO_PASSWORD` e API ativa).          |
 | `pnpm mobile:sync` / `mobile:android` / `mobile:ios`                      | Capacitor sync / abrir projetos nativos (requer SDK/Xcode).                             |
 | `pnpm env:sync`                                                           | Gera a env pública do Supabase (`src/environments/supabase.generated.ts`).              |
+| `pnpm deploy`                                                             | Build de produção + deploy no Cloudflare Worker `racho` (`racho.bellussi.dev`).         |
 | `pnpm db:start` / `db:stop` / `db:status`                                 | Sobe/para/consulta o Supabase local em Docker (`127.0.0.1:54321`/`54322`).              |
 | `pnpm db:new <nome>` / `db:migrate` / `db:reset` / `db:types`             | Nova migration / aplica locais / recria banco local / gera tipos TS do schema `public`. |
 
@@ -211,8 +212,9 @@ cliente via `pnpm env:sync`; siga `supabase/README.md`.
 ## Limitações conhecidas
 
 - A API é um processo Node local com PGlite; **não há deploy público da API** nem adapter para
-  PostgreSQL/Supabase gerenciado ou Cloudflare Workers. O frontend estático pode ir para Cloudflare
-  Pages, mas precisa de uma API pública para as funções de conta/grupos.
+  PostgreSQL/Supabase gerenciado ou Cloudflare Workers. O frontend estático já está publicado em
+  `https://racho.bellussi.dev` (Cloudflare Worker Static Assets `racho`, `pnpm deploy`), mas login,
+  convidado e grupos dependem de uma API pública ainda pendente.
 - Supabase local é usado **apenas como ferramenta de desenvolvimento** (stack Docker + MCPs);
   a UI não expõe painel de teste. O projeto hospedado (`bafotkzlvrdojmckdlyq`, plano Free) segue
   **vazio e intocado**; a arquitetura-alvo de produção é Supabase hospedado + Cloudflare Worker
@@ -222,7 +224,7 @@ cliente via `pnpm env:sync`; siga `supabase/README.md`.
   push, anexos, comentários/reações, monetização e busca avançada **não estão implementados**.
 - Android/iOS: projetos Capacitor gerados, mas o build não foi compilado neste ambiente (JDK 1.8,
   sem Android SDK; iOS exige macOS/Xcode) e falta configurar a URL da API para o shell nativo.
-- `SITE_URL` é `https://racho.bellussi.dev` (zona `bellussi.dev` na Cloudflare); domínio ainda
-  não publicado. A arquitetura-alvo de produção é Supabase hospedado + Cloudflare Worker (Hono),
-  pendente de `supabase login`/OAuth e OK explícito para mudanças remotas (ADR 0004).
+- `SITE_URL` é `https://racho.bellussi.dev` (zona `bellussi.dev` na Cloudflare): frontend estático
+  publicado com domínio/DNS e CSP validados. A API/Worker Hono + Supabase hospedado (ADR 0004)
+  seguem pendentes de `supabase login`/OAuth e OK explícito para mudanças remotas.
 - Logos, ícones e textos foram criados para o projeto. Licença de distribuição ainda não definida.

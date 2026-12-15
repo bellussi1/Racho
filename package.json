@@ -27,6 +27,7 @@
     "test:property": "vitest run src/domain",
     "bench": "tsx scripts/benchmark.ts",
     "test:pwa": "node scripts/pwa-test.mjs",
+    "deploy": "pnpm build && pnpm dlx wrangler@latest deploy",
     "test:api": "tsx --test server/api.test.ts",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",

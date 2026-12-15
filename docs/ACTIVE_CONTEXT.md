@@ -42,9 +42,11 @@ Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase loca
   ADR 0004 (Supabase hospedado + Cloudflare Worker Hono) **não implementada** nesta sessão:
   bloqueada por `supabase login`/OAuth e OK explícito para mudanças remotas; operação incremental/
   Realtime/cookies HttpOnly/Storage/rate limit distribuído ficam DEFERRED/BLOCKED.
-- **Domínio/produção:** `SITE_URL` = `https://racho.bellussi.dev`; zona `bellussi.dev` ativa no
-  Cloudflare sem DNS/Pages/Worker do Rachô; projeto Supabase hospedado vazio/intocado; Supabase
-  local vazio como ferramenta de dev.
+- **Domínio/produção:** frontend estático **publicado** em `https://racho.bellussi.dev` no
+  Cloudflare Worker `racho` (Static Assets; `wrangler.jsonc`, custom domain/AAAA `100::` proxied na
+  zona `bellussi.dev`, fallback SPA, CSP/_headers validados em produção, `pnpm deploy`). A API
+  `/api/*` continua local (Node+PGlite), então fluxos autenticados ainda não funcionam no domínio
+  publicado; Supabase hospedado segue vazio/intocado e Worker Hono/Auth é a próxima etapa (ADR 0004).
 - **MCPs/Skills:** `angular-cli`, `context7`, `deepwiki`, `chrome-devtools`, `supabase-local`,
   `supabase`, `personal_supabase`, Cloudflare e GitHub conectados; escritas MCP Supabase em `ask`;
   skills `racho-*` + externas em `.agents/skills/`.
@@ -77,8 +79,9 @@ Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase loca
    projeções/incremental/atividade e `docs/BENCHMARKS.md` registra o medido.
 5. **PWA:** atualização de versão do SW ainda não tem teste automatizado dedicado (instalação/
    reload offline/deep-link cobertos por `test:pwa`); Capacitor status bar bloqueada por build nativo.
-6. **CI/entrega:** workflows não rodaram em runner real; `racho.bellussi.dev` sem publicação/DNS;
-   push/deploy/migração remota só com autorização explícita.
+6. **CI/entrega:** workflows não rodaram em runner real; frontend já publicado em
+   `racho.bellussi.dev`; falta publicar API/backend; push/migração remota seguem exigindo autorização
+   explícita.
 
 ## Ambiente e processos
 

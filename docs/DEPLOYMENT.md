@@ -59,24 +59,27 @@ O workflow `.github/workflows/ci.yml` roda unitários, API, build e Playwright/a
 
 Frontend: nenhuma variável de build; `SITE_URL` é constante em `src/app/core/seo/site.ts`.
 
-## 4. Deploy do frontend (Cloudflare — `https://racho.bellussi.dev`, ainda NÃO executado)
+## 4. Deploy do frontend (Cloudflare Workers Static Assets — `https://racho.bellussi.dev`, PUBLICADO)
 
-O domínio `https://racho.bellussi.dev` já é o `SITE_URL` do código, `index.html`, `sitemap.xml`,
-`robots.txt` e testes; a zona `bellussi.dev` está ativa na conta Cloudflare
-(`Enzobellussi3@gmail.com's Account`) e ainda não tem registro para `racho`. O build é estático e
-adequado a Cloudflare Pages/Workers Static Assets:
+O frontend estático está publicado em `https://racho.bellussi.dev` no Cloudflare Worker `racho`
+(Static Assets; o Cloudflare unificou Pages nesse fluxo em 2026). Configuração versionada em
+`wrangler.jsonc`:
 
-- Comando de build: `pnpm build`
-- Diretório de saída: `dist/racho/browser`
-- Variável de build: nenhuma (Node 24)
-- Cabeçalhos: `public/_headers` é copiado para a saída (CSP, `X-Frame-Options`, `nosniff`,
-  `Referrer-Policy`, `Permissions-Policy`, cache curto para `ngsw*`/`index.html`). **Não validado em
-  deploy real**; manter `connect-src 'self'` quando o Worker servir `/api` na mesma origem.
-- Rotas: as 13 rotas públicas têm `index.html` próprio. `/` é a landing pré-renderizada e o app
-  autenticado hidrata no cliente. Definir fallback de rotas desconhecidas (404 → `/` ou `_redirects`)
-  antes de publicar.
-- Deploy direto pelo Wrangler CLI já autenticado nesta máquina (escopo `pages:write`) ou via
-  integração Git; nenhum deploy/DNS foi executado ainda.
+- `pnpm deploy` (`pnpm build && pnpm dlx wrangler@latest deploy`); diretório `dist/racho/browser`.
+- `assets.not_found_handling: single-page-application`: as 13 rotas públicas pré-renderizadas são
+  servidas pelos próprios arquivos; `/groups`, `/groups/:id`, `/activity` e `/profile` caem no
+  `index.html` e o Router do Angular resolve no cliente (não usar `_redirects` para isso).
+- Domínio/DNS: `routes: [{ pattern: "racho.bellussi.dev", custom_domain: true }]` criou o custom
+  domain do Worker e o registro AAAA `100::` proxied/read-only na zona `bellussi.dev`
+  (certificado gerenciado pelo Cloudflare).
+- `public/_headers` está ativo em produção: CSP com `script-src 'self'` + hash `'unsafe-hashes'`
+  para o `onload` de CSS crítico do Angular e permissão pontual para o beacon do Cloudflare Web
+  Analytics (`static.cloudflareinsights.com` / `cloudflareinsights.com`); `X-Frame-Options: DENY`,
+  `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+- **Limitação atual:** somente o frontend está publicado. A API `/api/*` ainda é local (Node +
+  PGlite), então login/convidado/grupos não funcionam em produção até publicar o Worker Hono +
+  Supabase hospedado (ADR 0004). O Worker Static Assets pode receber `/api/*` na mesma origem no
+  futuro, mantendo `connect-src 'self'`.
 
 ## 5. Deploy da API — alvo definido (ADR 0004)
 
@@ -189,7 +192,7 @@ infra no plano gratuito ou muito barato e validar disposição a pagar antes de 
 1. **Backend de produção:** Postgres gerenciado + deploy da API + HTTPS/CORS/rate limit por IP/conta +
    limpeza de sessões/convites + verificação de e-mail/recuperação de senha.
 2. **Autenticação:** Supabase Auth com Google e magic link; exclusão de conta e gestão de sessões.
-3. **Publicação + SEO:** publicar frontend/API em `racho.bellussi.dev` (DNS na zona `bellussi.dev`), Search Console, validar CSP/headers.
+3. **Publicação + SEO:** frontend já publicado em `racho.bellussi.dev`; falta API pública (Worker/Supabase), Search Console e validação contínua de CSP/headers.
 4. **PWA/lojas:** base URL de API para Capacitor, plugins oficiais (share/clipboard/haptics),
    assets nativos, builds assinados Android/iOS, App Links/Universal Links.
 5. **Produtividade:** recorrências, parcelamento na UI, modelos/rascunhos, edição em lote, filtros

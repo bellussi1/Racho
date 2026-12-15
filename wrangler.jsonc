@@ -1,0 +1,17 @@
+{
+  "name": "racho",
+  "compatibility_date": "2026-12-08",
+  "observability": {
+    "enabled": true,
+  },
+  "assets": {
+    "directory": "./dist/racho/browser",
+    "not_found_handling": "single-page-application",
+  },
+  "routes": [
+    {
+      "pattern": "racho.bellussi.dev",
+      "custom_domain": true,
+    },
+  ],
+}
