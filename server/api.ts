@@ -85,11 +85,18 @@ export async function createApi(directory?: string, options: CreateApiOptions = 
   const googleSecret = options.env?.GOOGLE_CLIENT_SECRET ?? process.env['GOOGLE_CLIENT_SECRET'];
   const appOrigin = options.env?.APP_ORIGIN ?? process.env['APP_ORIGIN'];
   const native = options.env?.RACHO_NATIVE ?? process.env['RACHO_NATIVE'];
+  const supabaseUrl = options.env?.SUPABASE_URL ?? process.env['SUPABASE_URL'];
+  const supabaseKey =
+    options.env?.SUPABASE_PUBLISHABLE_KEY ?? process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const supabaseJwks = options.env?.SUPABASE_JWKS_URL ?? process.env['SUPABASE_JWKS_URL'];
   const googleFetch = options.env?.googleFetch;
   if (googleId) env.GOOGLE_CLIENT_ID = googleId;
   if (googleSecret) env.GOOGLE_CLIENT_SECRET = googleSecret;
   if (appOrigin) env.APP_ORIGIN = appOrigin;
   if (native) env.RACHO_NATIVE = native;
+  if (supabaseUrl) env.SUPABASE_URL = supabaseUrl;
+  if (supabaseKey) env.SUPABASE_PUBLISHABLE_KEY = supabaseKey;
+  if (supabaseJwks) env.SUPABASE_JWKS_URL = supabaseJwks;
   if (googleFetch) env.googleFetch = googleFetch;
 
   const server = createServer((req, res) => {

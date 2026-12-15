@@ -9,6 +9,9 @@ export interface ApiEnv {
   GOOGLE_CLIENT_SECRET?: string;
   APP_ORIGIN?: string;
   RACHO_NATIVE?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
+  SUPABASE_JWKS_URL?: string;
   googleFetch?: typeof fetch;
 }
 
@@ -397,6 +400,12 @@ async function route(
 
   if (method === 'GET' && path === '/api/auth/config') {
     return { google: googleConfigured(env) };
+  }
+
+  if (method === 'GET' && path === '/api/supabase/config') {
+    const url = env.SUPABASE_URL ?? '';
+    const publishableKey = env.SUPABASE_PUBLISHABLE_KEY ?? '';
+    return { configured: Boolean(url && publishableKey), url, publishableKey };
   }
 
   if (method === 'POST' && path === '/api/session') {

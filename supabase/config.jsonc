@@ -71,7 +71,7 @@
       "enabled": true,
       // Specifies an ordered list of schema files, directories, or glob patterns that describe your database.
       // Supports paths relative to supabase directory: "./schemas/*.sql", "./database".
-      "schema_paths": [],
+      "schema_paths": ["./schemas/*.sql"],
     },
 
     "seed": {

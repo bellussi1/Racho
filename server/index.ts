@@ -1,6 +1,11 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { createApi } from './api';
 
 async function start() {
+  const envFile = resolve('.env.local');
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
   const port = Number(process.env['RACHO_PORT'] ?? 8787);
   const directory = process.env['RACHO_DATA_DIR'] ?? '.racho-data';
   const { server, db } = await createApi(directory);
