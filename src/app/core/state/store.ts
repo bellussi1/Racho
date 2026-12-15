@@ -15,8 +15,9 @@ const same = (a: unknown, b: unknown): boolean => {
 };
 function mergeRows<T extends { id: string }>(base: T[], local: T[], remote: T[]) {
   const rows = new Map(remote.map((row) => [row.id, row]));
+  const previous = new Map(base.map((row) => [row.id, row]));
   for (const row of local) {
-    const before = base.find((x) => x.id === row.id),
+    const before = previous.get(row.id),
       current = rows.get(row.id);
     if (same(before, row) || same(current, row)) continue;
     if (!same(before, current)) throw Error('O mesmo registro mudou em outro dispositivo.');
@@ -87,8 +88,11 @@ export class Store {
     window.addEventListener('focus', () => {
       void this.sync(true);
     });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) void this.sync(true);
+    });
     setInterval(() => {
-      if (!document.hidden && Date.now() > this.next) void this.sync();
+      if (!document.hidden && navigator.onLine && Date.now() > this.next) void this.sync();
     }, 7000);
   }
   async api<T>(path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<T> {
@@ -131,10 +135,12 @@ export class Store {
   }
   async logout() {
     if (this.pending() || this.busy()) throw Error('Espere a sincronização antes de sair.');
-    try {
-      await this.api('session', undefined, 'DELETE');
-    } catch (e) {
-      if (!(e instanceof HttpError && e.code === 401)) throw e;
+    if (navigator.onLine) {
+      try {
+        await this.api('session', undefined, 'DELETE');
+      } catch {
+        // Servidor indisponível/401: encerra a sessão local mesmo assim; o token expira no servidor.
+      }
     }
     const db = this.db;
     this.db = undefined;

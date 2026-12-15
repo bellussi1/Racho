@@ -1,9 +1,12 @@
 <header>
   <a class="brand" href="/"><img src="/logo.svg" alt="" />rachô</a>
   <nav><a href="#como">Como funciona</a><a href="#calcular">Calculadora</a></nav>
-  <button class="outline" (click)="startRequested.emit('Entrar')">
-    Entrar <lucide-icon [img]="icons.ArrowUpRight" [size]="18" />
-  </button>
+  <div class="header-actions">
+    <app-theme-toggle />
+    <button class="outline" (click)="startRequested.emit('Entrar')">
+      Entrar <lucide-icon [img]="icons.ArrowUpRight" [size]="18" />
+    </button>
+  </div>
 </header>
 <main>
   <section class="hero">

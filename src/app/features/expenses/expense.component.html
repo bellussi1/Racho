@@ -23,7 +23,18 @@
   }
   <label
     >Descrição
-    <input formControlName="title" placeholder="Ex. Pizza de sexta" maxlength="160" />
+    <input
+      formControlName="title"
+      placeholder="Ex. Pizza de sexta"
+      maxlength="160"
+      list="expense-titles"
+      autocomplete="off"
+    />
+    <datalist id="expense-titles">
+      @for (title of recentTitles(); track title) {
+        <option [value]="title"></option>
+      }
+    </datalist>
   </label>
   <div class="pair">
     <label
@@ -116,6 +127,13 @@
   }
   @if (method === 'weights') {
     <small>Use cotas, noites ou renda. Deixe em branco para isentar.</small>
+  }
+  @if (method === 'equal') {
+    <div class="quick">
+      <span>Dividir com</span>
+      <button type="button" (click)="setIncluded('all')">Todos</button>
+      <button type="button" (click)="setIncluded('me')">Só eu</button>
+    </div>
   }
   <div>
     @for (row of rows.controls; track row; let i = $index) {

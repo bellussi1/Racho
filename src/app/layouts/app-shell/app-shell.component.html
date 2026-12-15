@@ -1,4 +1,4 @@
-@if (s.session(); as user) {
+﻿@if (s.session(); as user) {
   <div class="shell">
     <aside>
       <a class="brand" href="/"><img src="/logo.svg" alt="" />rachô</a>
@@ -36,6 +36,7 @@
           </h1>
         </div>
         <div class="actions">
+          <app-theme-toggle />
           <button
             class="sync"
             (click)="s.sync(true)"
@@ -67,7 +68,7 @@
         <section class="panel stack">
           <h2>{{ user.name }}</h2>
           <label
-            >Tema<select [(ngModel)]="theme" (change)="setTheme()">
+            >Tema<select [ngModel]="theme.preference()" (ngModelChange)="theme.set($event)">
               <option value="auto">Automático</option>
               <option value="light">Claro</option>
               <option value="dark">Escuro</option>
@@ -81,7 +82,8 @@
           ><button class="soft" (click)="backup()">Exportar meus grupos em JSON</button>
           <button class="outline" (click)="open('Sair')">Sair deste dispositivo</button>
         </section>
-      } @else if (group(); as g) {
+      } @else if (selectedView(); as view) {
+        @let g = view.group;
         <div class="tools">
           @if (!g.archived) {
             <button class="btn" (click)="open('Acertos', g)">Acertar contas</button>
@@ -106,7 +108,7 @@
         }
         @if (report) {
           @defer (on immediate) {
-            <app-reports [group]="g" [me]="me(g)" />
+            <app-reports [group]="g" [me]="view.meId" />
           }
         } @else {
           <div class="columns">
@@ -117,24 +119,24 @@
                 type="search"
                 placeholder="Buscar despesa ou pessoa"
                 aria-label="Buscar despesa"
-                [(ngModel)]="query"
+                [ngModel]="query()"
+                (ngModelChange)="setQuery($event)"
               /><ng-container [ngTemplateOutlet]="feed" />
             </section>
             <section class="panel">
               <h2>Saldos</h2>
-              @for (p of g.people; track p.id) {
-                @let value = balances(g)[p.id] ?? 0;
+              @for (row of view.balanceRows; track row.id) {
                 <div class="line row">
-                  <span>{{ p.name }}{{ p.id === me(g) ? ' (você)' : '' }}</span
-                  ><b [class.negative]="value < 0"
-                    >{{ value < 0 ? 'Deve' : value > 0 ? 'Recebe' : 'Em dia' }}
-                    {{ money(value < 0 ? -value : value) }}</b
+                  <span>{{ row.name }}{{ row.isMe ? ' (você)' : '' }}</span
+                  ><b [class.negative]="row.value < 0"
+                    >{{ row.value < 0 ? 'Deve' : row.value > 0 ? 'Recebe' : 'Em dia' }}
+                    {{ money(row.value < 0 ? -row.value : row.value) }}</b
                   >
                 </div>
               }
               <h3>Acertos sugeridos</h3>
-              @for (t of simplify(balances(g)); track $index) {
-                <p>{{ person(g, t.from) }} → {{ person(g, t.to) }} · {{ money(t.amount) }}</p>
+              @for (t of view.planRows; track $index) {
+                <p>{{ t.fromName }} → {{ t.toName }} · {{ money(t.amount) }}</p>
               } @empty {
                 <p>Nenhum saldo pendente.</p>
               }
@@ -177,7 +179,8 @@
             type="search"
             aria-label="Buscar"
             placeholder="Buscar por nome, pessoa ou categoria"
-            [(ngModel)]="query"
+            [ngModel]="query()"
+            (ngModelChange)="setQuery($event)"
           />
         }
         <div [class.columns]="page() === 'Início'">
@@ -187,32 +190,30 @@
                 <h2>Seus grupos</h2>
                 <button class="soft" (click)="open('Grupo')">+ Novo grupo</button>
               </div>
-              @for (g of groups(); track g.id) {
-                @if (
-                  matches(g.name + ' ' + g.type + ' ' + g.people.map(personName).join(' ')) &&
-                  (page() !== 'Início' || !g.archived)
-                ) {
-                  <div class="row line">
-                    <button
-                      class="favorite"
-                      [class.liked]="favorites().includes(g.id)"
-                      aria-label="Favoritar grupo"
-                      [attr.aria-pressed]="favorites().includes(g.id)"
-                      (click)="favorite(g.id)"
-                    >
-                      <lucide-icon [img]="icons.Star" [size]="18" />
-                    </button>
-                    <button class="row entry" (click)="go('Grupos', g)">
-                      <div>
-                        <b>{{ g.name }}</b><small
-                          >{{ g.archived ? 'Arquivado · ' : '' }}{{ g.type }} ·
-                          {{ g.people.length }} pessoas</small
-                        >
-                      </div>
-                      <b [class.negative]="myBalance(g) < 0">{{ money(myBalance(g)) }}</b>
-                    </button>
-                  </div>
-                }
+              @for (card of groupCards(); track card.g.id) {
+                @let g = card.g;
+                <div class="row line">
+                  <button
+                    class="favorite"
+                    [class.liked]="card.favorite"
+                    aria-label="Favoritar grupo"
+                    [attr.aria-pressed]="card.favorite"
+                    (click)="favorite(g.id)"
+                  >
+                    <lucide-icon [img]="icons.Star" [size]="18" />
+                  </button>
+                  <button class="row entry" (click)="go('Grupos', g)">
+                    <div>
+                      <b>{{ g.name }}</b><small
+                        >{{ g.archived ? 'Arquivado · ' : '' }}{{ g.type }} ·
+                        {{ g.people.length }} pessoas</small
+                      >
+                    </div>
+                    <b [class.negative]="card.projection.myBalance < 0">{{
+                      money(card.projection.myBalance)
+                    }}</b>
+                  </button>
+                </div>
               }
               @if (!groups().length) {
                 <div class="empty">
@@ -249,7 +250,7 @@
   <app-welcome (startRequested)="open($event)" (calculate)="calc = $event; open('Começar')" />
 }
 <ng-template #feed>
-  @for (row of activity().slice(0, page() === 'Início' ? 5 : undefined); track row.e.id) {
+  @for (row of activityFeed(); track row.e.id) {
     <button class="line entry row" (click)="open('Detalhes', row.g, row.e)">
       <div>
         <b [class.void]="row.e.voided">{{ row.e.title }}</b><small

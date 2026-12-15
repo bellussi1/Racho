@@ -15,10 +15,11 @@ import { LucideAngularModule } from 'lucide-angular';
 
 import { money, parseMoney, split } from '../../../domain';
 import { SeoService, webApplicationJsonLd } from '../../core/seo/seo';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-welcome',
-  imports: [FormsModule, RouterLink, LucideAngularModule],
+  imports: [FormsModule, RouterLink, LucideAngularModule, ThemeToggleComponent],
   templateUrl: './welcome.component.html',
   styleUrl: './welcome.component.scss',
 })

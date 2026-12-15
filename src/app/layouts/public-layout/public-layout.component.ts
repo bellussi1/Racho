@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { ArrowLeft, ChevronRight, LucideAngularModule } from 'lucide-angular';
 
 import { COMPANY_LINKS, HOUSE_TRAVEL_LINKS, TOOL_LINKS } from '../../core/seo/site';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterLink, LucideAngularModule],
+  imports: [RouterLink, LucideAngularModule, ThemeToggleComponent],
   templateUrl: './public-layout.component.html',
   styleUrl: './public-layout.component.scss',
 })

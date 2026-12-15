@@ -23,6 +23,11 @@ nav {
   font-weight: 650;
   font-size: 14px;
 }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 a:hover {
   text-decoration: underline;
 }

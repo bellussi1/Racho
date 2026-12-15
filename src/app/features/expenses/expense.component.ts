@@ -77,9 +77,30 @@ export class ExpenseComponent implements OnInit {
       return { result: undefined, message: e instanceof Error ? e.message : 'Confira os valores.' };
     }
   });
+  readonly recentTitles = computed(() => {
+    const seen = new Set<string>();
+    const titles: string[] = [];
+    for (const expense of [...this.group().expenses].sort((a, b) => b.date.localeCompare(a.date))) {
+      const title = expense.title.trim();
+      const key = title.toLowerCase();
+      if (!title || seen.has(key)) continue;
+      seen.add(key);
+      titles.push(title);
+      if (titles.length >= 6) break;
+    }
+    return titles;
+  });
   readonly attempted = signal(false);
   readonly duplicate = signal(false);
   readonly error = signal('');
+
+  setIncluded(mode: 'all' | 'me'): void {
+    const me = this.me();
+    this.rows.controls.forEach((row, index) => {
+      const id = this.group().people[index]?.id;
+      row.controls.included.setValue(mode === 'all' || id === me);
+    });
+  }
 
   ngOnInit() {
     const e = this.expense();

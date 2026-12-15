@@ -1,5 +1,5 @@
 // Medição local de Web Vitals (LCP, CLS, long tasks) no build de produção.
-// Uso: npm run build && npm run api && npm run preview (em outro terminal) && node scripts/perf-audit.mjs
+// Uso: pnpm build && pnpm api && pnpm preview (em outro terminal) && pnpm perf:audit
 import { chromium } from '@playwright/test';
 
 const base = process.env['AUDIT_BASE_URL'] ?? 'http://127.0.0.1:4300';

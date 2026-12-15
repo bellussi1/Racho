@@ -85,6 +85,31 @@ input::placeholder {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+.quick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  span {
+    margin-right: auto;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--muted);
+  }
+  button {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12.5px;
+    &:hover {
+      background: var(--soft);
+      filter: none;
+    }
+  }
+}
 .line {
   min-height: 44px;
   flex-wrap: wrap;

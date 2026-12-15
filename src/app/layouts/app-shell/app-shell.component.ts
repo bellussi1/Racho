@@ -5,6 +5,7 @@ import {
   type ElementRef,
   HostListener,
   inject,
+  type OnDestroy,
   signal,
   viewChild,
 } from '@angular/core';
@@ -36,15 +37,18 @@ import {
   X,
 } from 'lucide-angular';
 
-import { balances, money, parseMoney, simplify, split, sum } from '../../../domain';
-import { type Expense, type Group, type Person, type Settlement } from '../../../model';
+import { money, parseMoney, split, sum } from '../../../domain';
+import { type Expense, type Group, type Settlement } from '../../../model';
+import { type GroupProjection, projectGroup } from '../../core/state/projections';
 import { Store, uuid } from '../../core/state/store';
+import { ThemeService } from '../../core/theme/theme.service';
 import { ExpenseComponent } from '../../features/expenses/expense.component';
 import { TransferComponent } from '../../features/import-export/transfer.component';
 import { ReportsComponent } from '../../features/reports/reports.component';
 import { SettleComponent } from '../../features/settlements/settle.component';
 import { WelcomeComponent } from '../../features/welcome/welcome.component';
 import { type Handoff, HandoffService } from '../../shared/handoff/handoff';
+import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 import { qrDataUrl } from '../../shared/utilities/qr';
 
 const upsert = <T extends { id: string }>(rows: T[], item: T) =>
@@ -65,12 +69,14 @@ const browser = typeof window !== 'undefined';
     SettleComponent,
     TransferComponent,
     ReportsComponent,
+    ThemeToggleComponent,
   ],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
 })
-export class AppShellComponent {
+export class AppShellComponent implements OnDestroy {
   readonly s = inject(Store);
+  readonly theme = inject(ThemeService);
   private readonly route = inject(ActivatedRoute);
   private readonly handoffService = inject(HandoffService);
   readonly icons = {
@@ -112,8 +118,6 @@ export class AppShellComponent {
     'Personalizado',
   ];
   readonly money = money;
-  readonly balances = balances;
-  readonly simplify = simplify;
   readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('modal');
   page = signal('Início');
   selected = signal('');
@@ -121,14 +125,16 @@ export class AppShellComponent {
   error = signal('');
   waiting = signal(false);
   query = signal('');
-  theme = 'auto';
+  private readonly appliedQuery = signal('');
+  private queryTimer: ReturnType<typeof setTimeout> | undefined;
   favorites = signal<string[]>([]);
   group = computed(() => this.s.groups().find((g) => g.id === this.selected()));
   uid = computed(() => this.s.session()?.userId ?? '');
-  me = (g: Group) => g.people.find((p) => p.userId === this.uid())!.id;
-  myBalance = (g: Group) => balances(g)[this.me(g)] ?? 0;
-  person = (g: Group, id: string) => g.people.find((p) => p.id === id)?.name ?? '';
-  readonly personName = (p: Person) => p.name;
+  me = (g: Group) => g.people.find((p) => p.userId === this.uid())?.id ?? '';
+  readonly projections = computed(() => {
+    const userId = this.uid();
+    return new Map(this.s.groups().map((group) => [group.id, projectGroup(group, userId)]));
+  });
   actor(h: { userId: string; group: Group }) {
     return h.group.people.find((p) => p.userId === h.userId)?.name ?? 'Administrador';
   }
@@ -140,55 +146,108 @@ export class AppShellComponent {
         a.name.localeCompare(b.name, 'pt-BR'),
     ),
   );
+  setQuery(value: string): void {
+    this.query.set(value);
+    if (this.queryTimer) clearTimeout(this.queryTimer);
+    this.queryTimer = setTimeout(() => this.appliedQuery.set(value), 140);
+  }
+
+  private resetQuery(): void {
+    if (this.queryTimer) clearTimeout(this.queryTimer);
+    this.query.set('');
+    this.appliedQuery.set('');
+  }
+
+  ngOnDestroy(): void {
+    if (this.queryTimer) clearTimeout(this.queryTimer);
+  }
+
+  groupCards = computed(() => {
+    const query = this.appliedQuery().trim().toLowerCase();
+    const page = this.page();
+    const projections = this.projections();
+    const favorites = new Set(this.favorites());
+    const cards: Array<{ g: Group; projection: GroupProjection; favorite: boolean; text: string }> =
+      [];
+    for (const g of this.groups()) {
+      if (page === 'Início' && g.archived) continue;
+      const projection = projections.get(g.id);
+      if (!projection) continue;
+      const text = `${g.name} ${g.type} ${g.people.map((p) => p.name).join(' ')}`.toLowerCase();
+      if (query && !text.includes(query)) continue;
+      cards.push({ g, projection, favorite: favorites.has(g.id), text });
+    }
+    return cards;
+  });
+  selectedView = computed(() => {
+    const g = this.group();
+    return g ? (this.projections().get(g.id) ?? null) : null;
+  });
   summary = computed(() => {
     let incoming = 0,
       outgoing = 0,
       spent = 0;
     const now = new Date();
-    const debts = [];
+    const debts: Array<{
+      g: Group;
+      t: GroupProjection['plan'][number];
+      receive: boolean;
+      name: string;
+    }> = [];
+    const projections = this.projections();
     for (const g of this.groups()) {
-      const id = this.me(g),
-        b = balances(g),
-        n = b[id] ?? 0;
+      const projection = projections.get(g.id);
+      if (!projection) continue;
+      const id = projection.meId;
+      const n = projection.myBalance;
       incoming += Math.max(n, 0);
       outgoing += Math.max(-n, 0);
+      if (!id) continue;
       for (const e of g.expenses) {
         const d = new Date(e.date);
         if (!e.voided && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear())
           spent += e.shares[id] ?? 0;
       }
-      for (const t of simplify(b))
-        if (t.from === id || t.to === id)
-          debts.push({
-            g,
-            t,
-            receive: t.to === id,
-            name: this.person(g, t.to === id ? t.from : t.to),
-          });
+      projection.plan.forEach((t, index) => {
+        if (t.from !== id && t.to !== id) return;
+        const row = projection.planRows[index];
+        debts.push({
+          g,
+          t,
+          receive: t.to === id,
+          name: row ? (t.to === id ? row.fromName : row.toName) : '',
+        });
+      });
     }
     return { incoming, outgoing, spent, debts };
   });
-  activity = computed(() =>
-    (this.group() ? [this.group()!] : this.groups())
-      .flatMap((g) => g.expenses.map((e) => ({ g, e })))
-      .filter(({ g, e }) =>
-        this.matches(
-          [
-            g.name,
-            e.title,
-            e.category,
-            e.date,
-            money(e.total),
-            e.notes,
-            ...g.people.filter((p) => e.paid[p.id] || e.shares[p.id]).map((p) => p.name),
-          ].join(' '),
-        ),
-      )
-      .sort((a, b) => b.e.date.localeCompare(a.e.date)),
+  private readonly baseActivity = computed(() => {
+    const groups = this.group() ? [this.group()!] : this.groups();
+    const rows: Array<{ g: Group; e: Group['expenses'][number]; text: string }> = [];
+    for (const g of groups) {
+      for (const e of g.expenses) {
+        const people = g.people.filter((p) => e.paid[p.id] || e.shares[p.id]).map((p) => p.name);
+        rows.push({
+          g,
+          e,
+          text: [g.name, e.title, e.category, e.date, money(e.total), e.notes ?? '', ...people]
+            .join(' ')
+            .toLowerCase(),
+        });
+      }
+    }
+    rows.sort((a, b) => b.e.date.localeCompare(a.e.date));
+    return rows;
+  });
+  activity = computed(() => {
+    const query = this.appliedQuery().trim().toLowerCase();
+    return query
+      ? this.baseActivity().filter((row) => row.text.includes(query))
+      : this.baseActivity();
+  });
+  activityFeed = computed(() =>
+    this.page() === 'Início' ? this.activity().slice(0, 5) : this.activity(),
   );
-  matches(text: string) {
-    return text.toLowerCase().includes(this.query().trim().toLowerCase());
-  }
   name = '';
   login = '';
   password = '';
@@ -210,13 +269,11 @@ export class AppShellComponent {
 
   constructor() {
     if (!browser) return;
-    this.theme = localStorage.getItem('theme') || 'auto';
     try {
       this.favorites.set(JSON.parse(localStorage.getItem('favorites') || '[]'));
     } catch {
       this.favorites.set([]);
     }
-    this.setTheme();
     this.invite = new URLSearchParams(location.hash.slice(1)).get('convite');
     const query = this.route.snapshot.queryParamMap;
     setTimeout(() => {
@@ -239,12 +296,6 @@ export class AppShellComponent {
           : 'Em dia';
   }
 
-  setTheme() {
-    if (!browser) return;
-    document.documentElement.dataset['theme'] = this.theme;
-    localStorage.setItem('theme', this.theme);
-  }
-
   favorite(id: string) {
     this.favorites.update((a) => (a.includes(id) ? a.filter((v) => v !== id) : [...a, id]));
     if (browser) localStorage.setItem('favorites', JSON.stringify(this.favorites()));
@@ -253,7 +304,7 @@ export class AppShellComponent {
   go(page: string, g?: Group) {
     this.page.set(page);
     this.selected.set(g?.id || '');
-    this.query.set('');
+    this.resetQuery();
     this.report = false;
     if (browser) window.scrollTo(0, 0);
   }
@@ -289,6 +340,7 @@ export class AppShellComponent {
 
   open(mode: string, g?: Group, e?: Expense) {
     this.base = g;
+    if (mode === 'Despesa' && g && browser) localStorage.setItem('lastGroup', g.id);
     this.expense = e;
     this.error.set('');
     this.link = this.qr = '';
@@ -423,7 +475,11 @@ export class AppShellComponent {
 
   add() {
     const groups = this.groups().filter((g) => !g.archived);
-    if (this.group() && !this.group()?.archived) this.open('Despesa', this.group());
+    const active = this.group();
+    const lastId = browser ? localStorage.getItem('lastGroup') : null;
+    const last = groups.find((g) => g.id === lastId);
+    if (active && !active.archived) this.open('Despesa', active);
+    else if (last) this.open('Despesa', last);
     else if (groups.length === 1) this.open('Despesa', groups[0]);
     else this.open(groups.length ? 'Escolher' : 'Grupo');
   }
