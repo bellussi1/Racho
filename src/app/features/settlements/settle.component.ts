@@ -1,11 +1,14 @@
 import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { balances, money, parseMoney, pix, simplify } from '../../../domain';
 import type { Group, Settlement } from '../../../model';
+import { SelectComponent } from '../../shared/forms/select/select.component';
 import { qrDataUrl } from '../../shared/utilities/qr';
 
 @Component({
   selector: 'app-settle',
+  imports: [FormsModule, SelectComponent],
   templateUrl: './settle.component.html',
   styleUrl: './settle.component.scss',
 })
@@ -44,6 +47,13 @@ export class SettleComponent {
   index = linkedSignal(() =>
     this.options().findIndex((o) => this.represents(o.from) || o.to === this.me()),
   );
+  readonly transferOptions = computed(() =>
+    this.options().map((option, index) => ({
+      value: String(index),
+      label: `${this.name(option.from)} → ${this.name(option.to)} · ${money(option.amount)}`,
+    })),
+  );
+  readonly selectedIndex = computed(() => String(this.index() < 0 ? 0 : this.index()));
   choice = computed(() => this.options()[this.index() < 0 ? 0 : this.index()]);
   amount = linkedSignal(() => {
     const cents = this.choice()?.amount;

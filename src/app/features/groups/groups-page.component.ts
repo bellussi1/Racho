@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LucideAngularModule, Star, Wallet } from 'lucide-angular';
+import { LucideAngularModule, Search, Star, Wallet } from 'lucide-angular';
 
 import { money } from '../../../domain';
 import type { Group } from '../../../model';
@@ -26,7 +26,7 @@ export class GroupsPageComponent implements OnDestroy {
   readonly view = inject(GroupViewService);
   readonly workspace = inject(WorkspaceService);
   private readonly router = inject(Router);
-  readonly icons = { Star, Wallet };
+  readonly icons = { Search, Star, Wallet };
   readonly money = money;
   readonly search = createDebouncedQuery();
   readonly cards = computed(() => {

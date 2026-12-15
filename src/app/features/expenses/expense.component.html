@@ -37,26 +37,14 @@
     </datalist>
   </label>
   <div class="pair">
-    <label
-      >Quem pagou?
-      <select formControlName="payer">
-        @for (p of group().people; track p.id) {
-          <option [value]="p.id">{{ p.name }}{{ p.id === me() ? ' (você)' : '' }}</option>
-        }
-        <option value="multiple">Várias pessoas</option>
-        <option value="individual">Cada um pagou sua parte</option>
-      </select>
-    </label>
-    <label
-      >Como dividir?
-      <select formControlName="method">
-        <option value="equal">Igualmente</option>
-        <option value="exact">Valores exatos</option>
-        <option value="percent">Porcentagem</option>
-        <option value="weights">Pesos ou cotas</option>
-        <option value="items">Por item · Comanda</option>
-      </select>
-    </label>
+    <div class="form-field">
+      <span class="field-label">Quem pagou?</span>
+      <app-select ariaLabel="Quem pagou?" [options]="payerOptions()" formControlName="payer" />
+    </div>
+    <div class="form-field">
+      <span class="field-label">Como dividir?</span>
+      <app-select ariaLabel="Como dividir?" [options]="methodOptions" formControlName="method" />
+    </div>
   </div>
   @if (form.controls.payer.value === 'multiple') {
     <div class="block">
@@ -140,9 +128,7 @@
       @let p = group().people[i];
       <div class="line">
         @if (method === 'equal') {
-          <label class="check"
-            ><input type="checkbox" [formControl]="row.controls.included" />{{ p?.name }}</label
-          >
+          <app-checkbox [formControl]="row.controls.included">{{ p?.name }}</app-checkbox>
         } @else {
           <span>{{ p?.name }}</span>
           @if (method !== 'items') {
@@ -181,14 +167,18 @@
   <details>
     <summary>{{ form.controls.category.value }} · Data e detalhes</summary>
     <div class="block">
-      <label
-        >Categoria<select formControlName="category">
-          @for (cat of categories; track cat) {
-            <option>{{ cat }}</option>
-          }
-        </select></label
-      >
-      <label>Data e hora<input type="datetime-local" formControlName="date" /></label>
+      <div class="form-field">
+        <span class="field-label">Categoria</span>
+        <app-select
+          ariaLabel="Categoria"
+          [options]="categoryOptions()"
+          formControlName="category"
+        />
+      </div>
+      <div class="form-field">
+        <span class="field-label">Data e hora</span>
+        <app-datetime ariaLabel="Data e hora" formControlName="date" />
+      </div>
       <label
         >Observações<textarea formControlName="notes" rows="2" maxlength="2000"></textarea>
       </label>

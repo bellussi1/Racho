@@ -33,14 +33,17 @@
     <div class="columns">
       <section class="panel">
         <h2>Despesas</h2>
-        <input
-          id="search"
-          type="search"
-          placeholder="Buscar despesa ou pessoa"
-          aria-label="Buscar despesa"
-          [ngModel]="search.query()"
-          (ngModelChange)="search.set($event)"
-        />
+        <div class="search-field">
+          <lucide-icon [img]="icons.Search" [size]="18" aria-hidden="true" />
+          <input
+            id="search"
+            type="search"
+            placeholder="Buscar despesa ou pessoa"
+            aria-label="Buscar despesa"
+            [ngModel]="search.query()"
+            (ngModelChange)="search.set($event)"
+          />
+        </div>
         @for (row of activity(); track row.e.id) {
           <button class="line entry row" (click)="openDetails(row.g, row.e)">
             <div>

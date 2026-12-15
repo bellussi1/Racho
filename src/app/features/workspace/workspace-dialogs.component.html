@@ -82,13 +82,16 @@
               placeholder="Fim de semana no Rio"
               [(ngModel)]="workspace.title"
           /></label>
-          <label
-            >Tipo<select name="type" [(ngModel)]="workspace.type">
-              @for (t of workspace.types; track t) {
-                <option>{{ t }}</option>
-              }
-            </select></label
-          >
+          <div class="form-field">
+            <span class="field-label">Tipo</span>
+            <app-select
+              ariaLabel="Tipo"
+              [ngModelOptions]="{ standalone: true }"
+              [options]="workspace.typeOptions"
+              [ngModel]="workspace.type"
+              (ngModelChange)="workspace.type = $event"
+            />
+          </div>
           @if (workspace.base; as base) {
             <small>
               @for (p of base.people; track p.id) {

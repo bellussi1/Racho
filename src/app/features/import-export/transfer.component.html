@@ -16,14 +16,23 @@
   CSV em BRL com cabeçalho, data, descrição, valor e nome do pagador ou exportação de grupo do
   Splitwise. Cadastre os participantes antes de importar. Até 500 linhas e 1 MB.
 </p>
-<input
-  type="file"
-  #file
-  accept=".csv,text/csv"
-  aria-label="Escolher arquivo CSV"
-  [disabled]="loading()"
-  (change)="load(file.files?.[0]); file.value = ''"
-/>
+<label class="file-drop">
+  <input
+    type="file"
+    #file
+    accept=".csv,text/csv"
+    aria-label="Escolher arquivo CSV"
+    [disabled]="loading()"
+    (change)="load(file.files?.[0]); file.value = ''"
+  />
+  <span class="file-face">
+    <lucide-icon [img]="icons.Upload" [size]="20" aria-hidden="true" />
+    <span>
+      <b>Escolher arquivo CSV</b>
+      <small>Toque ou arraste um arquivo .csv até 1 MB</small>
+    </span>
+  </span>
+</label>
 @if (loading()) {
   <p role="status">Lendo arquivo…</p>
 }
@@ -34,17 +43,15 @@
   @if (!csv.splitwise) {
     <div class="fields">
       @for (pair of columns; track pair[0]) {
-        <label
-          >{{ pair[1] }}
-          <select #select [value]="csv.mapping[pair[0]]" (change)="map(pair[0], select.value)">
-            <option value="-1">Escolher coluna</option>
-            @for (name of csv.header; track $index) {
-              <option [value]="$index" [selected]="csv.mapping[pair[0]] === $index">
-                {{ name }}
-              </option>
-            }
-          </select>
-        </label>
+        <div class="form-field">
+          <span class="field-label">{{ pair[1] }}</span>
+          <app-select
+            [ariaLabel]="pair[1]"
+            [options]="mappingOptions()"
+            [ngModel]="mappingValue(pair[0])"
+            (ngModelChange)="map(pair[0], $event)"
+          />
+        </div>
       }
     </div>
   } @else {
@@ -68,19 +75,11 @@
     }
   </section>
   @if (valid().length) {
-    <label class="confirm">
-      <input
-        type="checkbox"
-        #check
-        [checked]="confirmed()"
-        (change)="confirmed.set(check.checked)"
-      />
-      {{
-        csv.splitwise
-          ? 'Confirmei um único pagador em cada despesa válida.'
-          : 'Confirmo a divisão igual entre todos os participantes do grupo, em reais.'
-      }}
-    </label>
+    <app-checkbox class="confirm" [ngModel]="confirmed()" (ngModelChange)="confirmed.set($event)">{{
+      csv.splitwise
+        ? 'Confirmei um único pagador em cada despesa válida.'
+        : 'Confirmo a divisão igual entre todos os participantes do grupo, em reais.'
+    }}</app-checkbox>
     <button class="primary" [disabled]="!confirmed()" (click)="imported.emit(valid())">
       Importar {{ valid().length }} despesas válidas
     </button>

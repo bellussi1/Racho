@@ -123,21 +123,10 @@ input::placeholder {
   text-align: right;
 }
 .line > span,
-.check {
+.line > app-checkbox {
   flex: 1;
 }
-.check {
-  min-height: 44px;
-  cursor: pointer;
-  font-size: 14px;
-}
-input[type='checkbox'] {
-  width: 19px;
-  min-height: 19px;
-  flex-shrink: 0;
-  margin: 0;
-  accent-color: #27624a;
-}
+
 button {
   cursor: pointer;
   justify-content: center;

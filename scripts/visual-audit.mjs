@@ -58,7 +58,8 @@ try {
   await page.getByRole('button', { name: 'Continuar como convidado' }).click();
   await page.getByRole('button', { name: 'Criar primeiro grupo' }).click();
   await page.getByLabel('Nome do grupo').fill('Fim de semana em Paraty');
-  await page.getByLabel('Tipo').selectOption({ label: 'Viagem' });
+  await page.getByLabel('Tipo').click();
+  await page.getByRole('option', { name: 'Viagem', exact: true }).click();
   await page.getByLabel('Outras pessoas').fill('Lia, Caio');
   await page.getByRole('button', { name: 'Criar grupo' }).click();
   await page.getByRole('button', { name: 'Sincronizar' }).click();

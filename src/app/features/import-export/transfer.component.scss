@@ -13,13 +13,62 @@
   gap: 10px;
 }
 .confirm {
-  flex-wrap: nowrap;
+  width: 100%;
   margin: 14px 0;
-  input {
-    width: 21px;
-    height: 21px;
+}
+.file-drop {
+  position: relative;
+  display: block;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.file-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.file-face {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--field-border);
+  background: var(--field);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px var(--field-inset);
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+  lucide-icon {
     flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--green);
   }
+  b {
+    display: block;
+    font-size: 14px;
+  }
+  small {
+    margin-top: 2px;
+    font-size: 12px;
+  }
+}
+.file-drop:hover .file-face {
+  border-color: var(--field-focus);
+  background: var(--paper);
+}
+.file-drop input:focus-visible + .file-face {
+  border-color: var(--field-focus);
+  box-shadow: 0 0 0 4px var(--field-ring);
 }
 h2 {
   margin: 0 auto 0 0;
@@ -27,9 +76,7 @@ h2 {
 h3 {
   margin: 24px 0 10px;
 }
-button,
-select,
-input[type='file'] {
+button {
   min-height: 44px;
   font: inherit;
   color: inherit;

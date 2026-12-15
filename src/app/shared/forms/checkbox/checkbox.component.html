@@ -1,0 +1,16 @@
+<label class="check" [class.disabled]="disabled()">
+  <input
+    type="checkbox"
+    class="native"
+    [checked]="checked()"
+    [disabled]="disabled()"
+    [attr.aria-label]="labels() || null"
+    (change)="toggle($event)"
+  />
+  <span class="box" aria-hidden="true">
+    @if (checked()) {
+      <lucide-icon [img]="icons.Check" [size]="15" />
+    }
+  </span>
+  <span class="text"><ng-content /></span>
+</label>

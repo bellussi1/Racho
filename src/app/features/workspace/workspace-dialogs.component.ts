@@ -12,6 +12,7 @@ import { LucideAngularModule, X } from 'lucide-angular';
 
 import { money } from '../../../domain';
 import type { Group } from '../../../model';
+import { SelectComponent } from '../../shared/forms/select/select.component';
 import { ExpenseComponent } from '../expenses/expense.component';
 import { TransferComponent } from '../import-export/transfer.component';
 import { SettleComponent } from '../settlements/settle.component';
@@ -23,6 +24,7 @@ import { WorkspaceService } from './workspace.service';
     FormsModule,
     DatePipe,
     LucideAngularModule,
+    SelectComponent,
     ExpenseComponent,
     SettleComponent,
     TransferComponent,

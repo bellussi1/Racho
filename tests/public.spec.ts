@@ -85,7 +85,7 @@ test('calculadora de churrasco: lista de compras e custo por pessoa', async ({ p
     .click();
   await continueAsGuest(page, 'Churras ' + randomUUID().slice(0, 6));
   await expect(page.getByLabel('Nome do grupo')).toHaveValue('Churrasco');
-  await expect(page.getByLabel('Tipo')).toHaveValue('Churrasco');
+  await expect(page.getByLabel('Tipo')).toContainText('Churrasco');
   await expect(page.getByLabel('Outras pessoas')).toHaveValue(/Pessoa 12/);
 });
 

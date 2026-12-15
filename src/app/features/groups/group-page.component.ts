@@ -10,6 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { LucideAngularModule, Search } from 'lucide-angular';
 
 import { money } from '../../../domain';
 import type { Expense, Group } from '../../../model';
@@ -21,7 +22,7 @@ import { WorkspaceService } from '../workspace/workspace.service';
 
 @Component({
   selector: 'app-group-page',
-  imports: [DatePipe, FormsModule, ReportsComponent],
+  imports: [DatePipe, FormsModule, LucideAngularModule, ReportsComponent],
   templateUrl: './group-page.component.html',
   styleUrl: './group-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +32,7 @@ export class GroupPageComponent implements OnDestroy {
   private readonly router = inject(Router);
   readonly gv = inject(GroupViewService);
   readonly workspace = inject(WorkspaceService);
+  readonly icons = { Search };
   readonly money = money;
   readonly report = signal(false);
   readonly search = createDebouncedQuery();

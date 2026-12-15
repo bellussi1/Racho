@@ -1,13 +1,15 @@
 @if (store.session(); as user) {
   <section class="panel stack">
     <h2>{{ user.name }}</h2>
-    <label
-      >Tema<select [ngModel]="theme.preference()" (ngModelChange)="theme.set($event)">
-        <option value="system">Automático</option>
-        <option value="light">Claro</option>
-        <option value="dark">Escuro</option>
-      </select></label
-    >
+    <div class="form-field">
+      <span class="field-label">Tema</span>
+      <app-select
+        ariaLabel="Tema"
+        [options]="themeOptions"
+        [ngModel]="theme.preference()"
+        (ngModelChange)="theme.set($event)"
+      />
+    </div>
     <p>
       Está usando uma sessão de convidado? Vincule um login antes de sair para recuperar o acesso.
     </p>

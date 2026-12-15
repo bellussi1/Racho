@@ -37,6 +37,13 @@ Constantes da marca: verde profundo `#123d31`/`#163f33` (card de saldo e resulta
 lima `#c1f377`, off-white `#f8f9f3`, grafite `#252A28` (referência). Cores de avatar na landing:
 lilás `#d3befc`, coral `#ffa67f`, azul `#8bdcd9`, lima `#c1f686`.
 
+Formulários: nenhum controle visual nativo exposto. Campos de texto/textarea usam tokens
+`--field`, `--field-border`, `--field-focus`, `--field-ring` e `--field-inset` (raio 16px, foco
+com anel verde-lima, dark mode próprio, `appearance: none`, autofill tratado). `app-select` é um
+listbox custom com CVA (teclado, `aria-expanded`, chevron próprio), `app-checkbox` usa caixa lima
+com check Lucide, `app-datetime` abre calendário/horário próprios, e upload CSV usa dropzone
+custom. Buscas usam wrapper `.search-field` com ícone Lucide e sem cancelamento nativo.
+
 Tema: `ThemeService` global (`src/app/core/theme/theme.service.ts`) com preferência
 `light | dark | system` (valor legado `auto` é lido como `system`), salva em `localStorage` e
 sincronizada entre abas. `data-theme="light|dark"` em `<html>` quando manual; sem atributo quando

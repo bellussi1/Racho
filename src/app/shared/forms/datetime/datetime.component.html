@@ -1,0 +1,70 @@
+<div class="datetime" [class.open]="open()" [class.disabled]="disabled()">
+  <button
+    type="button"
+    class="datetime-trigger"
+    [disabled]="disabled()"
+    [attr.aria-label]="ariaLabel() + ': ' + display()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? panelId : null"
+    aria-haspopup="dialog"
+    (click)="toggle()"
+  >
+    <span>{{ display() }}</span>
+    <lucide-icon [img]="icons.CalendarDays" [size]="18" aria-hidden="true" />
+  </button>
+  @if (open()) {
+    <div class="datetime-panel" role="dialog" [id]="panelId" [attr.aria-label]="ariaLabel()">
+      <div class="cal-head">
+        <button type="button" aria-label="Mês anterior" (click)="shiftMonth(-1)">
+          <lucide-icon [img]="icons.ChevronLeft" [size]="18" />
+        </button>
+        <strong>{{ monthLabel() }}</strong>
+        <button type="button" aria-label="Próximo mês" (click)="shiftMonth(1)">
+          <lucide-icon [img]="icons.ChevronRight" [size]="18" />
+        </button>
+      </div>
+      <div class="cal-week" aria-hidden="true">
+        @for (weekday of weekdays; track $index) {
+          <span>{{ weekday }}</span>
+        }
+      </div>
+      <div class="cal-grid">
+        @for (day of days(); track day.key) {
+          <button
+            type="button"
+            [class.outside]="!day.current"
+            [class.today]="day.today"
+            [class.selected]="day.selected"
+            [attr.aria-label]="day.label"
+            [attr.aria-pressed]="day.selected"
+            (click)="pickDay(day.date)"
+          >
+            {{ day.day }}
+          </button>
+        }
+      </div>
+      <div class="time-row">
+        <span class="time-label">Horário</span>
+        <div class="time-inputs">
+          <input
+            inputmode="numeric"
+            maxlength="2"
+            aria-label="Hora"
+            [value]="hourText()"
+            (input)="setHour($event)"
+          />
+          <span>:</span>
+          <input
+            inputmode="numeric"
+            maxlength="2"
+            aria-label="Minuto"
+            [value]="minuteText()"
+            (input)="setMinute($event)"
+          />
+        </div>
+        <button type="button" class="soft now" (click)="now()">Agora</button>
+        <button type="button" class="btn done" (click)="close()">Concluir</button>
+      </div>
+    </div>
+  }
+</div>

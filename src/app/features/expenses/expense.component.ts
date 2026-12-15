@@ -14,6 +14,9 @@ import { Check, LucideAngularModule, Plus, Trash2, X } from 'lucide-angular';
 
 import { money, validateExpense } from '../../../domain';
 import type { Expense, Group } from '../../../model';
+import { CheckboxComponent } from '../../shared/forms/checkbox/checkbox.component';
+import { DateTimeComponent } from '../../shared/forms/datetime/datetime.component';
+import { SelectComponent, type SelectOption } from '../../shared/forms/select/select.component';
 import { allocate, decimal, type ItemInput, payments, type PersonInput } from './allocation';
 
 function localTime(date: Date) {
@@ -22,7 +25,13 @@ function localTime(date: Date) {
 
 @Component({
   selector: 'app-expense',
-  imports: [ReactiveFormsModule, LucideAngularModule],
+  imports: [
+    ReactiveFormsModule,
+    LucideAngularModule,
+    SelectComponent,
+    CheckboxComponent,
+    DateTimeComponent,
+  ],
   templateUrl: './expense.component.html',
   styleUrl: './expense.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +55,26 @@ export class ExpenseComponent implements OnInit {
     'Compras',
     'Outros',
   ];
+  readonly methodOptions: SelectOption[] = [
+    { value: 'equal', label: 'Igualmente' },
+    { value: 'exact', label: 'Valores exatos' },
+    { value: 'percent', label: 'Porcentagem' },
+    { value: 'weights', label: 'Pesos ou cotas' },
+    { value: 'items', label: 'Por item · Comanda' },
+  ];
+  readonly payerOptions = computed<SelectOption[]>(() => [
+    ...this.group().people.map((person) => ({
+      value: person.id,
+      label: person.name + (person.id === this.me() ? ' (você)' : ''),
+    })),
+    { value: 'multiple', label: 'Várias pessoas' },
+    { value: 'individual', label: 'Cada um pagou sua parte' },
+  ]);
+  readonly categoryOptions = computed<SelectOption[]>(() => {
+    this.group();
+    this.expense();
+    return this.categories.map((category) => ({ value: category, label: category }));
+  });
   private readonly fb = inject(FormBuilder).nonNullable;
   private row(data: PersonInput) {
     return this.fb.group(data);

@@ -7,6 +7,7 @@ import {
   type OnDestroy,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LucideAngularModule, Search } from 'lucide-angular';
 
 import { money } from '../../../domain';
 import type { Expense, Group } from '../../../model';
@@ -17,7 +18,7 @@ import { WorkspaceService } from '../workspace/workspace.service';
 
 @Component({
   selector: 'app-activity-page',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, LucideAngularModule],
   templateUrl: './activity-page.component.html',
   styleUrl: './activity-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +26,7 @@ import { WorkspaceService } from '../workspace/workspace.service';
 export class ActivityPageComponent implements OnDestroy {
   readonly view = inject(GroupViewService);
   private readonly workspace = inject(WorkspaceService);
+  readonly icons = { Search };
   readonly money = money;
   readonly search = createDebouncedQuery();
   readonly rows = computed(() => filterActivity(this.view.groups(), this.search.applied()));

@@ -19,7 +19,7 @@ complexidade acidental: a solução mais simples correta, sem overengineering.
   - `core/` — `state/{store,projections,group-view,activity,debounced-query}.ts` (Dexie/fila/sync + projeções incrementais + atividade/busca), `seo/{seo,site}.ts`, `theme/theme.service.ts` (light/dark/system, persistência, sync entre abas, theme-color).
   - `layouts/` — `app-shell/` (shell autenticado) e `public-layout/` (shell público).
   - `features/` — `welcome/`, `dashboard/`, `groups/` (lista + grupo), `activity/`, `profile/`, `workspace/` (diálogos + serviço), `expenses/` (+`allocation.ts`), `settlements/`, `reports/`, `import-export/` (+`csv.ts`), `calculators/<slug>/`, `content/`.
-  - `shared/` — `handoff/handoff.ts`, `theme-toggle/`, `utilities/qr.ts`. O tema inicial é aplicado antes do primeiro paint por `public/theme-init.js` (script externo permitido pela CSP).
+  - `shared/` — `handoff/handoff.ts`, `forms/{select,checkbox,datetime}/` (controles personalizados com CVA/teclado/ARIA), `theme-toggle/`, `utilities/qr.ts`. O tema inicial é aplicado antes do primeiro paint por `public/theme-init.js` (script externo permitido pela CSP).
   - `src/domain/` motor financeiro puro; `src/model.ts` contrato; `src/styles/{index,app-ui,public}.scss`; `src/environments/supabase.generated.ts` (gerado por `pnpm env:sync`, gitignored, reservado à integração hospedada). A UI não expõe painel de teste do Supabase local.
 - **API local:** `server/` Node 24 HTTP + PGlite (`api.ts`), Zod (`validation.ts`), migração
   SQL/RLS (`migrations/001.sql`), testes (`api.test.ts`), `seed.ts`/`demo.ts`.

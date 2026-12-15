@@ -1,11 +1,16 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FileSpreadsheet, LucideAngularModule, Upload } from 'lucide-angular';
 
 import { money } from '../../../domain';
 import type { Expense, Group } from '../../../model';
+import { CheckboxComponent } from '../../shared/forms/checkbox/checkbox.component';
+import { SelectComponent, type SelectOption } from '../../shared/forms/select/select.component';
 import { csvInput, exportCsv, type Field, preview, report } from './csv';
 
 @Component({
   selector: 'app-transfer',
+  imports: [FormsModule, LucideAngularModule, SelectComponent, CheckboxComponent],
   templateUrl: './transfer.component.html',
   styleUrl: './transfer.component.scss',
 })
@@ -15,6 +20,7 @@ export class TransferComponent {
   readonly imported = output<Expense[]>();
   readonly dismiss = output<void>();
   readonly money = money;
+  readonly icons = { Upload, FileSpreadsheet };
   readonly data = signal<ReturnType<typeof csvInput> | null>(null);
   readonly error = signal('');
   readonly loading = signal(false);
@@ -32,6 +38,21 @@ export class TransferComponent {
     return data ? preview(data, this.group(), this.userId()) : [];
   });
   readonly valid = computed(() => this.rows().flatMap((row) => (row.expense ? [row.expense] : [])));
+  readonly mappingOptions = computed<SelectOption[]>(() => {
+    const data = this.data();
+    const options: SelectOption[] = [{ value: '-1', label: 'Escolher coluna' }];
+    if (data && !data.splitwise) {
+      data.header.forEach((name, index) => {
+        options.push({ value: String(index), label: name || `Coluna ${index + 1}` });
+      });
+    }
+    return options;
+  });
+
+  mappingValue(field: Field): string {
+    const data = this.data();
+    return String(data?.mapping[field] ?? -1);
+  }
 
   async load(file?: File) {
     this.error.set('');

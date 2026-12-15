@@ -1,14 +1,14 @@
 <section class="stack" aria-label="Resumo de despesas">
   @if (active().length) {
-    <label
-      >Período
-      <select [value]="period()" (change)="period.set($any($event.target).value); copied.set('')">
-        <option value="">Todo o período</option>
-        @for (m of months(); track m) {
-          <option [value]="m">{{ month(m) }}</option>
-        }
-      </select>
-    </label>
+    <div class="form-field">
+      <span class="field-label">Período</span>
+      <app-select
+        ariaLabel="Período"
+        [options]="periodOptions()"
+        [ngModel]="period()"
+        (ngModelChange)="period.set($event); copied.set('')"
+      />
+    </div>
     <div>
       <small>Despesas do grupo</small>
       <strong class="total">{{ money(total()) }}</strong>

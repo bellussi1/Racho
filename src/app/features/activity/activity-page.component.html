@@ -1,11 +1,14 @@
-<input
-  id="search"
-  type="search"
-  aria-label="Buscar"
-  placeholder="Buscar por nome, pessoa ou categoria"
-  [ngModel]="search.query()"
-  (ngModelChange)="search.set($event)"
-/>
+<div class="search-field">
+  <lucide-icon [img]="icons.Search" [size]="18" aria-hidden="true" />
+  <input
+    id="search"
+    type="search"
+    aria-label="Buscar"
+    placeholder="Buscar por nome, pessoa ou categoria"
+    [ngModel]="search.query()"
+    (ngModelChange)="search.set($event)"
+  />
+</div>
 <section class="panel">
   <h2>Todas as despesas</h2>
   @for (row of rows(); track row.e.id) {

@@ -1,4 +1,23 @@
 // Componentes visuais compartilhados das páginas autenticadas (fora do shell).
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  lucide-icon {
+    position: absolute;
+    left: 15px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  input {
+    padding-left: 46px;
+  }
+}
+.panel .search-field input {
+  margin-bottom: 0;
+}
 .tools {
   display: flex;
   gap: 12px;

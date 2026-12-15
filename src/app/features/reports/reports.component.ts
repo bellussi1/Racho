@@ -1,7 +1,9 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { money, sum } from '../../../domain';
 import type { Group } from '../../../model';
+import { SelectComponent } from '../../shared/forms/select/select.component';
 
 function localMonth(iso: string) {
   if (iso.length === 10) return iso.slice(0, 7);
@@ -11,6 +13,7 @@ function localMonth(iso: string) {
 
 @Component({
   selector: 'app-reports',
+  imports: [FormsModule, SelectComponent],
   templateUrl: './reports.component.html',
   styleUrl: './reports.component.scss',
 })
@@ -26,6 +29,10 @@ export class ReportsComponent {
       .sort()
       .reverse(),
   );
+  readonly periodOptions = computed(() => [
+    { value: '', label: 'Todo o período' },
+    ...this.months().map((month) => ({ value: month, label: this.month(month) })),
+  ]);
   filtered = computed(() =>
     this.period()
       ? this.active().filter((e) => localMonth(e.date) === this.period())

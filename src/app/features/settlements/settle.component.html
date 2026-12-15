@@ -4,19 +4,15 @@
     <button class="soft close" type="button" aria-label="Fechar" (click)="dismiss.emit()">×</button>
   </header>
   @if (choice(); as transfer) {
-    <label
-      >Quem paga para quem
-      <select
-        [value]="index() < 0 ? 0 : index()"
-        (change)="index.set(+$any($event.target).value); reset()"
-      >
-        @for (o of options(); track $index) {
-          <option [value]="$index" [selected]="$index === index()">
-            {{ name(o.from) }} → {{ name(o.to) }} · {{ money(o.amount) }}
-          </option>
-        }
-      </select>
-    </label>
+    <div class="form-field">
+      <span class="field-label">Quem paga para quem</span>
+      <app-select
+        ariaLabel="Quem paga para quem"
+        [options]="transferOptions()"
+        [ngModel]="selectedIndex()"
+        (ngModelChange)="index.set(+$event); reset()"
+      />
+    </div>
     <label
       >Valor do acerto (R$)
       <input

@@ -7,6 +7,11 @@ function button(page: Page, name: string) {
   return page.getByRole('button', { name, exact: true });
 }
 
+async function choose(page: Page, label: string, option: string) {
+  await page.getByLabel(label).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
+
 async function synced(page: Page) {
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.locator('button.sync')).toHaveText('Em dia', { timeout: 20000 });
@@ -21,7 +26,7 @@ async function createGroup(page: Page, type = 'Amigos') {
   await button(page, 'Continuar como convidado').click();
   await button(page, 'Criar primeiro grupo').click();
   await page.getByLabel('Nome do grupo').fill('Grupo ' + id);
-  await page.getByLabel('Tipo').selectOption({ label: type });
+  await choose(page, 'Tipo', type);
   await page.getByLabel('Outras pessoas').fill('Beta');
   await button(page, 'Criar grupo').click();
   await expect(page.getByRole('heading', { name: 'Grupo ' + id })).toBeVisible();
@@ -42,7 +47,7 @@ test('corrige, anula, audita e restaura uma despesa', async ({ page }) => {
   await addExpense(page);
   await page.getByRole('button', { name: /Passeio/ }).click();
   await button(page, 'Editar despesa').click();
-  await page.getByLabel('Como dividir?').selectOption('exact');
+  await choose(page, 'Como dividir?', 'Valores exatos');
   await page.getByLabel(/Teste .* · Valor/).fill('20');
   await page.getByLabel('Beta · Valor').fill('40');
   await button(page, 'Salvar alterações').click();

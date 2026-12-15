@@ -34,6 +34,7 @@ export class WorkspaceService {
     'Assinaturas',
     'Personalizado',
   ];
+  readonly typeOptions = this.types.map((type) => ({ value: type, label: type }));
 
   readonly mode = signal('');
   readonly error = signal('');
