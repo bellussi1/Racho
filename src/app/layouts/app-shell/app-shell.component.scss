@@ -6,6 +6,7 @@ $mobile: 800px;
   grid-template-columns: 224px 1fr;
 }
 aside {
+  view-transition-name: app-sidebar;
   height: 100dvh;
   position: sticky;
   top: 0;
@@ -55,6 +56,9 @@ main {
   display: grid;
   gap: 24px;
   align-content: start;
+  > header {
+    view-transition-name: app-header;
+  }
 }
 h1 {
   font-size: clamp(26px, 3vw, 38px);

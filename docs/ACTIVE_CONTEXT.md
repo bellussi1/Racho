@@ -46,11 +46,12 @@ autenticação visitante + Google OAuth direto sem Supabase Auth, API `/api/*` a
 - **Tema/UX:** `ThemeService` + `app-theme-toggle` no app/landing/público + `public/theme-init.js`;
   Perfil com `system/light/dark`; despesa com datalist, “Todos”/“Só eu”, último grupo; atalhos `n` e
   `/`.
-- **Formulários/movimento/header:** controles próprios (`app-select`, `app-checkbox`,
+- **Formulários/movimento/header/rotas:** controles próprios (`app-select`, `app-checkbox`,
   `app-datetime`, dropzone CSV, busca e tokens `--field*`); landing com sublinhado desenhado,
   entrada escalonada e parallax rAF no `.scene`; rateio com partes `white-space: nowrap`; header
   pill sticky com megamenu “Calculadoras grátis” de largura total (8 rotas free com descrições) e
-  menu mobile acessível.
+  menu mobile acessível; troca de rotas com View Transitions + restauração de scroll + barra de
+  progresso para chunks lazy >120 ms (respeita reduced-motion).
 - **Ilustrações/cards/favicon:** `public/illustrations/*.svg` no topo das calculadoras, no cache
   offline do SW e na geração dos 6 cards OG/Twitter (`pnpm assets`); `rio.svg` na landing/dashboard;
   `favicon.ico` multi-tamanho gerado de `logo.svg`.

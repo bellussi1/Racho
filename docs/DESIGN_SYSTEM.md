@@ -117,6 +117,11 @@ seletor com as três opções fica no Perfil. `color-scheme` acompanha para cont
   amplitudes e rotação diferentes; listeners e frames são limpos no destroy.
 - Valores de rateio são renderizados em partes `white-space: nowrap` para nunca quebrar “R$ 25,72”
   no meio em colunas estreitas.
+- Troca de rotas: `withViewTransitions` (View Transitions API) com fade/deslocamento curto no
+  conteúdo, `view-transition-name` para header público/landing (`site-header`) e sidebar/header do
+  app (`app-sidebar`/`app-header`), restauração de scroll com `withInMemoryScrolling` e barra de
+  progresso de 3 px que aparece apenas se a navegação lazy passar de 120 ms (`App`). Tudo desligado
+  por `prefers-reduced-motion`.
 - `@media (prefers-reduced-motion: reduce)` desliga transições, animações e smooth scroll, mantendo
   o sublinhado visível e a cena estática.
 

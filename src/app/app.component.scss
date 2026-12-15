@@ -2,3 +2,21 @@
   display: block;
   min-height: 100dvh;
 }
+.route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--lime), var(--button), transparent);
+  background-size: 200% 100%;
+  animation: route-progress 0.9s linear infinite;
+}
+@keyframes route-progress {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
