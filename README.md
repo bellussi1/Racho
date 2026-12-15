@@ -96,6 +96,7 @@ Remove-Item Env:DEMO_LOGIN, Env:DEMO_PASSWORD
 | `pnpm bench`                                                              | Microbenchmark reproduzível das projeções financeiras (`docs/BENCHMARKS.md`).           |
 | `pnpm test:api`                                                           | `node:test` da API/RLS/concorrência com PGlite descartável.                             |
 | `pnpm test:e2e` / `pnpm test:e2e:chromium` / `pnpm test:a11y`             | Playwright (fluxos, sync, público, axe).                                                |
+| `pnpm test:pwa`                                                           | Build de produção: rotas/voltar/deep link + SW/offline/lazy cache.                      |
 | `pnpm check:architecture` / `pnpm check:unused`                           | dependency-cruiser / Knip.                                                              |
 | `pnpm check:secrets` / `pnpm check:security` / `pnpm check:security:full` | Segredos no repo / audit prod (bloqueante) / audit completo (relatório).                |
 | `pnpm validate` / `pnpm validate:full`                                    | Gates rápidos (format+lint+typecheck+unit+arquitetura) / + API + build + E2E Chromium.  |
@@ -160,10 +161,10 @@ src/
   domain/            motor financeiro puro + testes property-based
   environments/      supabase.generated.ts (gitignored, gerado por `pnpm env:sync`)
   app/
-    core/            state/{store,projections}.ts (Dexie/fila offline + projeções), seo/, theme/
+    core/            state/{store,projections,group-view,activity,debounced-query}.ts, seo/, theme/
     layouts/         app-shell (autenticado) e public-layout (páginas públicas)
-    features/        welcome, expenses, settlements, reports, import-export,
-                     calculators/<slug>, content
+    features/        welcome, dashboard, groups, activity, profile, workspace,
+                     expenses, settlements, reports, import-export, calculators/<slug>, content
     shared/          handoff/handoff.ts, theme-toggle/, utilities/qr.ts
   styles/            index.scss (tokens e base) e public.scss
 server/              API local, validação Zod, migração SQL/RLS, testes, seed

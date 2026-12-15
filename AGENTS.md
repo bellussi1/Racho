@@ -16,11 +16,11 @@ complexidade acidental: a solução mais simples correta, sem overengineering.
 ## Stack e mapa
 
 - **Frontend (`src/app/`):** Angular 21 standalone + signals + Reactive Forms + SCSS/tokens.
-  - `core/` — `state/{store,projections}.ts` (Dexie/fila/sync + projeção memoizada de saldos/acertos), `seo/{seo,site}.ts`, `theme/theme.service.ts` (light/dark/system, persistência, sync entre abas, theme-color).
+  - `core/` — `state/{store,projections,group-view,activity,debounced-query}.ts` (Dexie/fila/sync + projeções incrementais + atividade/busca), `seo/{seo,site}.ts`, `theme/theme.service.ts` (light/dark/system, persistência, sync entre abas, theme-color).
   - `layouts/` — `app-shell/` (shell autenticado) e `public-layout/` (shell público).
-  - `features/` — `welcome/`, `expenses/` (+`allocation.ts`), `settlements/`, `reports/`, `import-export/` (+`csv.ts`), `calculators/<slug>/` (`equal-split`, `item-split`, `churrasco`, `house-split`, `travel`), `content/`.
+  - `features/` — `welcome/`, `dashboard/`, `groups/` (lista + grupo), `activity/`, `profile/`, `workspace/` (diálogos + serviço), `expenses/` (+`allocation.ts`), `settlements/`, `reports/`, `import-export/` (+`csv.ts`), `calculators/<slug>/`, `content/`.
   - `shared/` — `handoff/handoff.ts`, `theme-toggle/`, `utilities/qr.ts`. O tema inicial é aplicado antes do primeiro paint por `public/theme-init.js` (script externo permitido pela CSP).
-  - `src/domain/` motor financeiro puro; `src/model.ts` contrato; `src/styles/{index,public}.scss`; `src/environments/supabase.generated.ts` (gerado por `pnpm env:sync`, gitignored, reservado à integração hospedada). A UI não expõe painel de teste do Supabase local.
+  - `src/domain/` motor financeiro puro; `src/model.ts` contrato; `src/styles/{index,app-ui,public}.scss`; `src/environments/supabase.generated.ts` (gerado por `pnpm env:sync`, gitignored, reservado à integração hospedada). A UI não expõe painel de teste do Supabase local.
 - **API local:** `server/` Node 24 HTTP + PGlite (`api.ts`), Zod (`validation.ts`), migração
   SQL/RLS (`migrations/001.sql`), testes (`api.test.ts`), `seed.ts`/`demo.ts`.
 - **Supabase local (Docker, ferramenta de dev):** `supabase/config.jsonc`; stack em
@@ -51,6 +51,7 @@ complexidade acidental: a solução mais simples correta, sem overengineering.
 | `pnpm validate`                                                    | format:check + lint + typecheck + test:unit + check:architecture.         |
 | `pnpm validate:full`                                               | validate + test:api + build + test:e2e:chromium.                          |
 | `pnpm test:unit` / `test:property` / `test:coverage` / `bench`     | Vitest / fast-check no domínio / cobertura / microbenchmark financeiro.   |
+| `pnpm test:pwa`                                                    | Build de produção: rotas/voltar/deep link + SW/offline/cache lazy.        |
 | `pnpm test:api`                                                    | `node:test` da API (PGlite descartável: RLS, concorrência, convites).     |
 | `pnpm test:e2e` / `test:e2e:chromium` / `test:a11y`                | Playwright (sobe API/dev server se local).                                |
 | `pnpm lint` / `lint:fix` / `format` / `format:check` / `typecheck` | ESLint / Prettier / tsc strict.                                           |

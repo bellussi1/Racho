@@ -1,106 +1,100 @@
 # Active Context — Rachô
 
-Última atualização: **2026-12-15** (polish de performance/UX/tema: projeções financeiras
-memoizadas, ThemeService global com toggle, service worker seletivo com offline corrigido, busca
-com debounce, otimizações no Store e UX da despesa; evidências em `docs/BENCHMARKS.md`).
-Antes: domínio `https://racho.bellussi.dev`, ADR 0004 (Supabase hospedado + Worker Hono), Supabase
-local/MCPs conectados, arquitetura feature-first e fundação de engenharia.
+Última atualização: **2026-12-15** (Fase 2: App Shell virou layout/navegação com rotas lazy reais,
+páginas e diálogos extraídos para features, projeções incrementais por grupo, Store com
+referências estáveis, atividade/busca otimizadas e teste automatizado de rotas/PWA offline).
+Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase local/MCPs + ADR 0004.
 
 ## Estado atual
 
-- **Frontend:** Angular 21 standalone + signals; `src/app/` em `core/` (`state/{store,projections}`,
-  `seo`, `theme`), `layouts/` (`app-shell`, `public-layout`), `features/` (`welcome`, `expenses`,
-  `settlements`, `reports`, `import-export`, `calculators/<slug>`, `content`) e `shared/`
-  (`handoff`, `theme-toggle`, `utilities/qr`). O App Shell ainda concentra navegação/dashboard/
-  modais; rotas reais e extração de páginas seguem como próximo passo de arquitetura.
-- **Performance/UX implementadas:** `projectGroup` calcula saldos/acertos uma vez por versão e
-  alimenta dashboard/cartões/visão do grupo (sem `balances()` em loops de template); `ThemeService`
-  (`light|dark|system`, persistência, mídia do sistema, storage entre abas, `theme-color`) +
-  `app-theme-toggle` no app/landing/páginas públicas + `public/theme-init.js` sem flash; busca com
-  debounce de 140 ms e atividade ordenada uma vez; `reconcile` com `Map`; logout offline quando a
-  fila está vazia; despesa com datalist das últimas descrições, botões “Todos”/“Só eu” e último
-  grupo usado; identidade não usa mais non-null assertion.
-- **PWA:** `pnpm build` roda `scripts/optimize-sw.mjs` após `ng build --stats-json`: precache
-  inicial com 15 URLs (9 JS) e 14 chunks lazy (170,5 kB) sob demanda em `lazy-code`;
-  `ngsw.index=/index.html` corrigiu reload offline (antes `/index.csr.html` causava tela em branco).
-- **Motor financeiro:** `src/domain` intacto (centavos/BigInt, ledger, RLS, property-based);
-  projeção é camada de apresentação/cache, não altera regras.
-- **Backend:** API local Node 24 + PGlite (`server/`); `.racho-data` local corrompido por kill
-  abrupto foi movido para backup no temp e recriado limpo. Supabase local vazio (0 tabelas/
-  migrations) como ferramenta de dev; UI sem painel Supabase. Projeto hospedado
-  `bafotkzlvrdojmckdlyq` (Free) intocado; MCP `supabase` conectado, CLI sem login.
+- **Arquitetura frontend:** `AppShellComponent` é só layout/navegação (sidebar, header, sync, tema,
+  `<router-outlet>`, `<app-workspace-dialogs>` quando autenticado ou landing/welcome). Rotas reais:
+  `/` dashboard, `/groups`, `/groups/:id`, `/activity`, `/profile` (lazy via `loadComponent`);
+  páginas públicas preservadas e 13 rotas SSG/SEO intactas. Botão voltar, reload e deep links
+  funcionam; `pnpm test:pwa` valida isso no build de produção.
+  - `features/dashboard`, `features/groups` (`groups-page`, `group-page`), `features/activity`,
+    `features/profile`, `features/workspace` (`WorkspaceService` + `WorkspaceDialogsComponent`),
+    `features/expenses`, `features/settlements`, `features/import-export`, `features/reports`,
+    `features/welcome`, `features/calculators/<slug>`, `features/content`.
+  - `core/state/group-view.service.ts` (grupos ordenados/favoritos, projeções, resumo),
+    `core/state/projections.ts` (`createProjectionIndex` incremental por referência de grupo +
+    `projectGroup`), `core/state/activity.ts` (`recentActivity` O(n·limit) sem montar busca/ordenar
+    tudo, `filterActivity`), `core/state/debounced-query.ts` (140 ms), `core/theme/`,
+    `shared/theme-toggle/`, `shared/handoff/`, `shared/utilities/qr.ts`.
+  - `styles/{index,app-ui,public}.scss`.
+- **Performance/memoização:** `Store` preserva a referência de grupos inalterados entre polls,
+  salva/atualiza apenas o grupo alterado (sem `toArray()` completo a cada sync/save) e evita
+  atualizar `groups` se nada mudou; projeções são recalculadas só para o grupo alterado
+  (100 grupos: 1 recalculado/99 reutilizados em alteração local); dashboard usa `recentActivity`
+  (5 últimas) sem indexar histórico completo; busca com debounce e histórico filtrado só na página.
+- **Tema/UX:** `ThemeService` + `app-theme-toggle` no app/landing/público + `public/theme-init.js`
+  sem flash (CSP self); Perfil usa `value="system"` (além de light/dark); despesa mantém datalist de
+  descrições, “Todos”/“Só eu”, último grupo usado; `AppShell` mantém atalhos `n` e `/` (busca em
+  `/activity`).
+- **PWA:** `scripts/optimize-sw.mjs` mantém no precache inicial **34 URLs (28 JS)** — app shell +
+  todas as rotas/features essenciais do app + QR/Pix + `theme-init.js` — e deixa **7 chunks
+  públicos (82,2 kB)** de calculadoras/conteúdo em `lazy-code` sob demanda. `ngsw.index=/index.html`
+  corrige reload offline. `pnpm test:pwa` (build + preview + API temporária) verifica instalação/
+  ativação do SW, rotas/voltar/reload/deep-link, reload offline de `/groups/:id`, modal de despesa
+  offline e cache lazy público sob demanda.
+- **Backend/segurança:** API local Node+PGlite (`server/`) mantém contrato/Zod/RLS/idempotência;
+  snapshot JSONB, sync por grupo a cada 7 s e token em `localStorage` permanecem. Arquitetura-alvo
+  ADR 0004 (Supabase hospedado + Cloudflare Worker Hono) **não implementada** nesta sessão:
+  bloqueada por `supabase login`/OAuth e OK explícito para mudanças remotas; operação incremental/
+  Realtime/cookies HttpOnly/Storage/rate limit distribuído ficam DEFERRED/BLOCKED.
 - **Domínio/produção:** `SITE_URL` = `https://racho.bellussi.dev`; zona `bellussi.dev` ativa no
-  Cloudflare (sem DNS/Pages/Worker do Rachô ainda; Wrangler autenticado). ADR 0004 define Supabase
-  hospedado + API Cloudflare Worker (Hono), pendente de OK explícito para mudanças remotas.
+  Cloudflare sem DNS/Pages/Worker do Rachô; projeto Supabase hospedado vazio/intocado; Supabase
+  local vazio como ferramenta de dev.
 - **MCPs/Skills:** `angular-cli`, `context7`, `deepwiki`, `chrome-devtools`, `supabase-local`,
-  `supabase`, `personal_supabase`, Cloudflare e GitHub conectados; escritas MCP Supabase em `ask`.
-  Skills `racho-*` + externas em `.agents/skills/`; guia CLI v3.6 em
-  `.agents/skills/supabase/references/cli-v3.6-guidance.md`.
+  `supabase`, `personal_supabase`, Cloudflare e GitHub conectados; escritas MCP Supabase em `ask`;
+  skills `racho-*` + externas em `.agents/skills/`.
 
 ## Evidências recentes (2026-12-15)
 
-| Verificação              | Resultado real                                                                                                                                                                                                   |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm validate`          | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest **37/37 (8 arquivos)**, depcruise 47 módulos/97 deps/0 violações.                                                                                   |
-| `pnpm test:coverage`     | exit 0; thresholds do domínio mantidos.                                                                                                                                                                          |
-| `pnpm test:api`          | exit 0: 2/2 (PGlite descartável, RLS, convites, concorrência).                                                                                                                                                   |
-| `pnpm build`             | exit 0: 13 rotas SSG; inicial **510,85 kB / 142,70 kB gzip**; SW 15 URLs precache + 14 chunks lazy.                                                                                                              |
-| `pnpm test:e2e:chromium` | exit 0: **15/15**, incluindo axe WCAG 2.2 AA (público claro/escuro e fluxos do app).                                                                                                                             |
-| `pnpm bench`             | 2→100 participantes × 100→10.000 despesas: 1,07→3.835,55 ms no padrão antigo vs 0,09→35,21 ms na projeção única (12×–109× no microbenchmark).                                                                    |
-| Tema/UX (Playwright)     | Toggle no app/landing/calculadora OK, `data-theme` + `localStorage` + `theme-color` OK, reload mantém dark, Perfil select OK, despesa “Só eu”/datalist OK, 0 overflow horizontal em 320/390, 0 erros de console. |
-| Service worker/offline   | Preview: SW pronto/controlando, cache `app` com 15 entradas, `lazy-code` vazio até uso, reload offline de `/` renderiza a landing.                                                                               |
-| Auditoria visual         | `pnpm audit:visual` no preview sem `OVERFLOW X`; screenshots atualizados em `screenshots/`.                                                                                                                      |
-| Web Vitals públicos      | `pnpm perf:audit`: LCP 132–316 ms, CLS 0 (uma 1ª medição isolada 0,1282 não repetiu), transferido 540–552 kB (antes 534–546 kB); ver `docs/BENCHMARKS.md`.                                                       |
-| Segredos/qualidade       | `check:unused`, `check:secrets` OK; `audit --prod` sem vulnerabilidades conhecidas; `gitleaks git` sem leaks.                                                                                                    |
-
-## Decisões desta sessão
-
-- Projeções financeiras em `core/state/projections.ts` (`projectGroup`) — cache por versão no App
-  Shell; domínio permanece cálculo de referência.
-- `ThemeService` centralizado; toggle Sol/Lua reutilizável; `public/theme-init.js` externo para
-  respeitar CSP; valor legado `auto` → `system`.
-- Service worker pós-processado a partir de `stats.json` (sem plugin novo); offline shell
-  validado; chunks lazy sob demanda.
-- App Shell/rotas reais e sync por operações/Realtime/PostgREST/Worker continuam **não
-  implementados** nesta sessão (dependem de refactor maior e/ou backend/credenciais).
+| Verificação                       | Resultado real                                                                                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm validate`                   | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest **42/42 (9 arquivos)**, depcruise 57 módulos/139 deps/0 violações.                                                                        |
+| `pnpm test:api` / `test:coverage` | API 2/2; coverage exit 0 com thresholds do domínio.                                                                                                                                                    |
+| `pnpm build`                      | exit 0: 13 rotas SSG; inicial **502,90 kB / 142,05 kB gzip**; SW 34 precache + 7 lazy públicos (82,2 kB).                                                                                              |
+| `pnpm test:e2e:chromium`          | exit 0: **15/15** (fluxos, sync/offline, público, axe WCAG 2.2 AA), pós-refactor de rotas.                                                                                                             |
+| `pnpm test:pwa`                   | exit 0: rotas/voltar/reload/deep-link + PWA offline de grupo/despesa + chunk público lazy (`lazyBefore 0 → lazyAfter 2`).                                                                              |
+| `pnpm bench`                      | projeções 12×–101× (microbenchmark); incremental 100 grupos: 13,06 ms→0,13 ms e 1 recalculado/99 reutilizados; `recentActivity` 1,94 ms vs histórico completo 2,49 ms / busca 18,12 ms (10k despesas). |
+| Qualidade                         | `check:unused`, `check:secrets`, `check:security` OK; `gitleaks` sem leaks; visual audit/e2e axe sem violations no Chromium.                                                                           |
 
 ## Pendências / próximos passos
 
-1. **App Shell/rotas:** extrair dashboard/grupos/atividade/perfil para features com rotas reais
-   (`/app/...`), deep links e lazy loading; hoje há melhorias de computed/UX, mas o shell segue
-   centralizado (PARTIAL).
-2. **Backend definitivo:** Fase 1 do ADR 0004 exige `supabase login` (CLI) + OK explícito para
-   schema/RLS no hospedado; depois Worker Hono + Postgres/Auth/Storage/Realtime e publicação em
-   `racho.bellussi.dev`.
-3. **Sincronização:** operation-based sync, Realtime, normalização de entidades e rate limit
-   distribuído dependem do backend definitivo (PGlite atual mantém snapshot; `reconcile` foi
-   otimizado).
-4. **Segurança:** token de sessão em `localStorage` permanece (mitigação definitiva via Supabase
-   Auth/cookies HttpOnly); revisar XSS/CSP e rate limit ao expor produção.
-5. **Benchmarks/medições:** ampliar `perf:audit`/bench para dashboard com 5/20/100 grupos,
-   10.000 despesas na UI, 1.000 operações offline e INP/LCP de campo; E2E Firefox/WebKit pós-polish
-   (45/45 foi medido antes das últimas mudanças; Chromium 15/15 depois).
-6. **CI no GitHub:** workflows não rodaram em runner real (requer push autorizado).
-7. **Produto:** Google/magic link, anexos, OCR, recorrências, parcelamento na UI, multi-moeda,
-   notificações, monetização, builds nativos (bloqueios documentados).
+1. **Backend/sync da Fase 2:** operation-based sync, entidades normalizadas/ledger incremental,
+   cursores/Realtime, fila granular por operação e conflito sem bloquear grupos exigem backend
+   definitivo (ADR 0004) e migração de protocolo — DEFERRED/BLOCKED por credenciais/OK remoto.
+2. **Worker Hono + PostgreSQL/Supabase Auth/RLS/Storage/rate limit distribuído:** não implementado;
+   primeiro passo manual: `pnpm.cmd exec supabase login` + OAuth MCP `supabase` + OK explícito para
+   schema/RLS remoto; depois Worker local com testes.
+3. **Segurança de sessão:** token em `localStorage` continua; migrar para Supabase Auth/cookies
+   HttpOnly (web) e storage seguro nativo; logout offline já funciona com fila vazia; conflito
+   ainda descarta grupo inteiro mediante confirmação (resolver por operação é parte do item 1).
+4. **Benchmarks completos:** ampliar matriz autenticada (5/20/100 grupos na UI, 1k/1k operações
+   pendentes, rede móvel/CPU throttling, cold/warm start, INP/LCP de campo); `pnpm bench` cobre
+   projeções/incremental/atividade e `docs/BENCHMARKS.md` registra o medido.
+5. **PWA:** atualização de versão do SW ainda não tem teste automatizado dedicado (instalação/
+   reload offline/deep-link cobertos por `test:pwa`); Capacitor status bar bloqueada por build nativo.
+6. **CI/entrega:** workflows não rodaram em runner real; `racho.bellussi.dev` sem publicação/DNS;
+   push/deploy/migração remota só com autorização explícita.
 
 ## Ambiente e processos
 
 - Windows 11, Node 24.13.0, pnpm 10.28.1, Docker Desktop ativo, Supabase CLI v3.6.0.
-- `.racho-data` recriado vazio após backup do diretório corrompido em
-  `C:\Users\Bellussi\AppData\Local\Temp\racho-data-backup-20261215-151053`.
-- `.env.local` e `src/environments/supabase.generated.ts` gitignored (não ler); portas
-  4200/4300/8787 livres ao final.
+- `.racho-data` local foi movido para backup no temp após corrupção por kill forçado do PGlite
+  (backups em `%TEMP%\racho-data-backup-*`); testes/scripts usam `RACHO_DATA_DIR` temporário
+  (`scripts/pwa-test.mjs` cria e remove o seu). `.env.local` e env gerada são gitignored.
+- Portas 4200/4300/8787 livres ao final das verificações.
 
 ## Comandos rápidos
 
 ```powershell
 pnpm.cmd validate
-pnpm.cmd test:coverage
-pnpm.cmd test:api
-pnpm.cmd build
 pnpm.cmd test:e2e:chromium
+pnpm.cmd build
+pnpm.cmd test:pwa
 pnpm.cmd bench
-pnpm.cmd perf:audit
 pnpm.cmd dev
 ```

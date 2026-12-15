@@ -16,10 +16,12 @@ existem; são evolução futura. Código principal: `src/app/core/state/store.ts
   indisponível quando a fila está vazia (limpa a sessão local; o token expira no servidor).
 - **Service worker:** `ngsw-config.json` cacheia apenas assets estáticos; `/api` nunca é cacheado no
   SW. O offline de dados é responsabilidade do Dexie. O pós-build `scripts/optimize-sw.mjs` usa o
-  `stats.json` do Angular para deixar no precache inicial só o app shell (main + chunks estáticos);
-  calculadoras, conteúdo, modais e QR ficam em `lazy-code` (`installMode: lazy`) e são cacheados
-  sob demanda. O script também ajusta `ngsw.index` para `/index.html` (evita tela em branco no
-  reload offline).
+  `stats.json` do Angular para manter no precache inicial o app shell e todas as features essenciais
+  (dashboard, grupos, atividade, perfil, modais, relatórios, import/export, QR/Pix, `theme-init.js`)
+  — 34 URLs; apenas calculadoras/conteúdo públicos (7 chunks, 82,2 kB) ficam em `lazy-code` sob
+  demanda. O script também ajusta `ngsw.index` para `/index.html` (evita tela em branco no reload
+  offline). `pnpm test:pwa` valida instalação/ativação do SW, reload offline de `/groups/:id` com
+  despesa/modal, rotas/voltar/deep-link e cache lazy público sob demanda.
 
 ## Fluxo de escrita e sincronização
 
