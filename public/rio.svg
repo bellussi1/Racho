@@ -1,25 +1,179 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 530">
-<defs>
-<clipPath id="frame"><path d="M20 230Q20 18 254 18H362Q580 18 580 220V412Q580 504 477 504H116Q20 504 20 412Z"/></clipPath>
-<pattern id="sea" width="110" height="35" patternUnits="userSpaceOnUse"><path d="M10 10h34m5 0h8m20 17h23" stroke="#fff" opacity=".55" stroke-width="3" stroke-linecap="round"/></pattern>
-<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/></filter>
-</defs>
-<g clip-path="url(#frame)">
-<path fill="#aee7e1" d="M0 0H600V530H0z"/>
-<circle cx="388" cy="144" r="82" fill="#ffdc63"/>
-<path fill="#fffce6" d="M25 162q0-22 49-22 16-45 52-12 29-10 38 16 48 1 46 18zm292 39q5-11 39-11 10-26 32-8 20-6 25 10 26 1 26 9z"/>
-<path fill="#6bbcb0" d="M0 206Q130 125 209 221T363 232Q463 170 556 232L610 150V350H0"/>
-<path fill="#228c79" d="M200 317Q353 289 397 174Q433 79 476 130Q494 141 505 203Q524 266 600 260V350H0"/>
-<path fill="#175e4d" d="M425 124Q480 85 493 180Q513 268 595 266V333H389Q489 267 454 176Q437 127 425 124"/>
-<path fill="#144639" d="M0 218Q61 164 122 231Q164 280 209 283T321 338H0z"/>
-<g fill="#fff3ce"><path d="M97 315v-43h17v43h8v-22h23v22h13v-31h22v31h15v-14h23v14h21v-19h8v19h12v-26h20v26h11v-12h35v22H97z"/></g>
-<path fill="#46c6c1" d="M0 315H600V530H0z"/><path fill="url(#sea)" d="M0 324H600V530H0z"/>
-<path fill="#fffbea" d="M421 364l36-4q-4 12-31 10zm14-6v-36l-15 36zm4-29v27l15-1z"/>
-<path d="M-8 355Q353 360 382 399Q390 415 302 420Q232 427 405 443Q555 461 615 431V540H0" fill="#ffdf91" stroke="#fff9d7" stroke-width="11"/>
-<g stroke="#123d31" stroke-width="2.5" fill="none"><path d="M-10 25L437 116M-10 45L437 116M203 78v24"/><path d="M270 126q10-4 17 7 2-12 13-14m-55-15q6-2 11 5 0-7 9-9m60-19q8 0 13 7 2-9 11-9" stroke-width="4" stroke-linecap="round"/></g>
-<g transform="translate(175 98) rotate(6)"><rect width="56" height="42" rx="12" fill="#ff673e" stroke="#113e32" stroke-width="3"/><path fill="#113e32" d="M4 9h14v16H4zm18 0h12v16H22zm16 0h14v16H38z"/></g>
-<g transform="translate(170 285) rotate(-18)"><path stroke="#17382b" stroke-width="8" d="M0 -12V200"/><path d="M-142 60Q-96-57 46 2Q105 22 142 60Q120 49 96 70Q74 48 48 65Q24 47 0 65Q-24 47-48 65Q-72 49-96 70Q-119 49-142 60" fill="#fff8d9"/><path fill="#ff6747" d="M-142 60Q-110-24 0-8Q-63-3-96 70Q-119 49-142 60M-48 65Q-33 8 0-8V65Q-24 47-48 65M48 65Q33 8 0-8Q63-3 96 70Q74 48 48 65"/></g>
-<path fill="#103f30" d="M600 520H384q-4-74-74-97 111-13 149 55-6-74-58-107 99 4 112 85 7-92 84-126-45 66-42 122 9-48 65-51"/>
-<path fill="#72af42" d="M586 527H450q-30-59-80-61 77-16 114 27-5-53-36-70 67 7 73 73 3-41 56-61-28 35-16 74Z"/>
-<path d="M15 12H595V511H15z" opacity=".16" filter="url(#grain)" style="mix-blend-mode:multiply"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 530" width="600" height="530">
+  <defs>
+    <!-- Moldura perfeitamente simétrica em torno de x=300 -->
+    <clipPath id="frame">
+      <path d="M20 220 Q20 18 245 18 H355 Q580 18 580 220 V412 Q580 504 480 504 H120 Q20 504 20 412 Z"/>
+    </clipPath>
+
+    <!-- Padrão de ondas no mar -->
+    <pattern id="sea" width="110" height="34" patternUnits="userSpaceOnUse">
+      <path d="M12 10 h32 m10 0 h10 M40 24 h26 m10 0 h8" stroke="#ffffff" opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+    </pattern>
+
+    <!-- Textura sutil de granulação (mantida do original) -->
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.54" numOctaves="3" stitchTiles="stitch"/>
+    </filter>
+
+    <!-- Folhagem tropical esquerda (espelhada para a direita) -->
+    <g id="foliage-left">
+      <!-- Folha fina traseira -->
+      <path fill="#175e4d" d="M36 470 Q42 405 64 360 Q68 410 52 470 Z"/>
+      <path fill="#175e4d" d="M46 435 Q25 415 18 395 Q36 408 49 426 Z"/>
+      <path fill="#175e4d" d="M51 410 Q32 390 27 372 Q44 385 55 402 Z"/>
+      <path fill="#175e4d" d="M56 388 Q42 372 40 356 Q53 368 59 382 Z"/>
+      <path fill="#175e4d" d="M54 425 Q76 405 88 388 Q74 415 56 435 Z"/>
+      <path fill="#175e4d" d="M59 400 Q78 384 90 370 Q76 394 60 409 Z"/>
+      <!-- Folhas grandes escuras -->
+      <path fill="#103f30" d="M10 510 L10 415 Q42 440 60 495 Q68 430 140 402 Q105 452 95 495 Q128 455 190 448 Q145 480 128 510 Z"/>
+      <!-- Folhas verdes claras em primeiro plano -->
+      <path fill="#72af42" d="M18 510 Q30 462 65 442 Q55 478 60 510 Z"/>
+      <path fill="#72af42" d="M52 510 Q74 468 118 454 Q94 484 86 510 Z"/>
+      <path fill="#72af42" d="M92 510 Q116 485 152 482 Q128 498 116 510 Z"/>
+      <!-- Ramo inferior próximo à areia -->
+      <path fill="#103f30" d="M126 510 Q148 486 184 472 Q158 494 142 510 Z"/>
+      <path fill="#103f30" d="M148 510 Q174 494 212 488 Q182 504 166 510 Z"/>
+    </g>
+
+    <!-- Cadeira de praia esquerda (espelhada para a direita) -->
+    <g id="chair-left">
+      <!-- Estrutura traseira e pernas -->
+      <path d="M232 414 L268 470 M274 416 L236 470 M230 462 L286 462" stroke="#17382b" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <!-- Tecido listrado da cadeira -->
+      <polygon points="236,416 270,418 282,456 248,456" fill="#fff8d9"/>
+      <polygon points="236,416 245,416.5 257,456 248,456" fill="#ff6747"/>
+      <polygon points="253,417 262,417.5 274,456 265,456" fill="#ff6747"/>
+      <!-- Contorno da estrutura -->
+      <path d="M234 415 L248 458 L284 458" stroke="#17382b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <!-- Céu -->
+    <rect x="0" y="0" width="600" height="530" fill="#aee7e1"/>
+
+    <!-- Sol centralizado -->
+    <circle cx="300" cy="168" r="102" fill="#ffdc63"/>
+
+    <!-- Nuvens equilibradas -->
+    <path fill="#fffce6" d="M24 164 Q24 142 66 142 Q82 104 118 128 Q144 120 156 144 Q202 144 202 164 Z"/>
+    <path fill="#fffce6" d="M356 108 Q356 92 392 92 Q414 58 448 84 Q472 78 484 96 Q510 96 510 108 Z"/>
+
+    <!-- Montanhas distantes -->
+    <path fill="#6bbcb0" d="M0 248 Q120 198 205 242 Q265 206 325 248 Q425 190 535 232 L600 185 V330 H0 Z"/>
+
+    <!-- Corcovado (Esquerda) -->
+    <path fill="#228c79" d="M0 205 Q55 182 98 190 Q124 152 144 152 Q166 152 182 212 Q208 278 292 316 H0 Z"/>
+    <path fill="#175e4d" d="M0 205 Q55 182 98 190 Q124 152 144 152 Q154 152 158 196 Q172 252 258 316 H0 Z"/>
+    <path fill="#144639" d="M0 205 Q64 185 112 238 Q162 288 228 316 H0 Z"/>
+
+    <!-- Cristo Redentor (no topo do Corcovado em x=144) -->
+    <g fill="#6bbcb0" stroke="#144639" stroke-width="1.2" stroke-linejoin="round">
+      <!-- Pedestal -->
+      <rect x="134" y="146" width="20" height="8" fill="#175e4d" stroke="none"/>
+      <!-- Corpo e manto -->
+      <path d="M138 146 L140 116 H148 L150 146 Z"/>
+      <!-- Braços abertos simétricos -->
+      <path d="M119 115 H169 V119 L149 122 H139 L119 119 Z"/>
+      <!-- Cabeça -->
+      <circle cx="144" cy="110.5" r="3.5"/>
+    </g>
+
+    <!-- Pão de Açúcar (Direita) -->
+    <path fill="#228c79" d="M276 316 Q358 265 398 182 Q428 112 454 114 Q482 116 502 198 Q526 266 600 264 V320 H276 Z"/>
+    <path fill="#175e4d" d="M448 114 Q478 116 498 198 Q522 266 600 264 V320 H348 Q432 268 452 198 Q462 142 448 114 Z"/>
+
+    <!-- Prédios minimalistas da orla -->
+    <g fill="#fff3ce">
+      <path d="M98 315 V276 H114 V298 H134 V315 Z"/>
+      <path d="M174 315 V294 H188 V302 H204 V315 Z"/>
+      <path d="M286 315 V298 H300 V304 H322 V315 Z"/>
+    </g>
+
+    <!-- Cabos do Bondinho conectando os morros -->
+    <g stroke="#123d31" stroke-width="2.2" fill="none">
+      <path d="M172 204 Q320 184 448 118"/>
+      <path d="M175 212 Q324 192 448 118"/>
+      <!-- Haste do bondinho -->
+      <path d="M356 164 V178" stroke-width="2.5"/>
+    </g>
+
+    <!-- Bondinho do Pão de Açúcar -->
+    <g transform="translate(334 176)">
+      <rect width="44" height="32" rx="9" fill="#ff673e" stroke="#113e32" stroke-width="2.8"/>
+      <rect x="5" y="7" width="9" height="12" rx="1.5" fill="#113e32"/>
+      <rect x="17.5" y="7" width="9" height="12" rx="1.5" fill="#113e32"/>
+      <rect x="30" y="7" width="9" height="12" rx="1.5" fill="#113e32"/>
+    </g>
+
+    <!-- Pássaros equilibrados à esquerda e à direita -->
+    <g stroke="#123d31" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M188 86 Q196 84 200 94 Q204 84 212 86"/>
+      <path d="M232 108 Q238 106 241 114 Q244 106 250 108"/>
+      <path d="M204 128 Q214 126 218 138 Q224 126 234 128"/>
+      <path d="M498 128 Q507 126 511 138 Q516 126 526 128"/>
+      <path d="M528 156 Q534 155 537 162 Q540 155 546 156"/>
+    </g>
+
+    <!-- Mar -->
+    <rect x="0" y="315" width="600" height="215" fill="#46c6c1"/>
+    <rect x="0" y="320" width="600" height="210" fill="url(#sea)"/>
+
+    <!-- Barcos à vela -->
+    <g fill="#fffbea">
+      <!-- Barco maior -->
+      <path d="M420 364 H456 Q450 374 426 372 Z"/>
+      <path d="M435 360 V324 L420 360 Z"/>
+      <path d="M439 330 V360 H454 Z"/>
+      <!-- Barco menor ao fundo -->
+      <path d="M504 328 H526 Q522 334 508 333 Z"/>
+      <path d="M514 325 V304 L505 325 Z"/>
+      <path d="M517 308 V325 H525 Z"/>
+    </g>
+
+    <!-- Areia da praia com curva suave e espuma -->
+    <path d="M0 350 Q120 318 245 316 Q115 336 115 362 Q115 396 290 404 Q455 412 600 426 V530 H0 Z" fill="#ffdf91" stroke="#fff9d7" stroke-width="10" stroke-linejoin="round"/>
+
+    <!-- Calçadão estilizado (ondas de Copacabana) na orla esquerda -->
+    <path d="M12 346 Q34 334 56 340 T100 330 T148 322" fill="none" stroke="#144639" stroke-width="5" stroke-linecap="round"/>
+    <path d="M12 336 Q34 324 56 330 T100 322 T148 317" fill="none" stroke="#fffce6" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Sombra suave na areia sob o guarda-sol e cadeiras -->
+    <ellipse cx="300" cy="472" rx="84" ry="10" fill="#e8c26d" opacity="0.55"/>
+
+    <!-- Cadeiras de praia simétricas -->
+    <use href="#chair-left"/>
+    <use href="#chair-left" transform="translate(600, 0) scale(-1, 1)"/>
+
+    <!-- Guarda-sol perfeitamente simétrico centralizado em x=300 -->
+    <g id="umbrella">
+      <!-- Haste vertical central -->
+      <line x1="300" y1="330" x2="300" y2="472" stroke="#17382b" stroke-width="5.5" stroke-linecap="round"/>
+      <!-- Ponteira superior -->
+      <circle cx="300" cy="331" r="4" fill="#17382b"/>
+
+      <!-- Copa do guarda-sol: 7 gomos perfeitamente simétricos em torno de x=300 -->
+      <!-- Gomo 1 (extrema esquerda - coral) -->
+      <path fill="#ff6747" d="M300 334 Q246 338 214 388 Q228 380 242 388 Q258 346 300 334 Z"/>
+      <!-- Gomo 2 (esquerda - creme) -->
+      <path fill="#fff8d9" d="M300 334 Q258 346 242 388 Q256 378 270 388 Q276 350 300 334 Z"/>
+      <!-- Gomo 3 (centro-esquerda - coral) -->
+      <path fill="#ff6747" d="M300 334 Q276 350 270 388 Q280 379 290 387 Q292 352 300 334 Z"/>
+      <!-- Gomo 4 (central - creme) -->
+      <path fill="#fff8d9" d="M300 334 Q292 352 290 387 Q300 378 310 387 Q308 352 300 334 Z"/>
+      <!-- Gomo 5 (centro-direita - coral) -->
+      <path fill="#ff6747" d="M300 334 Q308 352 310 387 Q320 379 330 388 Q324 350 300 334 Z"/>
+      <!-- Gomo 6 (direita - creme) -->
+      <path fill="#fff8d9" d="M300 334 Q324 350 330 388 Q344 378 358 388 Q342 346 300 334 Z"/>
+      <!-- Gomo 7 (extrema direita - coral) -->
+      <path fill="#ff6747" d="M300 334 Q342 346 358 388 Q372 380 386 388 Q354 338 300 334 Z"/>
+    </g>
+
+    <!-- Folhagens tropicais simétricas nos cantos inferiores -->
+    <use href="#foliage-left"/>
+    <use href="#foliage-left" transform="translate(600, 0) scale(-1, 1)"/>
+
+    <!-- Camada de granulação sutil -->
+    <rect x="15" y="12" width="570" height="498" opacity="0.12" filter="url(#grain)" style="mix-blend-mode:multiply"/>
+  </g>
+</svg>
