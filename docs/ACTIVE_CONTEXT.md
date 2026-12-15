@@ -35,20 +35,21 @@ feature-first do frontend). Sessão anterior: fundação de engenharia, MCPs, Sk
 
 ## Evidências desta sessão (2026-12-15)
 
-| Verificação                        | Resultado real                                                                                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm validate`                    | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest 27/27, depcruise 47 módulos / 92 deps / 0 violações.                                 |
-| `pnpm test:coverage`               | exit 0; 5 arquivos / 27 testes; thresholds do domínio mantidos.                                                                                   |
-| `pnpm test:api`                    | exit 0: 2/2 testes (PGlite descartável, RLS, convites, concorrência).                                                                             |
-| `pnpm build`                       | exit 0: 13 rotas pré-renderizadas; bundle inicial 509,74 kB brutos / 142,21 kB gzip (Supabase lazy).                                              |
-| `pnpm test:e2e:chromium`           | exit 0: 15/15 (API + dev server via webServer com `sync-env`).                                                                                    |
-| `pnpm check:unused`                | exit 0 (Knip sem issues).                                                                                                                         |
-| `pnpm check:secrets`               | exit 0 (`check-secrets: OK (arquivos versionados)`).                                                                                              |
-| `pnpm check:security`              | exit 0 (`pnpm audit --prod`: nenhuma vulnerabilidade conhecida).                                                                                  |
-| `supabase migration up`            | aplicou `20261215164333_create_todos_table.sql` no stack local.                                                                                   |
-| MCP `supabase-local`               | `get_project_url` → `http://127.0.0.1:54321`; `list_migrations` → 1; `list_tables` → `public.todos`, RLS `true`, 1 linha.                         |
-| Leitura real no app (Playwright)   | Fluxo landing → convidado → Perfil: seção exibiu "Conexão com o Supabase local OK." e a linha `Conectar o Rachô ao Supabase`; 0 erros de console. |
-| `supabase stop` + `start` (backup) | stack reiniciado preservando volume; migration list continua com `20261215164333`.                                                                |
+| Verificação                         | Resultado real                                                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm validate`                     | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest 32/32 (6 arquivos), depcruise 47 módulos / 92 deps / 0 violações.                    |
+| `pnpm test:coverage`                | exit 0; thresholds do domínio mantidos; `SupabaseService` incluído na cobertura com spec dedicada.                                                |
+| `pnpm test:api`                     | exit 0: 2/2 testes (PGlite descartável, RLS, convites, concorrência).                                                                             |
+| `pnpm build`                        | exit 0: 13 rotas pré-renderizadas; bundle inicial 509,74 kB brutos / 142,21 kB gzip (Supabase lazy).                                              |
+| `pnpm test:e2e` (3 browsers)        | exit 0: 45/45 (Chromium + Firefox + WebKit; 15 testes cada).                                                                                      |
+| `pnpm check:unused`                 | exit 0 (Knip sem issues).                                                                                                                         |
+| `pnpm check:secrets` / gitleaks     | `check-secrets` exit 0; `gitleaks git` sem leaks após allowlist de falso positivo em doc vendorizada (`.gitleaks.toml`).                          |
+| `pnpm check:security`               | exit 0 (`pnpm audit --prod`: nenhuma vulnerabilidade conhecida).                                                                                  |
+| Auditoria visual do painel Supabase | 320/390/1440 × claro/escuro: sem overflow horizontal, texto de conexão OK e linha `todos` visíveis em todos os 6 combos.                          |
+| `supabase migration up`             | aplicou `20261215164333_create_todos_table.sql` no stack local.                                                                                   |
+| MCP `supabase-local`                | `get_project_url` → `http://127.0.0.1:54321`; `list_migrations` → 1; `list_tables` → `public.todos`, RLS `true`, 1 linha.                         |
+| Leitura real no app (Playwright)    | Fluxo landing → convidado → Perfil: seção exibiu "Conexão com o Supabase local OK." e a linha `Conectar o Rachô ao Supabase`; 0 erros de console. |
+| `supabase stop` + `start` (backup)  | stack reiniciado preservando volume; migration list continua com `20261215164333`.                                                                |
 
 ## Decisões desta sessão
 
@@ -75,7 +76,8 @@ feature-first do frontend). Sessão anterior: fundação de engenharia, MCPs, Sk
    `docs/TEST_MATRIX.md` com evidência do runner.
 5. **Próximas features do produto:** ver `docs/IMPLEMENTATION_STATUS.md`.
 6. **Dívida conhecida:** 29 alertas `tar` em devDependencies (aguardar upstream/Angular CLI; não
-   usar `audit fix --force`); LHCI/Semgrep/OSV-Scanner adiados; E2E Firefox/WebKit não reexecutado.
+   usar `audit fix --force`); LHCI/Semgrep/OSV-Scanner adiados; E2E Chromium/Firefox/WebKit
+   reexecutado (45/45) em 2026-12-15.
 
 ## Ambiente e processos
 

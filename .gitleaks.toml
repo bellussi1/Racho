@@ -12,4 +12,6 @@ paths = [
   '''^screenshots/''',
   '''^tests/''',
   '''^server/demo\.ts$''',
+  # Exemplos documentados (falso positivo) em skill oficial vendorizada
+  '''^\.agents/skills/workers-best-practices/references/configuration\.md$''',
 ]
