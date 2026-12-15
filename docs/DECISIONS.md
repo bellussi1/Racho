@@ -71,12 +71,13 @@ Formato curto: contexto → decisão → consequências. Datas em 2026-12-15 (co
   ganho de hydration (CLS local de ~0,02 na home, aceitável). Se no futuro a landing ganhar muita
   interatividade, reavaliar hydration com `ngSkipHydration` nos componentes dependentes de sessão.
 
-## D-09 — Domínio de produção como placeholder `SITE_URL`
+## D-09 — Domínio de produção `https://racho.bellussi.dev`
 
-- **Decisão:** `https://racho.app.br` centralizado em `src/app/core/seo/site.ts`, `index.html`,
-  `sitemap.xml`, `robots.txt`, `og-image` e `_headers`.
-- **Consequências:** canonical/OG/JSON-LD são absolutos e coerentes; precisam ser trocados juntos
-  antes de publicar em domínio real.
+- **Decisão:** `https://racho.bellussi.dev` (zona `bellussi.dev` na Cloudflare) centralizado em
+  `src/app/core/seo/site.ts`, `index.html`, `sitemap.xml`, `robots.txt`, `og-image`, `_headers` e
+  testes de SEO.
+- **Consequências:** canonical/OG/JSON-LD absolutos e coerentes; falta publicar o frontend/API e
+  validar `_headers`/CSP no host real (ver ADR 0004).
 
 ## D-10 — PWA com Angular Service Worker, sem cache de API
 
@@ -132,10 +133,19 @@ Formato curto: contexto → decisão → consequências. Datas em 2026-12-15 (co
 - **Consequências:** build Android bloqueado por JDK 1.8/SDK ausente; iOS por macOS/Xcode; falta
   estratégia de URL da API para o shell nativo (`/api` relativo não funciona em `capacitor://`).
 
-## D-17 — Deploy estático com `_headers` e sem `_redirects`
+## D-17 - Deploy estático com `_headers` e sem `_redirects`
 
 - **Decisão:** adicionar `public/_headers` com CSP e cabeçalhos de segurança para Cloudflare Pages;
   não adicionar catch-all `_redirects` porque todas as rotas públicas são pré-renderizadas e o app
   autenticado vive em `/`.
 - **Consequências:** CSP precisa de `connect-src` ajustado se a API ficar em outra origem; não foi
   validado em deploy real; rotas desconhecidas recebem 404 do host em vez de redirect.
+
+## D-18 - Produção: Supabase hospedado + Cloudflare Worker (Hono)
+
+- **Decisão:** seguir com Supabase hospedado (Postgres/Auth/Storage/Realtime) + API em Cloudflare
+  Worker (Hono), preservando o contrato REST/Zod e migrando auth de forma incremental (detalhes e
+  fases no ADR 0004). Frontend estático em `https://racho.bellussi.dev` (zona `bellussi.dev`).
+- **Consequências:** destrava auth Google/magic link, backups e storage, mas exige portar o
+  servidor de PGlite/Node para Postgres/Worker; execução remota bloqueada até `supabase login`/
+  OAuth e OK explícito. API local Node+PGlite continua para desenvolvimento.

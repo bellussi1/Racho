@@ -1,7 +1,8 @@
 # Active Context — Rachô
 
-Última atualização: **2026-12-15** (Supabase local conectado ponta a ponta + reorganização
-feature-first do frontend). Sessão anterior: fundação de engenharia, MCPs, Skills e subagentes.
+Última atualização: **2026-12-15** (domínio `https://racho.bellussi.dev` + direção de produção
+ADR 0004: Supabase hospedado + Cloudflare Worker/Hono). Antes: Supabase local conectado +
+reorganização feature-first do frontend; fundação de engenharia, MCPs, Skills e subagentes.
 
 ## Estado atual
 
@@ -29,7 +30,15 @@ feature-first do frontend). Sessão anterior: fundação de engenharia, MCPs, Sk
   `personal_supabase` seguem `AUTH_REQUIRED`.
 - **Supabase hospedado (`bafotkzlvrdojmckdlyq`):** **intocado**. Qualquer login/link/push/migration
   remota exige `supabase login`/OAuth e OK explícito do usuário. CLI v3 remoto usa
-  `--remote=<ref|branch|url>` (não `--project-ref`/`--linked`).
+  `--remote=<ref|branch|url>` (não `--project-ref`/`--linked`). `supabase projects list` local
+  retorna `AccessTokenRequiredError` (token ausente); MCP `supabase` segue `AUTH_REQUIRED`.
+- **Domínio e arquitetura de produção:** `SITE_URL` = `https://racho.bellussi.dev` em código,
+  `index.html`, `sitemap.xml`, `robots.txt`, `_headers` e testes de SEO. Zona `bellussi.dev`
+  ativa no Cloudflare (conta `Enzobellussi3@gmail.com's Account`), sem registro `racho` ainda;
+  Wrangler CLI autenticado (`pages:write`). ADR 0004 aceita a arquitetura **Supabase hospedado
+  (Postgres/Auth/Storage/Realtime) + API em Cloudflare Worker (Hono)**, preservando contrato REST/
+  Zod/RLS e migrando para Supabase Auth (Google/magic link) de forma incremental; frontend estático
+  em Cloudflare com `/api` na mesma origem. Publicação/DNS remotos ainda não executados.
 - **Engenharia:** pnpm 10.28.1, TS strict, ESLint 9 flat, Prettier, Lefthook + Commitlint,
   dependency-cruiser, Knip, Vitest coverage, Playwright, workflows quality/integration/security.
 
@@ -66,12 +75,12 @@ feature-first do frontend). Sessão anterior: fundação de engenharia, MCPs, Sk
 
 1. **Usuário decidir:** manter ou remover a tabela `public.todos` (e o componente de status no
    Perfil) após a validação de conexão.
-2. **Supabase hospedado (após OK explícito):** rodar `supabase login` no próprio terminal, conectar
-   OAuth no `/mcps` para `supabase` (decidir sobre `personal_supabase`), preencher segredos em
-   `.env.local` se necessário; então planejar migrations/RLS remota com dry-run + aprovação. Sem
-   push remoto por enquanto.
-3. **Auth/Storage/Realtime/Functions:** não implementados no local; avaliar junto da migração de
-   backend público (Cloudflare Workers/Pages + Supabase).
+2. **Fase 1 do ADR 0004 (manual/bloqueada):** rodar `supabase login` no próprio terminal, conectar
+   OAuth no `/mcps` para `supabase` (decidir sobre `personal_supabase`) e autorizar explicitamente
+   mudanças remotas; então linkar/revisar migrations/RLS no projeto hospedado com dry-run + OK.
+3. **Fases 2-4 do ADR 0004:** Worker Hono + Postgres (Hyperdrive/pooler), Supabase Auth
+   (Google/magic link), Storage/Realtime e publicação em `racho.bellussi.dev` com DNS/CNAME na
+   zona `bellussi.dev` (Wrangler já autenticado; autorização explícita ainda necessária).
 4. **CI no GitHub:** validar workflows em runner real (requer push autorizado); atualizar
    `docs/TEST_MATRIX.md` com evidência do runner.
 5. **Próximas features do produto:** ver `docs/IMPLEMENTATION_STATUS.md`.

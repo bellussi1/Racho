@@ -19,7 +19,7 @@ O servidor limita a 600 requisições/minuto e 24 tentativas de conta ou login p
 ## Superfície pública e frontend
 
 - As 13 páginas públicas (`/` + 12 rotas de calculadora/conteúdo) são pré-renderizadas e não acessam dados autenticados nem a API. Elas não incluem dados de grupos; grupos privados só existem após login e não são indexados (não há rotas públicas para grupos, convites ou perfil). `robots.txt` bloqueia `/api/`.
-- `SeoService` define canonical, Open Graph, Twitter e JSON-LD por rota; `SITE_URL` é um placeholder (`https://racho.app.br`) que precisa ser trocado pelo domínio real antes de publicar.
+- `SeoService` define canonical, Open Graph, Twitter e JSON-LD por rota; `SITE_URL` é `https://racho.bellussi.dev` (zona `bellussi.dev` na Cloudflare). O domínio ainda não está publicado; os cabeçalhos/CSP serão validados no primeiro deploy.
 - O service worker (`ngsw-config.json`) faz cache apenas de assets estáticos (JS/CSS/HTML/ícones/imagens); **não** cacheia `/api`. Dados offline vêm do IndexedDB (Dexie), apagado no logout.
 - `public/_headers` (Cloudflare Pages) define CSP restritiva (`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` porque o Angular injeta estilos de componente, `img-src 'self' data: blob:` para QR/downloads, `connect-src 'self'`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` e `Permissions-Policy`. Ajuste `connect-src` se a API for servida em outra origem. Esses cabeçalhos e a CSP ainda não foram validados em um deploy real.
 - `scripts/preview.mjs` adiciona `X-Content-Type-Options`/`Referrer-Policy`, cache longo apenas para arquivos com hash e `no-cache` para HTML; é uma ferramenta local, não um servidor de produção.

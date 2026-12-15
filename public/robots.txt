@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://racho.app.br/sitemap.xml
+Sitemap: https://racho.bellussi.dev/sitemap.xml

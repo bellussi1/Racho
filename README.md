@@ -218,5 +218,7 @@ cliente via `pnpm env:sync`; siga `supabase/README.md`.
   push, anexos, comentários/reações, monetização e busca avançada **não estão implementados**.
 - Android/iOS: projetos Capacitor gerados, mas o build não foi compilado neste ambiente (JDK 1.8,
   sem Android SDK; iOS exige macOS/Xcode) e falta configurar a URL da API para o shell nativo.
-- `SITE_URL` (`https://racho.app.br`) é placeholder até a definição do domínio real.
+- `SITE_URL` é `https://racho.bellussi.dev` (zona `bellussi.dev` na Cloudflare); domínio ainda
+  não publicado. A arquitetura-alvo de produção é Supabase hospedado + Cloudflare Worker (Hono),
+  pendente de `supabase login`/OAuth e OK explícito para mudanças remotas (ADR 0004).
 - Logos, ícones e textos foram criados para o projeto. Licença de distribuição ainda não definida.

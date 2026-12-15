@@ -27,8 +27,8 @@ describe('rotas públicas e SEO', () => {
   });
 
   it('URLs canônicas e JSON-LD de FAQ são absolutos e válidos', () => {
-    expect(absoluteUrl('/')).toBe('https://racho.app.br/');
-    expect(absoluteUrl('/dividir-conta/')).toBe('https://racho.app.br/dividir-conta');
+    expect(absoluteUrl('/')).toBe('https://racho.bellussi.dev/');
+    expect(absoluteUrl('/dividir-conta/')).toBe('https://racho.bellussi.dev/dividir-conta');
     const jsonLd = faqJsonLd([{ q: 'Pergunta?', a: 'Resposta.' }]);
     expect(jsonLd['@type']).toBe('FAQPage');
     expect(jsonLd.mainEntity[0]?.acceptedAnswer.text).toBe('Resposta.');

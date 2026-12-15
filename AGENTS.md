@@ -79,7 +79,8 @@ Build de produção para E2E: `pnpm build`, `pnpm api`, `pnpm preview` e
    sem custódia nem confirmação bancária simulada; sempre use `qrDataUrl` (`shared/qr.ts`).
 6. **Páginas públicas:** rota lazy em `app.routes.ts` + `PUBLIC_PAGES` em `app.routes.server.ts` +
    `SeoService.apply` + `sitemap.xml` (teste de paridade acusa). Prerender sem hydration: não acesse
-   `window`/`localStorage`/`navigator` no construtor sem guarda. `SITE_URL` é placeholder.
+   `window`/`localStorage`/`navigator` no construtor sem guarda. `SITE_URL` é
+   `https://racho.bellussi.dev` (zona `bellussi.dev` na Cloudflare; deploy pendente).
 7. **Offline:** Dexie por usuário, fila persistente, `reconcile` por registro, logout limpa cache;
    SW nunca cacheia `/api`; sem background sync garantido.
 8. **Sem segredos:** `.env*` ignorado (exceto `.env.example`); nunca leia `.env`/chaves; nunca logue
@@ -141,7 +142,9 @@ Nunca declare sucesso sem evidência real; registre limitações/bloqueios.
 
 ## Bloqueios conhecidos
 
-Sem credenciais/OAuth para Supabase, Google/magic link, Cloudflare/domínio; API pública não
-implantada; Android sem JDK 21/SDK e iOS sem macOS/Xcode; CI não executado em runner real;
-`SITE_URL` é placeholder; 29 alertas `tar` em devDependencies (produção limpa). Ver
+Sem credenciais/OAuth para Supabase hospedado e Google/magic link (zona Cloudflare `bellussi.dev`
+disponível; Wrangler CLI autenticado); API pública não implantada; arquitetura-alvo definida no
+ADR 0004 (Supabase hospedado + Worker Hono); Android sem JDK 21/SDK e iOS sem macOS/Xcode; CI não
+executado em runner real; 29 alertas `tar` em devDependencies (produção limpa); publicação em
+`racho.bellussi.dev` e backend pendem de `supabase login`/OAuth e OK explícito. Ver
 `docs/IMPLEMENTATION_STATUS.md`.

@@ -2,12 +2,12 @@
 
 ## 1. Ambiente local
 
-Pré-requisitos: Node 24 (testado 24.13.0), npm 11. Nenhuma conta externa, Docker ou serviço pago é
+Pré-requisitos: Node 24 (testado 24.13.0), pnpm 10.28.1. Nenhuma conta externa, Docker ou serviço pago é
 necessário.
 
 ```bash
-npm ci
-npm run dev        # API 127.0.0.1:8787 + app http://localhost:4200
+pnpm install --frozen-lockfile
+pnpm dev        # API 127.0.0.1:8787 + app http://localhost:4200
 ```
 
 - API: `server/index.ts` → `createApi('.racho-data')` (PGlite persistente). Variáveis:
@@ -16,30 +16,30 @@ npm run dev        # API 127.0.0.1:8787 + app http://localhost:4200
 - O dev server usa `proxy.json` para encaminhar `/api/**` a `127.0.0.1:8787` (mesma origem).
 - Primeiro uso: banco é criado e a migração `server/migrations/001.sql` é aplicada em transação;
   versão registrada em `migrations`.
-- Seed opcional: definir `DEMO_LOGIN` e `DEMO_PASSWORD` (conta nova) e rodar `npm run seed:demo` com
+- Seed opcional: definir `DEMO_LOGIN` e `DEMO_PASSWORD` (conta nova) e rodar `pnpm seed:demo` com
   a API ativa. Limpe as variáveis depois.
 
 ### Solução de problemas
 
-| Sintoma                       | Causa provável / solução                                                                        |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm` bloqueado no PowerShell | ExecutionPolicy: use `npm.cmd`/`npx.cmd` ou `cmd /c "npm ..."`.                                 |
-| `/api` retorna 502 no preview | API local não está rodando (`npm run api`) ou `RACHO_API_URL` errado.                           |
-| Porta 4200/8787 ocupada       | Encerre o processo anterior ou use `npx ng serve --port <porta>` / `RACHO_PORT`.                |
-| `EADDRINUSE` no preview       | `RACHO_PREVIEW_PORT=4301 npm run preview`.                                                      |
-| Convite inválido              | Token expirou (7 dias), já foi usado, foi substituído/revogado ou o link foi truncado.          |
-| Banco local corrompido        | Pare a API, faça cópia de `.racho-data` e recomece com um diretório vazio (perde dados locais). |
-| Build falha por memória       | Feche processos pesados; o prerender de 13 rotas usa Angular SSR em Node.                       |
+| Sintoma                        | Causa provável / solução                                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `pnpm` bloqueado no PowerShell | ExecutionPolicy: use `pnpm.cmd`/`npx.cmd`.                                                      |
+| `/api` retorna 502 no preview  | API local não está rodando (`pnpm api`) ou `RACHO_API_URL` errado.                              |
+| Porta 4200/8787 ocupada        | Encerre o processo anterior ou use `pnpm exec ng serve --port <porta>` / `RACHO_PORT`.          |
+| `EADDRINUSE` no preview        | `RACHO_PREVIEW_PORT=4301 pnpm preview`.                                                         |
+| Convite inválido               | Token expirou (7 dias), já foi usado, foi substituído/revogado ou o link foi truncado.          |
+| Banco local corrompido         | Pare a API, faça cópia de `.racho-data` e recomece com um diretório vazio (perde dados locais). |
+| Build falha por memória        | Feche processos pesados; o prerender de 13 rotas usa Angular SSR em Node.                       |
 
 ## 2. Build e pré-visualização
 
 ```bash
-npm run build      # dist/racho/browser (estático) — 13 rotas pré-renderizadas + PWA
-npm run api        # terminal 1
-npm run preview    # terminal 2 → http://127.0.0.1:4300
+pnpm build      # dist/racho/browser (estático) — 13 rotas pré-renderizadas + PWA
+pnpm api        # terminal 1
+pnpm preview    # terminal 2 → http://127.0.0.1:4300
 ```
 
-Para rodar E2E contra o build: `E2E_BASE_URL=http://localhost:4300 npx playwright test`.
+Para rodar E2E contra o build: `E2E_BASE_URL=http://localhost:4300 pnpm test:e2e`.
 O workflow `.github/workflows/ci.yml` roda unitários, API, build e Playwright/axe no Chromium
 (configurado, ainda não executado em runner real).
 
@@ -59,42 +59,49 @@ O workflow `.github/workflows/ci.yml` roda unitários, API, build e Playwright/a
 
 Frontend: nenhuma variável de build; `SITE_URL` é constante em `src/app/core/seo/site.ts`.
 
-## 4. Deploy do frontend (Cloudflare Pages — recomendado, NÃO executado)
+## 4. Deploy do frontend (Cloudflare — `https://racho.bellussi.dev`, ainda NÃO executado)
 
-O build é totalmente estático e adequado a Cloudflare Pages (ou Netlify/Vercel/S3+CDN):
+O domínio `https://racho.bellussi.dev` já é o `SITE_URL` do código, `index.html`, `sitemap.xml`,
+`robots.txt` e testes; a zona `bellussi.dev` está ativa na conta Cloudflare
+(`Enzobellussi3@gmail.com's Account`) e ainda não tem registro para `racho`. O build é estático e
+adequado a Cloudflare Pages/Workers Static Assets:
 
-- Comando de build: `npm run build`
+- Comando de build: `pnpm build`
 - Diretório de saída: `dist/racho/browser`
 - Variável de build: nenhuma (Node 24)
 - Cabeçalhos: `public/_headers` é copiado para a saída (CSP, `X-Frame-Options`, `nosniff`,
   `Referrer-Policy`, `Permissions-Policy`, cache curto para `ngsw*`/`index.html`). **Não validado em
-  deploy real**; se a API ficar em outra origem, ajuste `connect-src` na CSP.
+  deploy real**; manter `connect-src 'self'` quando o Worker servir `/api` na mesma origem.
 - Rotas: as 13 rotas públicas têm `index.html` próprio. `/` é a landing pré-renderizada e o app
-  autenticado hidrata no cliente. Rotas desconhecidas recebem 404 do host (não há `_redirects`
-  catch-all); se quiser fallback SPA, configure 404 → `/index.csr.html` ou `_redirects`.
-- **Antes de publicar com domínio próprio:** trocar `https://racho.app.br` em
-  `src/app/core/seo/site.ts`, `src/index.html`, `public/sitemap.xml`, `public/robots.txt`,
-  `scripts/generate-assets.mjs` (rodar `npm run assets`) e `public/_headers`.
-- Não há credenciais Cloudflare configuradas neste ambiente; o deploy não foi executado.
+  autenticado hidrata no cliente. Definir fallback de rotas desconhecidas (404 → `/` ou `_redirects`)
+  antes de publicar.
+- Deploy direto pelo Wrangler CLI já autenticado nesta máquina (escopo `pages:write`) ou via
+  integração Git; nenhum deploy/DNS foi executado ainda.
 
-## 5. Deploy da API — bloqueio atual e caminho
+## 5. Deploy da API — alvo definido (ADR 0004)
 
-**Situação:** a API é um processo Node único com PGlite em disco, feita para desenvolvimento e uso
-local confiável. Não há API pública implantada. O frontend publicado precisa de `/api` acessível
-(mesma origem via Pages Functions/Worker ou origem configurada com CORS).
+**Situação:** a API local é um processo Node único com PGlite em disco; não há API pública. O
+domínio `racho.bellussi.dev` precisa de `/api` acessível na mesma origem.
 
-Opções, em ordem de menor esforço:
+**Decisão (2026-12-15, ADR 0004): Supabase hospedado (Postgres/Auth) + API em Cloudflare Worker
+(Hono)**, mantendo o contrato REST/Zod e migrando o cliente depois para Supabase Auth:
 
-1. **Servidor Node dedicado (VPS/container) com volume persistente** — requer adaptar `createApi`
-   para aceitar `PORT`/host público, TLS atrás de proxy reverso, backup do diretório, limites de
-   taxa por IP/conta, CORS restrito e monitoramento. PGlite é single-writer: não escale horizontalmente.
-2. **PostgreSQL gerenciado (Supabase/Neon) + Cloudflare Worker (Hono)** — alvo preferido pelo
-   prompt. Migrar as consultas de `server/api.ts` para um pool Postgres (SQL de `001.sql` já é
-   compatível), usar Supabase Auth para Google/magic link, Storage para anexos, Realtime para
-   atualizações ao vivo; segredos só no Worker/Supabase. Requer projeto e credenciais (bloqueado
-   aqui).
-3. **Manter Supabase como backend principal** — trocar a camada de API do cliente; o domínio puro e
-   os schemas Zod continuam reutilizáveis.
+1. **Fase 1 — banco/schema remoto:** `supabase login`/OAuth no projeto `bafotkzlvrdojmckdlyq`;
+   migrations versionadas com schema equivalente ao `server/migrations/001.sql` (tabelas, funções,
+   RLS), aplicadas somente com OK explícito; connection string/pooler só em segredo do Worker.
+2. **Fase 2 — Worker Hono:** portar `server/api.ts` para Worker (Hono) usando Postgres do Supabase
+   (Hyperdrive/pooler), mantendo `/api/account`, `/api/session`, `/api/login`, `/api/join`,
+   `/api/groups...`, `writeSchema`/`checkChanges`, idempotência e RLS; rate limit distribuído
+   (Durable Object/KV) e segredos no Worker.
+3. **Fase 3 — auth:** Supabase Auth para Google/magic link, verificação de JWT no Worker, vínculo
+   com `users`/`people.userId` e RLS alinhada a `auth.uid()`; e-mail/recuperação de senha.
+4. **Fase 4 — Storage/Realtime e publicação:** anexos privados com URLs assinadas, realtime
+   opcional, Worker/Pages em `racho.bellussi.dev` com DNS/CNAME na zona `bellussi.dev`, validação
+   de `_headers`/CSP, Search Console.
+
+Alternativas guardadas: PostgREST/Auth direto no cliente (reescreve contrato/offline/validação e
+aumenta risco sobre invariantes financeiras; reavaliar só depois) e servidor Node dedicado com
+volume (atalho para testes, não é o alvo final).
 
 Checklist mínimo antes de expor a API publicamente (ver `docs/SECURITY.md`):
 
@@ -112,9 +119,9 @@ Projetos gerados com Capacitor 8 (`android/`, `appId br.app.racho`, `webDir dist
 Pré-requisitos: JDK 21, Android Studio/SDK, `ANDROID_HOME` configurado.
 
 ```bash
-npm run build
-npx cap sync android
-npx cap open android      # ou ./gradlew assembleDebug dentro de android/
+pnpm build
+pnpm mobile:sync
+pnpm mobile:android      # ou ./gradlew assembleDebug dentro de android/
 ```
 
 **Bloqueios neste ambiente:** `java -version` aponta JDK 1.8 (incompatível com AGP/Capacitor
@@ -130,9 +137,9 @@ app. Também faltam App Links (`assetlinks.json` no domínio) para abrir convite
 Requer macOS + Xcode + CocoaPods/SPM + conta Apple Developer para assinatura e distribuição.
 
 ```bash
-npm run build
-npx cap sync ios
-npx cap open ios
+pnpm build
+pnpm mobile:sync
+pnpm mobile:ios
 ```
 
 **Bloqueado neste ambiente** (Windows, sem Xcode/conta Apple). Universal Links exigem
@@ -182,7 +189,7 @@ infra no plano gratuito ou muito barato e validar disposição a pagar antes de 
 1. **Backend de produção:** Postgres gerenciado + deploy da API + HTTPS/CORS/rate limit por IP/conta +
    limpeza de sessões/convites + verificação de e-mail/recuperação de senha.
 2. **Autenticação:** Supabase Auth com Google e magic link; exclusão de conta e gestão de sessões.
-3. **Domínio real + SEO:** trocar `SITE_URL`, publicar frontend, Search Console, validar CSP/headers.
+3. **Publicação + SEO:** publicar frontend/API em `racho.bellussi.dev` (DNS na zona `bellussi.dev`), Search Console, validar CSP/headers.
 4. **PWA/lojas:** base URL de API para Capacitor, plugins oficiais (share/clipboard/haptics),
    assets nativos, builds assinados Android/iOS, App Links/Universal Links.
 5. **Produtividade:** recorrências, parcelamento na UI, modelos/rascunhos, edição em lote, filtros
@@ -198,5 +205,5 @@ infra no plano gratuito ou muito barato e validar disposição a pagar antes de 
 - Sem Google/magic link, OCR, recorrência, multi-moeda na UI, notificações, anexos, busca avançada,
   recursos sociais, monetização, apps publicados e API pública.
 - `AppShellComponent` é um shell grande; o snapshot por grupo limita escala; sync é por polling.
-- `SITE_URL` é placeholder; `_headers` não testado em produção; CI não rodou em runner real.
+- `SITE_URL` já aponta para `https://racho.bellussi.dev`, mas o domínio ainda não foi publicado; `_headers` não testado em produção; CI não rodou em runner real.
 - Testes de performance são locais (localhost), não de campo.

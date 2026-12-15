@@ -1,8 +1,8 @@
 /**
  * Origem pública de produção usada em canonical, Open Graph, sitemap e JSON-LD.
- * Troque pelo domínio real antes do deploy (veja docs/DEPLOYMENT.md).
+ * Domínio racho.bellussi.dev (zona bellussi.dev na Cloudflare).
  */
-export const SITE_URL = 'https://racho.app.br';
+export const SITE_URL = 'https://racho.bellussi.dev';
 
 export const OG_IMAGE = 'og-image.png';
 

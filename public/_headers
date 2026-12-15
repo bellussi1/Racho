@@ -1,5 +1,5 @@
 # Cabeçalhos para Cloudflare Pages (ou host equivalente que suporte _headers).
-# Ajuste connect-src se a API for publicada em outra origem (ex.: https://api.racho.app.br).
+# Ajuste connect-src se a API for publicada em outra origem (ex.: https://api.racho.bellussi.dev).
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

@@ -126,11 +126,11 @@ test('páginas de conteúdo e SEO básico por rota', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://racho.app.br' + path,
+      'https://racho.bellussi.dev' + path,
     );
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
       'content',
-      'https://racho.app.br' + path,
+      'https://racho.bellussi.dev' + path,
     );
   }
 });
