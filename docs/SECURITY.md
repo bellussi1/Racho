@@ -64,12 +64,15 @@ nosniff`; CSP/headers em `public/_headers`.
   app não devem ser expostas a `anon`/`authenticated`: o Worker acessa o banco com credencial de
   servidor (nunca no bundle). A publishable key no cliente só pode acessar o que tiver policy pública
   intencional.
-- Tabela temporária de verificação `todos`: RLS habilitado, apenas policy de `SELECT` para
-  `anon`/`authenticated`, privilégios de escrita revogados (INSERT/UPDATE/DELETE retornam 42501).
-  Deve ser removida junto com o card de diagnóstico do Perfil após a decisão do usuário.
+- Tabela temporária de verificação `todos` (leitura pública com RLS/grants SELECT-only) foi usada
+  para validar a leitura pelo app e removida depois; o banco ficou vazio. `supabase db advisors
+--remote` → sem problemas.
+- Configuração hospedada aplicada com OK do usuário: `site_url`/redirects restritos a
+  `https://racho.bellussi.dev`, signups e provedor de e-mail desligados no Supabase Auth,
+  `api.auto_expose_new_tables: false`. Migration `revoke_rls_auto_enable_rpc` revogou `EXECUTE` de
+  `public.rls_auto_enable()` para `public`/`anon`/`authenticated` (event trigger permanece).
 - `SUPABASE_SECRET_KEY`/`SUPABASE_DB_PASSWORD` ficam fora do git/bundle; `.env.local` é gitignored e
-  não é lido por agentes. Supabase Auth local ficou com signup e provedor de e-mail desligados por
-  padrão; qualquer `config push` para produção exige revisão (site_url/redirects) e OK explícito.
+  não é lido por agentes. Qualquer nova alteração remota de schema/config exige revisão e OK.
 
 ## Pendências obrigatórias antes de escala pública
 

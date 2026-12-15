@@ -22,20 +22,4 @@
     <button class="soft" (click)="workspace.backup()">Exportar meus grupos em JSON</button>
     <button class="outline" (click)="workspace.open('Sair')">Sair deste dispositivo</button>
   </section>
-  @if (supabaseState() !== 'unavailable') {
-    <section class="panel stack" aria-live="polite">
-      <h2>Conexão Supabase</h2>
-      @switch (supabaseState()) {
-        @case ('loading') {
-          <p>Verificando conexão…</p>
-        }
-        @case ('ok') {
-          <p>Leitura de teste: {{ supabaseTitle() || 'tabela vazia' }}</p>
-        }
-        @case ('error') {
-          <p role="alert">{{ supabaseError() }}</p>
-        }
-      }
-    </section>
-  }
 }

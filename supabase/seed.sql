@@ -1,4 +1,2 @@
--- Linha única de verificação de conexão (tabela temporária todos).
-insert into public.todos (title)
-select 'Conexão Supabase funcionando'
-where not exists (select 1 from public.todos);
+-- Sem dados de seed permanentes. A tabela temporária todos usada para validar a
+-- conexão local foi removida após o teste de leitura/RLS.
