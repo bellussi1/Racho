@@ -4,10 +4,12 @@ import {
   computed,
   DestroyRef,
   ElementRef,
+  HostListener,
   inject,
   NgZone,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -15,11 +17,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Menu,
   Minus,
   Plus,
   QrCode,
   Receipt,
   WifiOff,
+  X,
 } from 'lucide-angular';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -39,11 +43,24 @@ import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.com
   styleUrl: './welcome.component.scss',
 })
 export class WelcomeComponent {
-  readonly icons = { ArrowRight, Check, Minus, Plus, ArrowUpRight, Receipt, WifiOff, QrCode };
+  readonly icons = {
+    ArrowRight,
+    Check,
+    Menu,
+    Minus,
+    Plus,
+    ArrowUpRight,
+    Receipt,
+    WifiOff,
+    QrCode,
+    X,
+  };
   startRequested = output<string>();
   calculate = output<{ total: number; count: number }>();
   count = signal(4);
   amount = signal('180,00');
+  readonly menuOpen = signal(false);
+  private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
@@ -57,6 +74,29 @@ export class WelcomeComponent {
       jsonLd: [webApplicationJsonLd(), websiteJsonLd(), organizationJsonLd()],
     });
     afterNextRender(() => this.zone.runOutsideAngular(() => this.setupSceneParallax()));
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.menuOpen()) return;
+    const target = event.target as Node | null;
+    const header = (this.host.nativeElement as HTMLElement).querySelector('header');
+    if (target && header && !header.contains(target)) this.menuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    this.menuToggle()?.nativeElement.focus();
+  }
+
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    this.menuOpen.set(false);
   }
 
   private setupSceneParallax(): void {

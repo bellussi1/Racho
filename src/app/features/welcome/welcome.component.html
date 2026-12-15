@@ -1,14 +1,49 @@
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <header>
-  <a class="brand" href="/"><img src="/logo.svg" alt="" />rachô</a>
-  <nav><a href="#como">Como funciona</a><a href="#calcular">Calculadora</a></nav>
+  <a class="brand" href="/"><img src="/logo.svg" alt="" width="38" height="38" />rachô</a>
+  <nav class="desktop-nav" aria-label="Seções da página">
+    <a href="#como">Como funciona</a>
+    <a href="#calcular">Calculadora</a>
+  </nav>
   <div class="header-actions">
     <app-theme-toggle />
-    <button class="outline" (click)="startRequested.emit('Entrar')">
-      Entrar <lucide-icon [img]="icons.ArrowUpRight" [size]="18" />
+    <button type="button" class="outline header-enter" (click)="startRequested.emit('Entrar')">
+      Entrar <lucide-icon [img]="icons.ArrowUpRight" [size]="17" />
+    </button>
+    <button
+      #menuToggle
+      type="button"
+      class="menu-toggle"
+      [attr.aria-controls]="menuOpen() ? 'landing-menu' : null"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'"
+      (click)="toggleMenu()"
+    >
+      <lucide-icon [img]="menuOpen() ? icons.X : icons.Menu" [size]="20" />
     </button>
   </div>
+  @if (menuOpen()) {
+    <div id="landing-menu" class="mobile-menu">
+      <nav aria-label="Menu da página">
+        <a href="#como" (click)="closeMenu()">
+          Como funciona <lucide-icon [img]="icons.ArrowUpRight" [size]="17" />
+        </a>
+        <a href="#calcular" (click)="closeMenu()">
+          Calculadora <lucide-icon [img]="icons.ArrowUpRight" [size]="17" />
+        </a>
+      </nav>
+      <div class="menu-actions">
+        <button type="button" class="outline" (click)="closeMenu(); startRequested.emit('Entrar')">
+          Entrar
+        </button>
+        <button type="button" class="btn" (click)="closeMenu(); startRequested.emit('Começar')">
+          Começar grátis <lucide-icon [img]="icons.ArrowRight" [size]="16" />
+        </button>
+      </div>
+    </div>
+  }
 </header>
-<main>
+<main id="conteudo">
   <section class="hero">
     <div class="copy">
       <h1>

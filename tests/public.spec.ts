@@ -60,6 +60,32 @@ test('landing: cálculo com sobra mantém cada parte do rateio inteira', async (
   ).toBe(true);
 });
 
+test('landing: menu mobile abre, fecha e navega pelo teclado', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator('.menu-toggle');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#landing-menu')).toBeVisible();
+  await expect(
+    page.locator('#landing-menu').getByRole('link', { name: 'Como funciona' }),
+  ).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await page.locator('#landing-menu').getByRole('link', { name: 'Calculadora' }).click();
+  await expect(page.locator('#landing-menu')).toHaveCount(0);
+
+  await toggle.click();
+  await page.mouse.click(12, 700);
+  await expect(page.locator('#landing-menu')).toHaveCount(0);
+});
+
 test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ page }) => {
   await page.goto('/dividir-conta-restaurante');
   await expect(page).toHaveTitle(/restaurante/);

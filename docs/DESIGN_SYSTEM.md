@@ -82,7 +82,10 @@ seletor com as três opções fica no Perfil. `color-scheme` acompanha para cont
   no mobile vira bottom sheet com `env(safe-area-inset-bottom)`.
 - **Navegação:** desktop sidebar fixa com destinos Início, Grupos, + (ação central), Atividade,
   Perfil e bloco de usuário no rodapé; mobile barra inferior fixa com 4 destinos e botão central “+”
-  de 48 px; safe areas respeitadas.
+  de 48 px; safe areas respeitadas. Landing e páginas públicas usam header pill sticky translúcido
+  (`color-mix` + `backdrop-filter`, borda `--line` e sombra suave); na landing a navegação central
+  usa links em pill e no mobile vira menu acessível (`aria-expanded`, fecha com Escape/clique fora,
+  foco volta ao botão) com “Entrar” e “Começar grátis”.
 - **Chips de seleção:** `.pub-chips button[aria-pressed]` nas calculadoras e `.chips` no modal de
   despesa (consumidores de item).
 - **Listas financeiras:** linhas com divisores, valor alinhado à direita, tabular, rótulo textual
