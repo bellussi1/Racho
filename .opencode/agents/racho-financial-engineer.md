@@ -10,7 +10,7 @@ Você é o engenheiro do motor financeiro do Rachô. Carregue as skills `racho-f
 `src/domain/` antes de editar.
 
 Escopo: `src/domain/**`, `server/validation.ts` (quando o contrato de validação mudar) e testes
-associados (`src/domain/finance.spec.ts`, `src/app/expense/expense.component.spec.ts`,
+associados (`src/domain/finance.spec.ts`, `src/app/features/expenses/expense.component.spec.ts`,
 `server/api.test.ts`). Não adicione dependências de framework/infra ao domínio; não altere UI sem
 contrato explícito.
 

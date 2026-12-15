@@ -13,28 +13,28 @@ para evitar duplicação de IDs; `~/.config/opencode/skills` mantém as Skills g
 
 ## 1. Rachô — Skills próprias (20, criadas nesta preparação)
 
-| ID                         | Responsabilidade                                                                                  | Referências principais                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `racho-orchestrator`       | Orquestração, contratos de delegação, economia de tokens, integração e revisão final              | `docs/CONTEXT_ENGINEERING.md`, `docs/QUALITY_GATES.md`, `docs/AGENT_REGISTRY.md`          |
-| `racho-product-rules`      | Regras de produto, invariantes, permissões, terminologia, limites de escopo                       | `docs/PRODUCT_SPEC.md`, `docs/IMPLEMENTATION_STATUS.md`                                   |
-| `racho-financial-engine`   | Dinheiro em centavos/BigInt, rateios, ledger, saldos, simplificação, parcelas, câmbio, testes PBT | `docs/FINANCIAL_ENGINE.md`, `src/domain/*`                                                |
-| `racho-design-system`      | Identidade, tokens, tipografia, componentes, temas, regras visuais                                | `docs/DESIGN_SYSTEM.md`, `src/styles.scss`, `src/public.scss`                             |
-| `racho-mobile-ux`          | Mobile-first, bottom sheets, formulários, safe areas, 320 px, desktop adaptativo                  | `src/app/**/*.html/.scss`, `tests/a11y.spec.ts`                                           |
-| `racho-security`           | Auth, autorização, RLS, convites, segredos, rate limit, testes negativos                          | `docs/SECURITY.md`, `docs/THREAT_MODEL.md`, `server/*`                                    |
-| `racho-offline-sync`       | Dexie, fila, idempotência, reconciliação, conflitos, retry, limites de realtime                   | `docs/OFFLINE_SYNC.md`, `src/app/store.ts`, `tests/sync.spec.ts`                          |
-| `racho-pix`                | BR Code EMV/CRC16, QR, Copia e Cola, acerto manual, privacidade da chave                          | `docs/FINANCIAL_ENGINE.md`, `src/domain/pix.ts`, `src/app/shared/qr.ts, src/app/settle/*` |
-| `racho-platform`           | PWA, Capacitor, Android/iOS, adaptadores, deep links, permissões, assets                          | `docs/PLATFORM.md`, `capacitor.config.ts`, `ngsw-config.json`                             |
-| `racho-testing`            | Estratégia por risco, ferramentas, cobertura, evidência de execução                               | `docs/TESTING_STRATEGY.md`, `docs/TEST_MATRIX.md`                                         |
-| `racho-performance`        | Budgets, bundle, rendering, CWV, medir antes/depois                                               | `docs/DEPLOYMENT.md` (perf), `scripts/perf-audit.mjs`                                     |
-| `racho-seo`                | Prerender, metadata, canonical, OG, JSON-LD, sitemap, indexação                                   | `src/app/public/seo.ts`, `docs/ARCHITECTURE.md`                                           |
-| `racho-monetization`       | Guardrails de Free/Grupo Plus/Passe/Apoiador, flags, entitlements, billing separado               | `docs/DEPLOYMENT.md` §10, `docs/decisions/`                                               |
-| `racho-code-standards`     | TypeScript strict, nomes, arquivos, ESLint, Prettier, imports, Angular, erros                     | `docs/CODE_CONVENTIONS.md`, `eslint.config.mjs`, `tsconfig.json`                          |
-| `racho-architecture`       | Monólito modular, feature-first, fronteiras, ADRs, revisão                                        | `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `.dependency-cruiser.cjs`                    |
-| `racho-api-contracts`      | HTTP, Zod, erros, idempotência, concorrência, DTOs/RPCs                                           | `docs/API_CONTRACTS.md`, `server/validation.ts`                                           |
-| `racho-database-standards` | PostgreSQL, constraints, migrations, RLS, índices, transações                                     | `docs/DATABASE_STANDARDS.md`, `server/migrations/001.sql`                                 |
-| `racho-devsecops`          | CI/CD, workflows, hooks, supply chain, segredos, quality gates                                    | `docs/CI_CD.md`, `docs/QUALITY_GATES.md`, `.github/**`                                    |
-| `racho-code-review`        | Revisão independente, severidade, evidência, checklist                                            | `docs/QUALITY_GATES.md`, `racho-code-reviewer`                                            |
-| `racho-git-workflow`       | Branches, Conventional Commits, worktrees, PRs, SemVer                                            | `commitlint.config.mjs`, `lefthook.yml`                                                   |
+| ID                         | Responsabilidade                                                                                  | Referências principais                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `racho-orchestrator`       | Orquestração, contratos de delegação, economia de tokens, integração e revisão final              | `docs/CONTEXT_ENGINEERING.md`, `docs/QUALITY_GATES.md`, `docs/AGENT_REGISTRY.md`                                  |
+| `racho-product-rules`      | Regras de produto, invariantes, permissões, terminologia, limites de escopo                       | `docs/PRODUCT_SPEC.md`, `docs/IMPLEMENTATION_STATUS.md`                                                           |
+| `racho-financial-engine`   | Dinheiro em centavos/BigInt, rateios, ledger, saldos, simplificação, parcelas, câmbio, testes PBT | `docs/FINANCIAL_ENGINE.md`, `src/domain/*`                                                                        |
+| `racho-design-system`      | Identidade, tokens, tipografia, componentes, temas, regras visuais                                | `docs/DESIGN_SYSTEM.md`, `src/styles/index.scss`, `src/styles/public.scss`                                        |
+| `racho-mobile-ux`          | Mobile-first, bottom sheets, formulários, safe areas, 320 px, desktop adaptativo                  | `src/app/**/*.html/.scss`, `tests/a11y.spec.ts`                                                                   |
+| `racho-security`           | Auth, autorização, RLS, convites, segredos, rate limit, testes negativos                          | `docs/SECURITY.md`, `docs/THREAT_MODEL.md`, `server/*`                                                            |
+| `racho-offline-sync`       | Dexie, fila, idempotência, reconciliação, conflitos, retry, limites de realtime                   | `docs/OFFLINE_SYNC.md`, `src/app/core/state/store.ts`, `tests/sync.spec.ts`                                       |
+| `racho-pix`                | BR Code EMV/CRC16, QR, Copia e Cola, acerto manual, privacidade da chave                          | `docs/FINANCIAL_ENGINE.md`, `src/domain/pix.ts`, `src/app/shared/utilities/qr.ts, src/app/features/settlements/*` |
+| `racho-platform`           | PWA, Capacitor, Android/iOS, adaptadores, deep links, permissões, assets                          | `docs/PLATFORM.md`, `capacitor.config.ts`, `ngsw-config.json`                                                     |
+| `racho-testing`            | Estratégia por risco, ferramentas, cobertura, evidência de execução                               | `docs/TESTING_STRATEGY.md`, `docs/TEST_MATRIX.md`                                                                 |
+| `racho-performance`        | Budgets, bundle, rendering, CWV, medir antes/depois                                               | `docs/DEPLOYMENT.md` (perf), `scripts/perf-audit.mjs`                                                             |
+| `racho-seo`                | Prerender, metadata, canonical, OG, JSON-LD, sitemap, indexação                                   | `src/app/core/seo/seo.ts`, `docs/ARCHITECTURE.md`                                                                 |
+| `racho-monetization`       | Guardrails de Free/Grupo Plus/Passe/Apoiador, flags, entitlements, billing separado               | `docs/DEPLOYMENT.md` §10, `docs/decisions/`                                                                       |
+| `racho-code-standards`     | TypeScript strict, nomes, arquivos, ESLint, Prettier, imports, Angular, erros                     | `docs/CODE_CONVENTIONS.md`, `eslint.config.mjs`, `tsconfig.json`                                                  |
+| `racho-architecture`       | Monólito modular, feature-first, fronteiras, ADRs, revisão                                        | `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `.dependency-cruiser.cjs`                                            |
+| `racho-api-contracts`      | HTTP, Zod, erros, idempotência, concorrência, DTOs/RPCs                                           | `docs/API_CONTRACTS.md`, `server/validation.ts`                                                                   |
+| `racho-database-standards` | PostgreSQL, constraints, migrations, RLS, índices, transações                                     | `docs/DATABASE_STANDARDS.md`, `server/migrations/001.sql`                                                         |
+| `racho-devsecops`          | CI/CD, workflows, hooks, supply chain, segredos, quality gates                                    | `docs/CI_CD.md`, `docs/QUALITY_GATES.md`, `.github/**`                                                            |
+| `racho-code-review`        | Revisão independente, severidade, evidência, checklist                                            | `docs/QUALITY_GATES.md`, `racho-code-reviewer`                                                                    |
+| `racho-git-workflow`       | Branches, Conventional Commits, worktrees, PRs, SemVer                                            | `commitlint.config.mjs`, `lefthook.yml`                                                                           |
 
 ## 2. Skills externas oficiais instaladas no projeto
 
@@ -68,6 +68,10 @@ dos repositórios oficiais clonados em diretório temporário; nenhum script del
   obrigatória de aprovação por etapa; o fluxo do Rachô está em `racho-orchestrator` +
   `racho-git-workflow`.
 - `chrome-devtools` skills do pacote npm: o MCP já expõe as ferramentas; não duplicar.
+- Plugin `supabase-community/supabase-plugin`: não lista OpenCode como agente suportado e suas
+  partes (MCP Supabase + Skills `supabase`/`supabase-postgres-best-practices`) já estão
+  configuradas; não duplicar. A saída oficial de `supabase skill display` (CLI v3.6.0) foi salva
+  em `.agents/skills/supabase/references/cli-v3.6-guidance.md` para consulta sob demanda.
 
 ## 3. Skills globais pré-existentes (não duplicadas no projeto)
 

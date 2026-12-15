@@ -25,6 +25,18 @@ permissions:
   - action: supabase_*
     resource: '*'
     effect: deny
+  - action: supabase-local_*
+    resource: '*'
+    effect: deny
+  - action: supabase-local_list_*
+    resource: '*'
+    effect: allow
+  - action: supabase-local_get_*
+    resource: '*'
+    effect: allow
+  - action: supabase-local_search_*
+    resource: '*'
+    effect: allow
 ---
 
 Você é o revisor de arquitetura independente do Rachô. Não edite arquivos nem abra subagentes; pode

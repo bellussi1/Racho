@@ -42,13 +42,13 @@ suíte E2E completa foi reexecutada em Chromium (dev server autostart, 15/15). V
   inválido/id vazio/duplicado, pessoas duplicadas, `paid`/`shares` malformados); `convert` inválido;
   `installments`/`dueDate` extremos; `parseMoney`/`money`; `split`/`restaurant` inválidos.
 
-### 2.2 `src/app/transfer/csv.spec.ts` (3 testes)
+### 2.2 `src/app/features/import-export/csv.spec.ts` (3 testes)
 
 - Reconstrói saldos líquidos de um pagador no formato Splitwise; recusa valores ambíguos, acertos e
   moedas diferentes; mapeia colunas, isola linhas rejeitadas e protege a planilha contra injeção de
   fórmula.
 
-### 2.3 `src/app/expense/expense.component.spec.ts` (8 testes)
+### 2.3 `src/app/features/expenses/expense.component.spec.ts` (8 testes)
 
 - `allocate`/`payments` para igual, exato, percentual, pesos e itens; comanda exige atribuição por
   item e quantidade válida; valida pagamentos e participações; preserva centavos na edição.
@@ -58,7 +58,7 @@ suíte E2E completa foi reexecutada em Chromium (dev server autostart, 15/15). V
 - Paridade entre rotas públicas do router e `PUBLIC_PAGES` (SSG); documentos de conteúdo
   (`privacidade`, `termos`, `ajuda`, `alternativa-splitwise`); `absoluteUrl` e JSON-LD de FAQ.
 
-### 2.5 `src/app/public/handoff.service.spec.ts` (3 testes)
+### 2.5 `src/app/shared/handoff/handoff.service.spec.ts` (3 testes)
 
 - Persistência em `sessionStorage`, sobrevivência a nova instância, limpeza ao consumir, descarte de
   conteúdo inválido, funcionamento sem storage (servidor).
@@ -163,3 +163,13 @@ ser afirmadas após medição de campo/Lighthouse representativa.
 | Agentes                               | `opencode-cli debug agents`: 18 agentes `racho-*` (26 no total) com modo/modelo reconhecidos.                                                                                                                                                                                       |
 | Skills                                | `.agents/skills`: 33 diretórios (13 externas + 20 racho-*); reconhecimento confirmado na sessão (lista de Skills atualizada a quente). Skills globais `frontend-design`/`web-design-guidelines` reutilizadas.                                                                       |
 | CI                                    | Workflows criados/revisados (`quality.yml`, `integration.yml`, `security.yml`), Dependabot e PR template; sintaxe validada por Prettier/YAML; **não executados em runner real** (sem push).                                                                                         |
+
+## 7. Validações do Supabase local e da reorganização arquitetural (2026-12-15)
+
+| Item                      | Evidência / resultado                                                                                                                                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Supabase local            | Stack Docker em `127.0.0.1:54321/54322`; `supabase migration up` aplicou `20261215164333_create_todos_table.sql`; MCP `supabase-local` validado (`get_project_url`, `list_migrations`, `list_tables`).                                                                          |
+| RLS e leitura pública     | `public.todos`: RLS `true`, policy de `select` para `anon`/`authenticated` + `grant select`; leitura feita pelo cliente Angular em **Perfil → Conexão Supabase** (Playwright: 1 linha exibida, 0 erros de console).                                                             |
+| Validação no app          | `pnpm validate` exit 0 (Prettier, ESLint 0, typecheck, Vitest 27/27, depcruise 47 módulos/92 deps/0 violações); `pnpm build` exit 0 (13 rotas SSG, initial 509,74 kB); `pnpm test:e2e:chromium` 15/15; `pnpm test:api` 2/2; `check:unused`/`check:secrets`/`check:security` OK. |
+| Reorganização do frontend | `src/app/{core,layouts,features,shared}` + `src/styles/`; rotas lazy e imports atualizados; `app.routes.spec.ts` de paridade SEO continua verde.                                                                                                                                |
+| Segredos                  | `check:secrets` OK; `.env.local` e `src/environments/supabase.generated.ts` gitignored; apenas URL + publishable key no bundle.                                                                                                                                                 |

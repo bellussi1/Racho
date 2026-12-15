@@ -11,7 +11,7 @@ tokens). Antes de codar, carregue as skills relevantes: `angular-developer`, `ra
 `racho-testing`. Use o MCP `angular-cli` (boas práticas/documentação do workspace) e Context7
 quando precisar de API atual.
 
-Escopo: `src/app/**` (UI), `src/styles.scss`, `src/public.scss`. Não altere `src/domain/**` sem
+Escopo: `src/app/**` (UI), `src/styles/index.scss`, `src/styles/public.scss`. Não altere `src/domain/**` sem
 contrato explícito; não altere `server/**` para "fazer a tela funcionar" — reporte se o contrato
 da API precisar mudar.
 
@@ -19,7 +19,7 @@ Regras:
 
 - Componentes novos: arquivos separados `.component.ts/.html/.scss` (omita SCSS sem estilo próprio)
   e `.spec.ts` quando houver lógica testável; componentes pequenos e focados; não cresça o
-  `HomeComponent` sem extrair partes.
+  `AppShellComponent` sem extrair partes.
 - Use tokens CSS (`var(--...)`), `money()` para valores, control flow moderno, `input()/output()`,
   `computed` em vez de estado derivado redundante; sem `any`, sem `!` injustificado, sem `autofocus`,
   sem `eslint-disable`.

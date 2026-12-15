@@ -17,7 +17,7 @@ Notion e personalidade moderada do Duolingo — sem copiar marcas.
 - **Ilustração:** `public/rio.svg` (praia carioca com bondinho, guarda-sol e mar) usada na landing e
   no card de saldo do dashboard.
 
-## 2. Tokens (CSS custom properties em `src/styles.scss`)
+## 2. Tokens (CSS custom properties em `src/styles/index.scss`)
 
 | Token                        | Claro              | Escuro                | Uso                                         |
 | ---------------------------- | ------------------ | --------------------- | ------------------------------------------- |
@@ -58,7 +58,7 @@ Tema: `data-theme="auto|light|dark"` em `<html>` (preferência salva em `localSt
 
 ## 5. Componentes
 
-- **Botões** (`src/styles.scss`): `.btn` (primário), `.soft` (secundário suave), `.outline` (borda);
+- **Botões** (`src/styles/index.scss`): `.btn` (primário), `.soft` (secundário suave), `.outline` (borda);
   altura mínima 48 px, raio 14 px, peso 700, `:active { scale(.98) }`. Ícones Lucide 17–21 px.
 - **Campos:** `input/select/textarea` com 48 px de altura mínima, fonte 16 px (evita zoom no iOS),
   borda `--line`, raio 12 px. `label` em grid com 8 px de gap. Erros com `role="alert"` e cor
@@ -79,7 +79,7 @@ Tema: `data-theme="auto|light|dark"` em `<html>` (preferência salva em `localSt
 
 ## 6. Páginas públicas
 
-- `app-public-shell`: cabeçalho (logo, Entrar, Começar grátis), `<main id="conteudo">`, rodapé com
+- `app-public-layout`: cabeçalho (logo, Entrar, Começar grátis), `<main id="conteudo">`, rodapé com
   links internos para calculadoras e institucional, skip link.
 - Calculadoras: introdução (kicker, H1 com destaque `<em>`, lead), grid de 2 colunas (formulário +
   resultado), seção de explicação com cards de exemplo e FAQ em `<details>`.

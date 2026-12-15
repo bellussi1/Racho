@@ -46,10 +46,10 @@ quando `E2E_BASE_URL` é local; `E2E_BROWSERS` escolhe browsers; para build de p
 ## Mapa rápido: o que testar para cada mudança
 
 - `src/domain/money|ledger|pix` → `finance.spec.ts` (+ PBT), `pnpm test:coverage`.
-- `src/app/expense/allocation` / formulário → `expense.component.spec.ts`, `tests/flows.spec.ts`.
-- `src/app/transfer/csv` → `csv.spec.ts`, import/export no `flows.spec.ts`.
+- `src/app/features/expenses/allocation` / formulário → `expense.component.spec.ts`, `tests/flows.spec.ts`.
+- `src/app/features/import-export/csv` → `csv.spec.ts`, import/export no `flows.spec.ts`.
 - `server/validation|api|migrations` → `pnpm test:api` (isolamento, concorrência, validação).
-- `src/app/store.ts` / sync → `tests/sync.spec.ts` (offline, conflito, descarte, logout).
+- `src/app/core/state/store.ts` / sync → `tests/sync.spec.ts` (offline, conflito, descarte, logout).
 - Páginas públicas/calculadoras/SEO → `tests/public.spec.ts` + `src/app/app.routes.spec.ts`.
 - Rotas/HTML/CSS acessível → `tests/a11y.spec.ts`, `pnpm audit:visual`.
 - Hooks/config/scripts → `pnpm validate`, `pnpm check:architecture`, `pnpm check:unused`,

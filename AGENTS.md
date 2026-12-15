@@ -15,41 +15,52 @@ complexidade acidental: a solução mais simples correta, sem overengineering.
 
 ## Stack e mapa
 
-- **Frontend:** Angular 21 standalone + signals + Reactive Forms + SCSS/tokens + Lucide + Dexie.
-  - `src/domain/` motor financeiro puro (`money.ts`, `ledger.ts`, `pix.ts`, `index.ts`).
-  - `src/app/home/` shell autenticado (dashboard, grupos, modais).
-  - `src/app/{expense,settle,reports,transfer}/` despesa, acerto Pix, relatórios, import/export.
-  - `src/app/public/` calculadoras/páginas SSG, `seo.ts`, `site.ts`, `handoff.ts`; `shared/qr.ts`.
-  - `src/app/store.ts` estado + Dexie + fila offline/sync; `src/styles.scss`, `src/public.scss`.
+- **Frontend (`src/app/`):** Angular 21 standalone + signals + Reactive Forms + SCSS/tokens.
+  - `core/` — `state/store.ts` (Dexie/fila/sync), `seo/{seo,site}.ts`, `supabase/{supabase.service.ts,database.types.ts}`.
+  - `layouts/` — `app-shell/` (shell autenticado) e `public-layout/` (shell público).
+  - `features/` — `welcome/`, `expenses/` (+`allocation.ts`), `settlements/`, `reports/`, `import-export/` (+`csv.ts`), `calculators/<slug>/` (`equal-split`, `item-split`, `churrasco`, `house-split`, `travel`), `content/`, `supabase-status/`.
+  - `shared/` — `handoff/handoff.ts`, `utilities/qr.ts`.
+  - `src/domain/` motor financeiro puro; `src/model.ts` contrato; `src/styles/{index,public}.scss`; `src/environments/supabase.generated.ts` (gerado por `pnpm env:sync`, gitignored).
 - **API local:** `server/` Node 24 HTTP + PGlite (`api.ts`), Zod (`validation.ts`), migração
   SQL/RLS (`migrations/001.sql`), testes (`api.test.ts`), `seed.ts`/`demo.ts`.
+- **Supabase local (Docker):** `supabase/config.jsonc`, `supabase/migrations/*.sql`; stack em
+  `127.0.0.1:54321` (API/MCP) e `54322` (Postgres); `.env.local` gitignored (apenas URL e
+  publishable key vão ao cliente via `pnpm env:sync`; segredos ficam em branco para o usuário).
+  MCP `supabase-local` = `http://127.0.0.1:54321/mcp`. Hospedado `bafotkzlvrdojmckdlyq`: MCP
+  `supabase` aguarda OAuth e `supabase login`; **nenhum push remoto sem OK explícito**.
 - **Testes:** `tests/{flows,sync,public,a11y}.spec.ts`; unitários `src/**/*.spec.ts`.
-- **Scripts:** `scripts/{dev,preview,generate-assets,visual-audit,perf-audit,check-secrets}.mjs`.
+- **Scripts:** `scripts/{dev,preview,sync-env,generate-assets,visual-audit,perf-audit,check-secrets}.mjs`.
 - **Infra/entrega:** `opencode.json`, `.opencode/agents/`, `.agents/skills/`, `eslint.config.mjs`,
   `.dependency-cruiser.cjs`, `knip.json`, `lefthook.yml`, `.github/{workflows,dependabot.yml}`.
-- **Planejado/não implementado:** Supabase (projeto Racho, aguardando aprovação), Cloudflare
-  Workers/Pages público, OCR, recorrências, multi-moeda na UI, notificações, monetização, lojas.
+- **Planejado/não implementado:** Supabase hospedado (push/auth remotos aguardam login/OAuth e
+  aprovação; local já conectado), Cloudflare Workers/Pages público, OCR, recorrências, multi-moeda
+  na UI, notificações, monetização, lojas. Auth Google/magic link, Storage, Realtime e Functions
+  no local ainda não foram implementados.
 - **Plataformas:** `public/manifest.webmanifest`, `ngsw-config.json`, `capacitor.config.ts`,
   `android/`, `ios/` (shells sem plugins; builds bloqueados neste ambiente).
 
 ## Comandos (use `pnpm`; no Windows sem ExecutionPolicy use `pnpm.cmd`/`npx.cmd`)
 
-| Comando                                                            | Função                                                                |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `pnpm install`                                                     | Instala deps e instala hooks (Lefthook via `prepare`).                |
-| `pnpm dev`                                                         | API 8787 + `ng serve` 4200. `pnpm api` / `pnpm start` separados.      |
-| `pnpm build`                                                       | Build de produção: 13 rotas SSG, PWA/SW, budgets.                     |
-| `pnpm preview`                                                     | Serve `dist/racho/browser` em 4300 com proxy `/api`.                  |
-| `pnpm validate`                                                    | format:check + lint + typecheck + test:unit + check:architecture.     |
-| `pnpm validate:full`                                               | validate + test:api + build + test:e2e:chromium.                      |
-| `pnpm test:unit` / `test:property` / `test:coverage`               | Vitest / fast-check no domínio / cobertura.                           |
-| `pnpm test:api`                                                    | `node:test` da API (PGlite descartável: RLS, concorrência, convites). |
-| `pnpm test:e2e` / `test:e2e:chromium` / `test:a11y`                | Playwright (sobe API/dev server se local).                            |
-| `pnpm lint` / `lint:fix` / `format` / `format:check` / `typecheck` | ESLint / Prettier / tsc strict.                                       |
-| `pnpm check:architecture` / `check:unused` / `check:secrets`       | dependency-cruiser / Knip / segredos.                                 |
-| `pnpm check:security` / `check:security:full`                      | `pnpm audit --prod --audit-level high` / completo.                    |
-| `pnpm audit:visual` / `perf:audit`                                 | Screenshots / LCP-CLS-long tasks (preview/build).                     |
-| `pnpm assets` / `seed:demo` / `mobile:sync`                        | Ícones+OG / demo (env `DEMO_LOGIN/PASSWORD`) / `cap sync`.            |
+| Comando                                                            | Função                                                                    |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `pnpm install`                                                     | Instala deps e instala hooks (Lefthook via `prepare`).                    |
+| `pnpm dev`                                                         | API 8787 + `ng serve` 4200. `pnpm api` / `pnpm start` separados.          |
+| `pnpm build`                                                       | Build de produção: 13 rotas SSG, PWA/SW, budgets.                         |
+| `pnpm preview`                                                     | Serve `dist/racho/browser` em 4300 com proxy `/api`.                      |
+| `pnpm validate`                                                    | format:check + lint + typecheck + test:unit + check:architecture.         |
+| `pnpm validate:full`                                               | validate + test:api + build + test:e2e:chromium.                          |
+| `pnpm test:unit` / `test:property` / `test:coverage`               | Vitest / fast-check no domínio / cobertura.                               |
+| `pnpm test:api`                                                    | `node:test` da API (PGlite descartável: RLS, concorrência, convites).     |
+| `pnpm test:e2e` / `test:e2e:chromium` / `test:a11y`                | Playwright (sobe API/dev server se local).                                |
+| `pnpm lint` / `lint:fix` / `format` / `format:check` / `typecheck` | ESLint / Prettier / tsc strict.                                           |
+| `pnpm check:architecture` / `check:unused` / `check:secrets`       | dependency-cruiser / Knip / segredos.                                     |
+| `pnpm check:security` / `check:security:full`                      | `pnpm audit --prod --audit-level high` / completo.                        |
+| `pnpm audit:visual` / `perf:audit`                                 | Screenshots / LCP-CLS-long tasks (preview/build).                         |
+| `pnpm assets` / `seed:demo` / `mobile:sync`                        | Ícones+OG / demo (env `DEMO_LOGIN/PASSWORD`) / `cap sync`.                |
+| `pnpm env:sync`                                                    | Gera `src/environments/supabase.generated.ts` (só URL + publishable key). |
+| `pnpm db:start` / `db:stop` / `db:status`                          | Supabase local em Docker (stack em 54321/54322).                          |
+| `pnpm db:new <nome>` / `db:migrate` / `db:types`                   | Nova migration / aplica no local / gera tipos TS do schema `public`.      |
+| `pnpm db:reset`                                                    | Recria o banco local (destrutivo só no local; remoto exige OK).           |
 
 Build de produção para E2E: `pnpm build`, `pnpm api`, `pnpm preview` e
 `E2E_BASE_URL=http://localhost:4300 pnpm test:e2e`. `E2E_BROWSERS` escolhe browsers.
@@ -79,8 +90,11 @@ Build de produção para E2E: `pnpm build`, `pnpm api`, `pnpm preview` e
 - **Nunca** `git push`, deploy, publicação, tag/release, migração remota (Supabase incluso) ou
   operação destrutiva sem autorização explícita do usuário. O projeto pede aprovação (`ask`) e nega
   force-push/`rm -rf /*`; não contorne.
-- Supabase do projeto Racho (`bafotkzlvrdojmckdlyq`) está **pendente de aprovação**; não rode CLI,
-  migrations nem MCP de escrita. Toda mudança estrutural será migration versionada + dry-run + OK.
+- **Supabase local (permitido):** migrations versionadas em `supabase/migrations/` via
+  `pnpm db:new` + `pnpm db:migrate`; nunca edite migration já aplicada; toda tabela em schema exposto
+  precisa de RLS + policies testadas. **Hospedado** (`bafotkzlvrdojmckdlyq`): sem push/deploy/
+  migration remota sem OK explícito do usuário (`db push` é `ask`); MCP `supabase` aguarda OAuth.
+  MCP `supabase-local` é local; escritas (`apply_migration`, `execute_sql`) exigem aprovação.
 - Agentes somente leitura (`racho-researcher`, revisores, auditores, `racho-performance-auditor`)
   não editam arquivos nem MCPs de escrita; revisores com shell só executam verificações.
 - Nenhum agente altera regras globais de lint/TS/testes/segurança/arquitetura para a própria tarefa

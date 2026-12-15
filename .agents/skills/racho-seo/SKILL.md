@@ -26,11 +26,11 @@ dados pessoais, páginas autenticadas e despesas **nunca** devem ser indexados.
 
 - Rotas públicas lazy em `src/app/app.routes.ts`; prerender estático Angular (`outputMode: "static"`)
   em `src/app/app.routes.server.ts` (`RenderMode.Prerender` para `PUBLIC_PAGES` e `**` Client).
-- `SeoService.apply({ title, description, path, jsonLd? })` em `src/app/public/seo.ts` define
+- `SeoService.apply({ title, description, path, jsonLd? })` em `src/app/core/seo/seo.ts` define
   title, description, robots, canonical absoluto, Open Graph (`og:url/title/description/image/type/
 locale/site_name`), Twitter card e JSON-LD (FAQ, Breadcrumb, WebApplication). O `WelcomeComponent`
   aplica SEO da home; páginas de conteúdo/calculadoras aplicam no construtor.
-- `SITE_URL = 'https://racho.app.br'` e `OG_IMAGE` em `src/app/public/site.ts` (placeholder até o
+- `SITE_URL = 'https://racho.app.br'` e `OG_IMAGE` em `src/app/core/seo/site.ts` (placeholder até o
   domínio real). `public/sitemap.xml`, `public/robots.txt`, metas padrão em `src/index.html`,
   `public/og-image.png` (gerada por `scripts/generate-assets.mjs`).
 - Testes: `src/app/app.routes.spec.ts` (paridade router × `PUBLIC_PAGES`, docs de conteúdo) e
@@ -39,9 +39,9 @@ locale/site_name`), Twitter card e JSON-LD (FAQ, Breadcrumb, WebApplication). O 
 ## Checklist para nova página pública
 
 1. Componente standalone com H1 único, HTML semântico (`header`/`main`/`section`/`footer` via
-   `PublicShellComponent`), conteúdo real em pt-BR e internal links no rodapé quando fizer sentido.
+   `PublicLayoutComponent`), conteúdo real em pt-BR e internal links no rodapé quando fizer sentido.
 2. Registrar rota lazy em `app.routes.ts` **e** em `PUBLIC_PAGES` (o teste de paridade acusa se
-   faltar) e adicionar URL em `public/sitemap.xml` (e links internos em `PublicShellComponent`/
+   faltar) e adicionar URL em `public/sitemap.xml` (e links internos em `PublicLayoutComponent`/
    `WelcomeComponent`).
 3. Chamar `SeoService.apply` com title (≤ ~60 chars), description útil (~120–160 chars), `path`
    correto e JSON-LD apropriado (`faqJsonLd`, `breadcrumbJsonLd`, `webApplicationJsonLd`).
@@ -53,7 +53,7 @@ locale/site_name`), Twitter card e JSON-LD (FAQ, Breadcrumb, WebApplication). O 
 
 ## Antes de publicar com domínio real
 
-Trocar `https://racho.app.br` em `src/app/public/site.ts`, `src/index.html`, `public/sitemap.xml`,
+Trocar `https://racho.app.br` em `src/app/core/seo/site.ts`, `src/index.html`, `public/sitemap.xml`,
 `public/robots.txt`, `public/_headers`, `scripts/generate-assets.mjs` (rodar `pnpm run assets`);
 validar canonical/OG/JSON-LD no HTML gerado e configurar Search Console. Isso é BLOCKED até a
 definição do domínio.

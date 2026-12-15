@@ -1,6 +1,8 @@
 // Sobe API local (PGlite em .racho-data) e o dev server Angular juntos.
-// Uso: npm run dev
-import { spawn } from 'node:child_process';
+// Uso: pnpm dev
+import { spawn, spawnSync } from 'node:child_process';
+
+spawnSync(process.execPath, ['scripts/sync-env.mjs'], { stdio: 'inherit' });
 
 const shell = process.platform === 'win32';
 const npx = shell ? 'npx.cmd' : 'npx';

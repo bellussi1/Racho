@@ -57,7 +57,7 @@ O workflow `.github/workflows/ci.yml` roda unitários, API, build e Playwright/a
 | `E2E_BROWSERS`                 | Playwright | `chromium,firefox,webkit` | Projetos habilitados.                                                 |
 | `AUDIT_BASE_URL`               | audits     | `http://localhost:4200`   | Alvo de `visual-audit.mjs`/`perf-audit.mjs`.                          |
 
-Frontend: nenhuma variável de build; `SITE_URL` é constante em `src/app/public/site.ts`.
+Frontend: nenhuma variável de build; `SITE_URL` é constante em `src/app/core/seo/site.ts`.
 
 ## 4. Deploy do frontend (Cloudflare Pages — recomendado, NÃO executado)
 
@@ -73,7 +73,7 @@ O build é totalmente estático e adequado a Cloudflare Pages (ou Netlify/Vercel
   autenticado hidrata no cliente. Rotas desconhecidas recebem 404 do host (não há `_redirects`
   catch-all); se quiser fallback SPA, configure 404 → `/index.csr.html` ou `_redirects`.
 - **Antes de publicar com domínio próprio:** trocar `https://racho.app.br` em
-  `src/app/public/site.ts`, `src/index.html`, `public/sitemap.xml`, `public/robots.txt`,
+  `src/app/core/seo/site.ts`, `src/index.html`, `public/sitemap.xml`, `public/robots.txt`,
   `scripts/generate-assets.mjs` (rodar `npm run assets`) e `public/_headers`.
 - Não há credenciais Cloudflare configuradas neste ambiente; o deploy não foi executado.
 
@@ -197,6 +197,6 @@ infra no plano gratuito ou muito barato e validar disposição a pagar antes de 
 
 - Sem Google/magic link, OCR, recorrência, multi-moeda na UI, notificações, anexos, busca avançada,
   recursos sociais, monetização, apps publicados e API pública.
-- `HomeComponent` é um shell grande; o snapshot por grupo limita escala; sync é por polling.
+- `AppShellComponent` é um shell grande; o snapshot por grupo limita escala; sync é por polling.
 - `SITE_URL` é placeholder; `_headers` não testado em produção; CI não rodou em runner real.
 - Testes de performance são locais (localhost), não de campo.

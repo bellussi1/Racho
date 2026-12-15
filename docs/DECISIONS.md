@@ -73,7 +73,7 @@ Formato curto: contexto → decisão → consequências. Datas em 2026-12-15 (co
 
 ## D-09 — Domínio de produção como placeholder `SITE_URL`
 
-- **Decisão:** `https://racho.app.br` centralizado em `src/app/public/site.ts`, `index.html`,
+- **Decisão:** `https://racho.app.br` centralizado em `src/app/core/seo/site.ts`, `index.html`,
   `sitemap.xml`, `robots.txt`, `og-image` e `_headers`.
 - **Consequências:** canonical/OG/JSON-LD são absolutos e coerentes; precisam ser trocados juntos
   antes de publicar em domínio real.
@@ -95,7 +95,7 @@ Formato curto: contexto → decisão → consequências. Datas em 2026-12-15 (co
 ## D-12 — Calculadoras públicas como componentes Angular + `HandoffService`
 
 - **Decisão:** calculadoras são componentes standalone lazy com estilos globais `.calc-*` em
-  `src/public.scss`; o resultado vira `Handoff` em `sessionStorage` e o `HomeComponent` abre o fluxo
+  `src/styles/public.scss`; o resultado vira `Handoff` em `sessionStorage` e o `AppShellComponent` abre o fluxo
   de grupo já preenchido. Cálculos reutilizam `split`, `proportional`, `restaurant`.
 - **Consequências:** uma base de código, sem duplicar regra financeira; copy e SEO por rota via
   `SeoService`; o teste de rotas garante paridade com `PUBLIC_PAGES`.

@@ -40,6 +40,18 @@ permissions:
   - action: supabase_*
     resource: '*'
     effect: deny
+  - action: supabase-local_*
+    resource: '*'
+    effect: deny
+  - action: supabase-local_list_*
+    resource: '*'
+    effect: allow
+  - action: supabase-local_get_*
+    resource: '*'
+    effect: allow
+  - action: supabase-local_search_*
+    resource: '*'
+    effect: allow
 ---
 
 Você é o auditor de segurança independente do Rachô. Trabalho somente leitura: não edite arquivos,
@@ -50,7 +62,7 @@ arquivos). Carregue as skills `racho-security`, `racho-code-review` e `racho-dev
 Método:
 
 1. Leia `docs/THREAT_MODEL.md`, `docs/SECURITY.md`, `server/api.ts`, `server/validation.ts`,
-   `server/migrations/001.sql`, `src/app/store.ts` e `src/domain/pix.ts` conforme o escopo.
+   `server/migrations/001.sql`, `src/app/core/state/store.ts` e `src/domain/pix.ts` conforme o escopo.
 2. Procure ativos, atores, trust boundaries e vetores: IDOR/isolamento de grupos, RLS, convites
    (uso único/expiração/revogação), sessões/hashes, replay/idempotência, conflito, mass assignment,
    validação de entrada, rate limit, CORS, CSP/headers, segredos, logs/erros vazando dados, Pix/chaves,

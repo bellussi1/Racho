@@ -33,9 +33,9 @@ vetor de teste oficial em `src/domain/finance.spec.ts`.
   `00 02 01`, `26` com GUI `br.gov.bcb.pix` + chave, `52 04 0000`, `53 03 986`, `54` valor
   (`1234.56`), `58 02 BR`, `59` nome, `60` cidade, `62 07 05 03 ***`, `63 04` CRC16-CCITT
   (polinômio 0x1021, inicial 0xFFFF). Limite de valor: decimal ≤ 13 caracteres.
-- `src/app/shared/qr.ts`: `qrDataUrl(text, width, margin)` — único ponto de import do pacote
+- `src/app/shared/utilities/qr.ts`: `qrDataUrl(text, width, margin)` — único ponto de import do pacote
   `qrcode` (CommonJS; interop namespace/default). Nunca chame `import('qrcode').toDataURL` direto.
-- `src/app/settle/settle.component.*`: sugestões (reservando pendências apenas na sugestão), valor
+- `src/app/features/settlements/settle.component.*`: sugestões (reservando pendências apenas na sugestão), valor
   parcial/total, geração do Pix/QR, copiar, compartilhar, declarar pagamento, confirmar, contestar,
   reverter. Textos de status em `status` dict.
 - Testes: vetor do Manual BCB seção 2.6.3 (sem valor → `...63041D3D`), valor embutido

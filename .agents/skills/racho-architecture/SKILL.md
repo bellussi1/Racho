@@ -20,7 +20,7 @@ src/app/         apresentação + aplicação + estado/offline (Angular)
   public/        calculadoras, conteúdo, SEO, handoff de cálculo
   shared/        utilitários de UI/plataforma sem regra de negócio
   core/          (alvo) auth/config/guards/interceptors/errors/platform
-src/public.scss  estilos globais das páginas públicas
+src/styles/public.scss  estilos globais das páginas públicas
 server/          API local Node + PGlite (HTTP, validação Zod, RLS, migrações)
 tests/           Playwright (E2E, sync, público, a11y)
 ```

@@ -1,7 +1,7 @@
 # Offline-first e sincronização
 
 Estado: **implementado e coberto por E2E** (`tests/sync.spec.ts`). Realtime e background sync não
-existem; são evolução futura. Código principal: `src/app/store.ts`, `server/api.ts`,
+existem; são evolução futura. Código principal: `src/app/core/state/store.ts`, `server/api.ts`,
 `server/validation.ts`, `tests/sync.spec.ts`.
 
 ## Modelo

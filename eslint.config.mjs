@@ -25,6 +25,7 @@ export default tseslint.config(
       'out-tsc/**',
       '.agents/**',
       '.opencode/**',
+      'src/app/core/supabase/database.types.ts',
     ],
   },
   // Scripts e arquivos de configuração em JS/MJS

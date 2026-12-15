@@ -1,6 +1,6 @@
 ---
 name: Rachô Offline Sync
-description: Offline-first rules for Rachô — Dexie/IndexedDB cache, persistent operation queue, optimistic updates, idempotency, versioning, reconciliation, retries, conflicts and realtime plans. Use when touching src/app/store.ts, sync, cache or offline flows.
+description: Offline-first rules for Rachô — Dexie/IndexedDB cache, persistent operation queue, optimistic updates, idempotency, versioning, reconciliation, retries, conflicts and realtime plans. Use when touching src/app/core/state/store.ts, sync, cache or offline flows.
 ---
 
 # Rachô Offline Sync
@@ -22,7 +22,7 @@ concorrentes em silêncio. Leia `docs/OFFLINE_SYNC.md` antes de alterar sincroni
 
 ## Como funciona hoje (mapa)
 
-- `src/app/store.ts`: `Cache` (Dexie) com tabelas `groups` (snapshot por id) e `queue` (`++seq`,
+- `src/app/core/state/store.ts`: `Cache` (Dexie) com tabelas `groups` (snapshot por id) e `queue` (`++seq`,
   `id`, `base`, `group`, `operationId`). `Store.save()` grava grupo + job numa transação Dexie e
   chama `sync()`. `sync()` envia `PUT /api/groups/:id` com `baseVersion` e `operationId`; em 409
   busca o remoto e aplica `reconcile(base, local, remote)`. Erros de rede/5xx viram `offline` com

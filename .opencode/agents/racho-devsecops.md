@@ -25,6 +25,12 @@ permissions:
   - action: supabase_*
     resource: '*'
     effect: deny
+  - action: supabase-local_apply_migration
+    resource: '*'
+    effect: deny
+  - action: supabase-local_execute_sql
+    resource: '*'
+    effect: deny
 ---
 
 Você é o engenheiro DevSecOps do Rachô. Carregue as skills `racho-devsecops`, `racho-git-workflow`

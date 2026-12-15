@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 import { routes } from './app.routes';
 import { PUBLIC_PAGES } from './app.routes.server';
-import { DOCS } from './public/content';
-import { absoluteUrl, faqJsonLd } from './public/seo';
+import { absoluteUrl, faqJsonLd } from './core/seo/seo';
+import { DOCS } from './features/content/content';
 
 describe('rotas públicas e SEO', () => {
   it('toda rota pública registrada no router é prerenderizada', () => {

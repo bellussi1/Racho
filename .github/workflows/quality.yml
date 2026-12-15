@@ -27,6 +27,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Variáveis públicas do Supabase (env gerada)
+        run: pnpm env:sync
       - name: Formatação (Prettier)
         run: pnpm format:check
       - name: Lint (ESLint + Angular ESLint)

@@ -9,12 +9,12 @@ Monólito modular, web-first, com domínio financeiro puro e uma API local de pr
 │  Angular 21 (standalone, signals)                                                            │
 │                                                                                              │
 │  Rotas públicas (lazy, SSG)                    Shell autenticado (/)                         │
-│  ├─ /dividir-conta, ...                        ├─ HomeComponent (dashboard, grupos, modais)   │
+│  ├─ /dividir-conta, ...                        ├─ AppShellComponent (dashboard, grupos, modais)   │
 │  ├─ /calculadora-de-churrasco                  ├─ ExpenseComponent  (rateios)                │
 │  ├─ /ajuda, /privacidade, /termos              ├─ SettleComponent   (acertos + Pix)          │
 │  └─ SeoService (title/canonical/OG/JSON-LD)    ├─ ReportsComponent  (relatórios)             │
 │        │ HandoffService (sessionStorage)       └─ TransferComponent (CSV/JSON/PDF)           │
-│        └──────────────► HomeComponent                                                        │
+│        └──────────────► AppShellComponent                                                        │
 │                                                                                              │
 │  Store (signals) ── Dexie/IndexedDB (cache + fila offline) ── reconcile()                    │
 │  domínio puro (src/domain): split, proportional, restaurant, ledger, balances, simplify, pix │
@@ -35,17 +35,24 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 
 ## 2. Responsabilidades
 
-| Módulo                 | Responsabilidade                                                           | Não faz                                       |
-| ---------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
-| `src/domain`           | Aritmética monetária, rateios, ledger, saldos, simplificação, Pix estático | Não acessa Angular, rede, storage nem relógio |
-| `src/app/store.ts`     | Sessão, cache Dexie, fila offline, sync, merge/conflito                    | Não calcula dinheiro                          |
-| `src/app/home`         | Orquestra telas autenticadas, modais e criação de grupo                    | Não valida regras financeiras                 |
-| `src/app/expense`      | Formulário reativo + prévia de rateio (`allocation.ts`)                    | Não persiste nem decide autoria               |
-| `src/app/settle`       | Sugestões de acerto, estados, geração de Pix/QR                            | Não confirma pagamento bancário               |
-| `src/app/public`       | Calculadoras, conteúdo, SEO, handoff de cálculo                            | Não acessa API autenticada                    |
-| `server/validation.ts` | Schema Zod do snapshot e regras de mudança por ator                        | Não acessa banco diretamente                  |
-| `server/api.ts`        | HTTP, autenticação, transações, RLS, histórico                             | Não contém regra de UI                        |
-| `server/migrations`    | DDL versionado, funções, policies RLS                                      | —                                             |
+| Módulo                                      | Responsabilidade                                                           | Não faz                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
+| `src/domain`                                | Aritmética monetária, rateios, ledger, saldos, simplificação, Pix estático | Não acessa Angular, rede, storage nem relógio |
+| `src/app/core/state/store.ts`               | Sessão, cache Dexie, fila offline, sync, merge/conflito                    | Não calcula dinheiro                          |
+| `src/app/core/seo/`                         | SEO/metadata das rotas públicas (`seo.ts`, `site.ts`)                      | Não acessa dados financeiros                  |
+| `src/app/core/supabase/`                    | Cliente Supabase lazy (só URL + publishable key) + tipos gerados           | Não guarda segredos nem regra financeira      |
+| `src/app/layouts/{app-shell,public-layout}` | Shells autenticado e público                                               | Não valida regras financeiras                 |
+| `src/app/features/expenses`                 | Formulário reativo + prévia de rateio (`allocation.ts`)                    | Não persiste nem decide autoria               |
+| `src/app/features/settlements`              | Sugestões de acerto, estados, geração de Pix/QR                            | Não confirma pagamento bancário               |
+| `src/app/features/import-export`            | CSV/JSON/PDF (`transfer`, `csv.ts`)                                        | Não decide autoria                            |
+| `src/app/features/calculators`              | Calculadoras públicas por slug (`equal-split`, `item-split`, ...)          | Não acessa API autenticada                    |
+| `src/app/features/content`                  | Páginas de conteúdo/ajuda/legal e `content.ts`                             | Não acessa API autenticada                    |
+| `src/app/features/supabase-status`          | Verificação de conexão com o Supabase local no Perfil                      | Não escreve no Supabase                       |
+| `src/app/shared/`                           | `handoff/handoff.ts` (sessionStorage), `utilities/qr.ts`                   | Sem regra de negócio                          |
+| `server/validation.ts`                      | Schema Zod do snapshot e regras de mudança por ator                        | Não acessa banco diretamente                  |
+| `server/api.ts`                             | HTTP, autenticação, transações, RLS, histórico                             | Não contém regra de UI                        |
+| `server/migrations`                         | DDL versionado, funções, policies RLS                                      | —                                             |
+| `supabase/migrations`                       | Migrations versionadas do Supabase local; RLS em schema exposto            | Não aplica em remoto sem OK                   |
 
 ## 3. Fronteira de dados e persistência
 
@@ -61,6 +68,14 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
   tráfego e escrita proporcionais ao grupo (limites: 2 MB, 10 mil despesas/acertos). A normalização
   completa em tabelas relacionais (`expenses`, `expense_payers`, ...) foi descartada nesta fase
   (ver `docs/DECISIONS.md`) e é pré-requisito para escala pública.
+- **Supabase local (incremental, ADR 0003):** stack Docker em `127.0.0.1:54321` (API/MCP) e
+  `54322` (Postgres); migrations versionadas em `supabase/migrations/`. O cliente Angular
+  (`core/supabase/supabase.service.ts`) importa `@supabase/supabase-js` sob demanda (lazy) e lê
+  apenas URL/publishable key geradas por `scripts/sync-env.mjs` a partir de `.env.local`
+  (gitignored). A tabela `public.todos` é a validação mínima: RLS habilitado, leitura pública via
+  policy + `grant select` para `anon`/`authenticated`, sem escrita pelo cliente. O núcleo do
+  produto continua na API Node + PGlite; o projeto hospedado não recebe mudanças sem login/OAuth e
+  aprovação explícita.
 
 ## 4. Fluxos críticos
 
@@ -78,7 +93,7 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 
 1. Dono chama `POST /api/groups/:id/invite {personId}`; token aleatório de 256 bits, só hash no banco,
    expira em 7 dias; substitui convite anterior da mesma vaga.
-2. Convidado abre `/#convite=<token>` → `HomeComponent` abre modal “Convite” (ou “Começar” e depois
+2. Convidado abre `/#convite=<token>` → `AppShellComponent` abre modal “Convite” (ou “Começar” e depois
    “Convite”). `POST /api/join {token}` consome o convite (DELETE ... RETURNING), ativa claim na
    transação, aplica RLS para o grupo e vincula `person.userId`.
 3. Nova versão do grupo é gravada e devolvida; token nunca mais funciona.
@@ -86,13 +101,13 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 ### 4.3 Geração de Pix
 
 `pix(key, name, city, amount?)` em `src/domain/pix.ts` monta TLV EMV com CRC16-CCITT; tela gera QR
-via `qrDataUrl` (`src/app/shared/qr.ts`, interop CJS/ESM do pacote `qrcode`). Chave e cidade ficam
+via `qrDataUrl` (`src/app/shared/utilities/qr.ts`, interop CJS/ESM do pacote `qrcode`). Chave e cidade ficam
 apenas no estado do componente; nada é enviado à API.
 
 ### 4.4 Calculadora pública → grupo real
 
 Calculadora grava `Handoff` (nomes, total, parcelas, título, categoria) em `HandoffService`
-(signal + `sessionStorage`) e navega para `/`. `HomeComponent` consome o handoff na inicialização,
+(signal + `sessionStorage`) e navega para `/`. `AppShellComponent` consome o handoff na inicialização,
 abre login/“Começar” se necessário e depois o modal de grupo pré-preenchido; `saveGroup` valida
 `sum(shares) === total` e cria a despesa com `paid = {primeira pessoa: total}`.
 
@@ -103,7 +118,7 @@ abre login/“Começar” se necessário e depois o modal de grupo pré-preenchi
 - `/` é pré-renderizada com a landing (sem sessão no servidor). No cliente, sem hydration provider,
   Angular re-renderiza e mostra dashboard se houver sessão em `localStorage`.
 - Código de componentes evita `window`/`document`/`localStorage` no construtor sem guarda; `Store` e
-  `HomeComponent` checam `typeof window !== 'undefined'`.
+  `AppShellComponent` checam `typeof window !== 'undefined'`.
 - Service worker (`ngsw-config.json`) faz prefetch de assets e cache lazy de imagens/fontes; não há
   `dataGroups` para `/api` — dados financeiros não passam pelo cache do SW.
 - Fallback de rotas desconhecidas: `**` redireciona para `/` no cliente. No host estático, apenas as
@@ -120,14 +135,14 @@ abre login/“Começar” se necessário e depois o modal de grupo pré-preenchi
 
 ## 7. Estrutura de arquivos atual
 
-Ver `AGENTS.md` (mapa) e `README.md` (árvore). Arquivos centrais: `src/domain/*`, `src/app/store.ts`,
-`src/app/home/home.component.*`, `src/app/expense/*`, `src/app/settle/*`, `src/app/reports/*`,
-`src/app/transfer/*`, `src/app/public/*`, `server/*`, `tests/*`, `scripts/*`, `public/*`.
+Ver `AGENTS.md` (mapa) e `README.md` (árvore). Arquivos centrais: `src/domain/*`, `src/app/core/state/store.ts`,
+`src/app/layouts/app-shell/app-shell.component.*`, `src/app/features/expenses/*`, `src/app/features/settlements/*`, `src/app/features/reports/*`,
+`src/app/features/import-export/*`, `src/app/features/calculators/*, src/app/features/content/*, src/app/core/seo/*, src/app/layouts/public-layout/*`, `server/*`, `tests/*`, `scripts/*`, `public/*`.
 
 ## 8. Complexidade e limites atuais
 
 - Snapshot inteiro por escrita limita grupos grandes; sem paginação nem compactação de revisões.
 - Sincronização é pull completo (`GET /api/groups`) a cada ciclo; sem Realtime/WebSocket.
 - Um processo Node + PGlite, sem réplica nem transações concorrentes entre processos.
-- `HomeComponent` concentra o shell autenticado; próximos incrementos devem extrair dashboard,
+- `AppShellComponent` concentra o shell autenticado; próximos incrementos devem extrair dashboard,
   grupos e modais para componentes próprios.

@@ -23,10 +23,10 @@ pesquisa e sem perder o estado entre sessões, compactações ou troca de modelo
 | Retomar projeto/sessão  | `AGENTS.md`, `docs/ACTIVE_CONTEXT.md`, `docs/IMPLEMENTATION_STATUS.md`, `git status`/`git log -5` | docs do módulo ativo                         |
 | Implementar feature     | contrato da tarefa + skill específica + arquivos envolvidos                                       | `docs/ARCHITECTURE.md`, ADRs                 |
 | Mexer em dinheiro       | `racho-financial-engine`, `docs/FINANCIAL_ENGINE.md`, `src/domain/*`                              | `server/validation.ts`                       |
-| Mexer em sync/offline   | `racho-offline-sync`, `docs/OFFLINE_SYNC.md`, `src/app/store.ts`                                  | `docs/ARCHITECTURE.md`                       |
+| Mexer em sync/offline   | `racho-offline-sync`, `docs/OFFLINE_SYNC.md`, `src/app/core/state/store.ts`                       | `docs/ARCHITECTURE.md`                       |
 | Auth/RLS/convites       | `racho-security`, `docs/THREAT_MODEL.md`, `server/api.ts`/`migrations/001.sql`                    | `docs/SECURITY.md`                           |
 | UI/design               | `racho-design-system`, `racho-mobile-ux`, `docs/DESIGN_SYSTEM.md`, componente em questão          | `docs/DESIGN_SYSTEM.md` inteiro, screenshots |
-| Páginas públicas/SEO    | `racho-seo`, `src/app/public/seo.ts`, página em questão                                           | `tests/public.spec.ts`                       |
+| Páginas públicas/SEO    | `racho-seo`, `src/app/core/seo/seo.ts`, página em questão                                         | `tests/public.spec.ts`                       |
 | Banco/Postgres/Supabase | `racho-database-standards`, `supabase-postgres-best-practices`, `docs/DATABASE_STANDARDS.md`      | docs Supabase via Context7                   |
 | CI/hooks/deps           | `racho-devsecops`, `docs/CI_CD.md`, `.github/workflows/*`                                         | `docs/DEPENDENCY_POLICY.md`                  |
 | Antes de concluir       | `verification-before-completion`, `docs/QUALITY_GATES.md`, `racho-code-review`                    | `docs/TEST_MATRIX.md`                        |

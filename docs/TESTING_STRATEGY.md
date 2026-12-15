@@ -31,18 +31,18 @@ Arquivos: `vitest.config.ts`, `playwright.config.ts`, `src/**/*.spec.ts`, `serve
 
 ## Matriz de risco → testes obrigatórios
 
-| Mudança                                       | Testes mínimos                                                                           | Extra quando aplicável                       |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `src/domain/{money,ledger,pix}.ts`, rateios   | unitário + property-based (`finance.spec.ts`) + `test:coverage`                          | `test:api` se validação mudar; `flows` se UI |
-| `src/app/expense/**` (allocation/formulário)  | `expense.component.spec.ts`                                                              | E2E `flows.spec.ts` (editar/anular/duplicar) |
-| `src/app/transfer/csv.ts`                     | `csv.spec.ts`                                                                            | E2E import/export (`flows.spec.ts`)          |
-| `server/{api,validation}.ts`, `migrations/**` | `pnpm test:api` + novos testes negativos                                                 | `tests/sync.spec.ts`, `flows.spec.ts`        |
-| `src/app/store.ts` (offline/sync)             | `tests/sync.spec.ts` (multi-contexto, offline, conflito, descarte)                       | `flows.spec.ts`                              |
-| `src/app/settle/**` / Pix                     | `finance.spec.ts` (payload) + `flows.spec.ts` (parcial/confirmar/QR)                     | `test:e2e` no build de produção              |
-| Páginas públicas/calculadoras/SEO             | `tests/public.spec.ts` + `app.routes.spec.ts`                                            | `test:a11y`, `audit:visual`, `perf:audit`    |
-| Rotas/HTML/SCSS/tema                          | `test:a11y` + `audit:visual`                                                             | screenshots 320/390/1440 claro/escuro        |
-| Hooks/CI/scripts/deps                         | `pnpm validate`, `check:secrets`, `check:security`, `check:unused`, `check:architecture` | execução do workflow no GitHub               |
-| Service worker/PWA/build                      | `pnpm build` + preview + E2E com `E2E_BASE_URL=http://localhost:4300`                    | teste manual de instalação                   |
+| Mudança                                                | Testes mínimos                                                                           | Extra quando aplicável                       |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `src/domain/{money,ledger,pix}.ts`, rateios            | unitário + property-based (`finance.spec.ts`) + `test:coverage`                          | `test:api` se validação mudar; `flows` se UI |
+| `src/app/features/expenses/**` (allocation/formulário) | `expense.component.spec.ts`                                                              | E2E `flows.spec.ts` (editar/anular/duplicar) |
+| `src/app/features/import-export/csv.ts`                | `csv.spec.ts`                                                                            | E2E import/export (`flows.spec.ts`)          |
+| `server/{api,validation}.ts`, `migrations/**`          | `pnpm test:api` + novos testes negativos                                                 | `tests/sync.spec.ts`, `flows.spec.ts`        |
+| `src/app/core/state/store.ts` (offline/sync)           | `tests/sync.spec.ts` (multi-contexto, offline, conflito, descarte)                       | `flows.spec.ts`                              |
+| `src/app/features/settlements/**` / Pix                | `finance.spec.ts` (payload) + `flows.spec.ts` (parcial/confirmar/QR)                     | `test:e2e` no build de produção              |
+| Páginas públicas/calculadoras/SEO                      | `tests/public.spec.ts` + `app.routes.spec.ts`                                            | `test:a11y`, `audit:visual`, `perf:audit`    |
+| Rotas/HTML/SCSS/tema                                   | `test:a11y` + `audit:visual`                                                             | screenshots 320/390/1440 claro/escuro        |
+| Hooks/CI/scripts/deps                                  | `pnpm validate`, `check:secrets`, `check:security`, `check:unused`, `check:architecture` | execução do workflow no GitHub               |
+| Service worker/PWA/build                               | `pnpm build` + preview + E2E com `E2E_BASE_URL=http://localhost:4300`                    | teste manual de instalação                   |
 
 ## Convenções
 

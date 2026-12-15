@@ -1,0 +1,227 @@
+<app-public-layout>
+  <article>
+    <header class="calc-intro">
+      <p class="kicker">Calculadora grátis · sem cadastro</p>
+      <h1 [innerHTML]="copy.h1"></h1>
+      <p class="lead">{{ copy.lead }}</p>
+    </header>
+
+    <div class="calc-layout">
+      <section class="calc-card" aria-label="Pessoas e itens da conta">
+        <div class="pub-block first">
+          <h2>Quem está na mesa?</h2>
+          <div class="field-row">
+            @for (person of people(); track person.id; let i = $index) {
+              <div class="row-edit">
+                <label class="field">
+                  {{ i === 0 ? 'Você (paga a conta no grupo)' : 'Pessoa ' + (i + 1) }}
+                  <input
+                    autocomplete="off"
+                    maxlength="80"
+                    [value]="person.name"
+                    (input)="renamePerson(person.id, $any($event.target).value)"
+                  />
+                </label>
+                @if (people().length > 2) {
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [attr.aria-label]="'Remover ' + (person.name || 'pessoa ' + (i + 1))"
+                    (click)="removePerson(person.id)"
+                  >
+                    <lucide-icon [img]="icons.Trash2" [size]="17" />
+                  </button>
+                }
+              </div>
+            }
+          </div>
+          <button
+            type="button"
+            class="pub-add"
+            [disabled]="people().length >= 20"
+            (click)="addPerson()"
+          >
+            <lucide-icon [img]="icons.Plus" [size]="17" />Adicionar pessoa
+          </button>
+        </div>
+
+        <div class="pub-block">
+          <h2>Itens consumidos</h2>
+          @for (item of items(); track item.id; let i = $index) {
+            <div class="item-card">
+              <div class="item-head">
+                <span>Item {{ i + 1 }}</span>
+                @if (items().length > 1) {
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [attr.aria-label]="'Remover item ' + (i + 1)"
+                    (click)="removeItem(item.id)"
+                  >
+                    <lucide-icon [img]="icons.Trash2" [size]="17" />
+                  </button>
+                }
+              </div>
+              <label class="field">
+                Nome do item (opcional)
+                <input
+                  autocomplete="off"
+                  maxlength="120"
+                  placeholder="Ex. Pizza calabresa"
+                  [value]="item.name"
+                  (input)="setNumber($event, 'name', item.id)"
+                />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  Preço unitário (R$)
+                  <input
+                    inputmode="decimal"
+                    autocomplete="off"
+                    placeholder="0,00"
+                    [value]="item.price"
+                    (input)="setNumber($event, 'price', item.id)"
+                  />
+                </label>
+                <label class="field">
+                  Quantidade
+                  <input
+                    inputmode="numeric"
+                    autocomplete="off"
+                    [value]="item.quantity"
+                    (input)="setNumber($event, 'quantity', item.id)"
+                  />
+                </label>
+              </div>
+              <div class="field">
+                <span>Quem consumiu?</span>
+                <div class="pub-chips">
+                  @for (person of people(); track person.id) {
+                    @let selected = item.consumers.includes(person.id);
+                    <button
+                      type="button"
+                      [attr.aria-pressed]="selected"
+                      (click)="toggleConsumer(item.id, person.id)"
+                    >
+                      @if (selected) {
+                        <lucide-icon [img]="icons.Check" [size]="14" />
+                      }
+                      {{ person.name || 'Pessoa' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+          <button
+            type="button"
+            class="pub-add"
+            [disabled]="items().length >= 50"
+            (click)="addItem()"
+          >
+            <lucide-icon [img]="icons.Plus" [size]="17" />Adicionar item
+          </button>
+        </div>
+
+        <div class="pub-block">
+          <h2>Taxas e desconto</h2>
+          <div class="field-row">
+            <label class="field">
+              {{ copy.serviceLabel }}
+              <input
+                inputmode="decimal"
+                autocomplete="off"
+                [value]="service()"
+                (input)="service.set($any($event.target).value)"
+              />
+              <small>{{ copy.serviceHint }}</small>
+            </label>
+            <label class="field">
+              Desconto (R$)
+              <input
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0,00"
+                [value]="discount()"
+                (input)="discount.set($any($event.target).value)"
+              />
+              <small>Opcional, em valor total.</small>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <aside class="calc-result" aria-live="polite">
+        @if (calc(); as r) {
+          @if (r.ok) {
+            <span class="result-label">Total da conta</span>
+            <strong class="result-value">{{ money(r.total) }}</strong>
+            <p>
+              Subtotal {{ money(r.subtotal) }}
+              @if (r.fee) {
+                · taxa {{ money(r.fee) }}
+              }
+              @if (r.discount) {
+                · desconto {{ money(r.discount) }}
+              }
+            </p>
+            <div class="result-list">
+              @for (share of r.shares; track share.id) {
+                <div>
+                  <span>{{ share.name }}</span>
+                  <b>{{ money(share.value) }}</b>
+                </div>
+              }
+            </div>
+            @if (ctaError()) {
+              <p class="result-error" role="alert">{{ ctaError() }}</p>
+            }
+            <button class="btn result-cta" type="button" (click)="create()">
+              Criar grupo no Rachô
+              <lucide-icon [img]="icons.ArrowRight" [size]="18" />
+            </button>
+            <small
+              >No grupo, a primeira pessoa fica como pagadora e cada uma deve o próprio
+              consumo.</small
+            >
+          } @else {
+            <span class="result-label">Falta pouco</span>
+            <p class="result-error" role="alert">{{ r.message }}</p>
+          }
+        }
+      </aside>
+    </div>
+
+    <section class="pub-info">
+      <div>
+        <h2>Como o rateio por item funciona</h2>
+        <p>{{ copy.intro }}</p>
+        <div class="pub-cols">
+          <div class="pub-card">
+            <h3>{{ copy.exampleTitle }}</h3>
+            <p>{{ copy.exampleBody }}</p>
+          </div>
+          <div class="pub-card">
+            <h3>Sem centavo perdido</h3>
+            <p>
+              Cada item é dividido em centavos inteiros entre quem consumiu. A soma das partes de
+              cada item é igual ao valor do item, e a soma dos totais por pessoa é igual ao total da
+              conta.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2>Perguntas frequentes</h2>
+        <div class="pub-faq">
+          @for (item of copy.faq; track item.q) {
+            <details>
+              <summary>{{ item.q }}</summary>
+              <p>{{ item.a }}</p>
+            </details>
+          }
+        </div>
+      </div>
+    </section>
+  </article>
+</app-public-layout>

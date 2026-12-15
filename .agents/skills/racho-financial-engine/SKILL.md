@@ -39,11 +39,11 @@ O motor financeiro é a parte mais crítica do produto. Ele vive em `src/domain/
 ## Onde ficam as garantias (defense in depth)
 
 - Domínio: `src/domain/money.ts`, `ledger.ts`, `pix.ts`, `index.ts`.
-- Cliente: `src/app/expense/allocation.ts` (prévia) e formulários; nunca é a única validação.
+- Cliente: `src/app/features/expenses/allocation.ts` (prévia) e formulários; nunca é a única validação.
 - Servidor: `server/validation.ts` (`writeSchema`, `checkChanges`) recalcula rateios e rejeita
   divergências; `server/api.ts` usa transações, versão base, `operationId` idempotente e revisões.
 - Banco: constraints/RLS em `server/migrations/001.sql`; revisões imutáveis para o papel da API.
-- Testes: `src/domain/finance.spec.ts`, `src/app/expense/expense.component.spec.ts`,
+- Testes: `src/domain/finance.spec.ts`, `src/app/features/expenses/expense.component.spec.ts`,
   `server/api.test.ts`, `tests/flows.spec.ts`, `tests/sync.spec.ts`.
 
 ## Workflow para mudanças

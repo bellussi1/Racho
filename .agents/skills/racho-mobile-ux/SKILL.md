@@ -24,7 +24,7 @@ Desktop não é mobile esticado: sidebar fixa + área contextual em telas largas
   conteúdo com respiro inferior (`calc(100px + env(safe-area-inset-bottom))`).
 - Desktop: sidebar fixa de 224 px com os mesmos destinos e usuário no rodapé; botão “Nova despesa”
   no cabeçalho; atalhos `n` (nova despesa) e `/` (busca/atividade) fora de inputs.
-- Páginas públicas: `PublicShellComponent`, container 1180 px, cabeçalho compacto em ≤480 px,
+- Páginas públicas: `PublicLayoutComponent`, container 1180 px, cabeçalho compacto em ≤480 px,
   colunas colapsam em ≤920 px, sem overflow em 320 px.
 - Safe areas: topo (`env(safe-area-inset-top)`) e base; viewport com `viewport-fit=cover`.
 

@@ -80,7 +80,7 @@ Evite: `data`, `obj`, `temp`, `stuff`, `manager`, `helper`, `utils`, `service2`,
 
 - Nomes de `describe`/`it` claros em inglês (ex.: `rejects imbalanced or foreign shares`).
 - Localização por risco: domínio em `src/domain/finance.spec.ts` (inclui fast-check); allocation em
-  `src/app/expense/expense.component.spec.ts`; CSV em `src/app/transfer/csv.spec.ts`; API/RLS em
+  `src/app/features/expenses/expense.component.spec.ts`; CSV em `src/app/features/import-export/csv.spec.ts`; API/RLS em
   `server/api.test.ts`; fluxos em `tests/*.spec.ts`.
 - Sincronização em E2E via asserções de estado visível (sem `waitForTimeout` como espera).
 

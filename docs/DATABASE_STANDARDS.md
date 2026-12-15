@@ -1,7 +1,8 @@
 # Padrões de banco de dados — Rachô
 
-Aplicável ao PostgreSQL local (PGlite, `server/migrations/`) e ao Supabase futuro (projeto
-`bafotkzlvrdojmckdlyq`, somente com aprovação explícita). Guia operacional: skill
+Aplicável ao PostgreSQL local da API (PGlite, `server/migrations/`) e ao Supabase local (stack
+Docker, `supabase/migrations/`). O projeto hospedado (`bafotkzlvrdojmckdlyq`) somente recebe
+mudanças com login/OAuth e aprovação explícita. Guia operacional: skill
 `racho-database-standards`; ameaças: `docs/THREAT_MODEL.md`.
 
 ## Estado atual (implementado e testado)
@@ -32,6 +33,25 @@ version`; índice GIN em `(data->'people') jsonb_path_ops`.
 - Testes: `server/api.test.ts` usa bancos descartáveis; cobre isolamento direto sob
   `racho_member`, membership, convite revogado/reutilizado, concorrência (200/409) e reabertura
   sem reaplicar migração.
+
+## Supabase local (Docker, conectado em 2026-12-15)
+
+- Stack em `127.0.0.1:54321` (API REST/Auth/MCP) e `54322` (Postgres); `supabase/config.jsonc`
+  versionado (CLI v3.6.0). Comandos: `pnpm db:start|stop|status|reset|new|migrate|types`
+  (ver `supabase/README.md`). Use `supabase migration new <nome>` + `pnpm db:migrate`; nunca edite
+  migration já aplicada. No CLI v3, alvos remotos usam `--remote=<ref|branch|url>`.
+- Tabela de validação `public.todos` (migration `20261215164333_create_todos_table.sql`):
+  `id bigint identity pk`, `title text not null check (1..200)`, `created_at timestamptz default now()`.
+  RLS habilitado; policy `todos are publicly readable` (`for select to anon, authenticated using
+(true)`) + `grant select` para `anon, authenticated`; **sem** policies/grants de escrita.
+  Esses grants explícitos são necessários porque o Data API só expõe o que o papel pode acessar.
+- Cliente: `src/app/core/supabase/supabase.service.ts` (SDK lazy, apenas URL + publishable key
+  geradas por `scripts/sync-env.mjs`); segredos (`SUPABASE_SECRET_KEY`, `SUPABASE_DB_PASSWORD`,
+  `SERVICE_ROLE_KEY`, `JWT_SECRET`) nunca entram no bundle nem no git.
+- MCP `supabase-local` (leitura validada: `list_tables`, `list_migrations`, `get_project_url`);
+  `apply_migration`/`execute_sql` exigem aprovação (`ask`) no OpenCode.
+- Projeto hospedado: intocado; `supabase login`/OAuth e qualquer push remoto dependem de OK
+  explícito do usuário.
 
 ## Regras obrigatórias
 

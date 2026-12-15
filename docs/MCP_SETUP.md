@@ -13,6 +13,7 @@ Listagem: `opencode-cli mcp list` (a partir da raiz do projeto) ou `/mcps` no Op
 | `context7`                | `https://mcp.context7.com/mcp` (Upstash Context7)                                                  | remote            | **CONNECTED**     | `resolve-library-id("angular")` e `query-docs("/angular/angular", "computed/linkedSignal")` |
 | `deepwiki`                | `https://mcp.deepwiki.com/mcp`                                                                     | remote            | **CONNECTED**     | `read_wiki_structure("supabase/supabase")`                                                  |
 | `chrome-devtools`         | `npx chrome-devtools-mcp@1.16.0 --headless --isolated --no-usage-statistics --no-performance-crux` | local (stdio)     | **CONNECTED**     | `list_pages` (abriu Chrome headless e retornou `about:blank`)                               |
+| `supabase-local`          | `http://127.0.0.1:54321/mcp` (Supabase CLI local, `oauth:false`, `protocol:"legacy"`)              | remote local      | **CONNECTED**     | `get_project_url`, `list_migrations`, `list_tables(schemas:["public"])` em 2026-12-15       |
 | `supabase` (projeto)      | `https://mcp.supabase.com/mcp?project_ref=bafotkzlvrdojmckdlyq`                                    | remote OAuth      | **AUTH_REQUIRED** | Transporte conectou; ferramentas exigem login OAuth (não validado)                          |
 | `personal_cloudflare_api` | OpenCode Console integration gateway                                                               | remote gerenciado | **CONNECTED**     | `whoami`, `docs("Workers static assets")`, `search` do OpenAPI                              |
 | `personal_github`         | OpenCode Console integration gateway                                                               | remote gerenciado | **CONNECTED**     | `get_me` (usuário `bellussi1`)                                                              |
@@ -40,11 +41,23 @@ Legenda de status: `CONNECTED` (conectado e validado com operação real de leit
   traces, Core Web Vitals, layout shifts, CPU. Rodado em `--headless --isolated` (perfil descartável)
   com telemetria e consulta CrUX desativadas. Uso complementar ao Playwright CLI (não redundante:
   Playwright para automação/E2E, DevTools para diagnóstico de render/perf).
-- **Supabase (projeto)** — MCP oficial remoto, restrito ao projeto `Racho`
+- **Supabase local (`supabase-local`)** — MCP do stack local (`http://127.0.0.1:54321/mcp`),
+  disponível quando `pnpm db:start` está ativo; expõe 14 ferramentas (`list_tables`,
+  `list_migrations`, `get_project_url`, `execute_sql`, `apply_migration`, etc.). Foi validado com
+  leituras reais e as escritas `supabase-local_apply_migration`/`supabase-local_execute_sql` estão
+  como `ask` no `opencode.json`; agentes de revisão/auditoria têm deny (exceto `list_*`/`get_*`/
+  `search_*`) e `racho-performance-auditor` só deny. `racho-devsecops` não pode aplicar migration
+  nem executar SQL via MCP. Preferir sempre migrations versionadas em `supabase/migrations/`.
+- **Plugin `supabase-community/supabase-plugin`** — avaliado e **não adicionado**: não lista
+  OpenCode como agente suportado e suas partes úteis (MCP Supabase + Skills `supabase` e
+  `supabase-postgres-best-practices`) já estão configuradas/instaladas. Evita duplicação de MCP e
+  Skills; o guia da CLI v3.6 está em
+  `.agents/skills/supabase/references/cli-v3.6-guidance.md`.
+- **Supabase (projeto hospedado)** — MCP oficial remoto, restrito ao projeto `Racho`
   (`project_ref=bafotkzlvrdojmckdlyq`) pela URL; OAuth padrão (sem token no arquivo). Cobre banco,
   migrations, RLS, advisors, logs, Storage/Realtime quando autenticado. **Nunca** usar como
   dependência de runtime; migrações estruturais sempre versionadas em arquivo; em auditorias,
-  preferir ferramentas de leitura.
+  preferir ferramentas de leitura. Permanece intocado até login/OAuth e OK explícito do usuário.
 - **Cloudflare (via `personal_cloudflare_api`)** — cobre os dois papéis pedidos (Cloudflare Docs e
   Workers): `docs` (busca na documentação oficial), `search` (OpenAPI), `execute` (Code Mode para a
   API Cloudflare), `whoami`, `workers_diagram`, `d1_studio`. Não foi adicionado um segundo servidor
@@ -60,6 +73,8 @@ Legenda de status: `CONNECTED` (conectado e validado com operação real de leit
 
 ## Ações manuais necessárias (autenticação)
 
+0. **Supabase local (MCP `supabase-local`)** — nenhuma ação: já conectado e validado com o stack
+   local ativo (`pnpm db:start`); ao parar o stack, o MCP fica indisponível até subir de novo.
 1. **Supabase do projeto (MCP `supabase`)** — abrir OpenCode → `/mcps` → selecionar `supabase` →
    concluir o login OAuth no navegador escolhendo a organização que contém o projeto `Racho`.
    Alternativa: `opencode-cli mcp auth supabase` no terminal (fluxo interativo). Não é necessário

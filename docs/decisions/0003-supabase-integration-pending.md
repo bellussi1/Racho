@@ -1,37 +1,61 @@
-# 0003 — Integração Supabase (projeto Racho) — proposta aguardando aprovação
+# 0003 - Integração Supabase (projeto Racho) - local-first
 
-- **Status:** Proposta (aguardando go-ahead do usuário; nenhum arquivo/CLI/SQL remoto foi executado)
+- **Status:** Aceita para o ambiente local; mudanças no projeto hospedado continuam pendentes de
+  login/OAuth e aprovação explícita.
 - **Data:** 2026-12-15
-- **Relacionadas:** `docs/DEPLOYMENT.md` §5, `docs/DATABASE_STANDARDS.md`,
-  `docs/MCP_SETUP.md`, `opencode.json` (MCP `supabase`).
+- **Relacionadas:** `docs/DEPLOYMENT.md` §5, `docs/DATABASE_STANDARDS.md`, `docs/MCP_SETUP.md`,
+  `docs/ARCHITECTURE.md`, `supabase/README.md`, `opencode.json`.
 
 ## Contexto
 
-O usuário forneceu os dados públicos do projeto Supabase **Racho**:
-`project_ref=bafotkzlvrdojmckdlyq`, URL `https://bafotkzlvrdojmckdlyq.supabase.co`, publishable key
-`sb_publishable_...` (não é segredo), JWKS URL e connection strings (senha do banco NÃO fornecida).
-Pediu plano antes de qualquer alteração e ainda não respondeu às confirmações (local-first x
-direto; escopo inicial banco+auth; integração incremental x migração total).
+O usuário forneceu os dados públicos do projeto hospedado **Racho**
+(`project_ref=bafotkzlvrdojmckdlyq`, URL `https://bafotkzlvrdojmckdlyq.supabase.co`), pediu plano
+antes de qualquer alteração e decidiu: **primeiro local, conectando tudo que for possível**
+(CLI, stack Docker, MCP local, `.env.local`, cliente Angular, leitura de validação). Também pediu
+reavaliação dos MCPs/Skills do Supabase e reorganização da arquitetura do frontend.
 
-Estado do ambiente: `supabase/` não existe, `@supabase/supabase-js` não instalado, não há
-`.env`/`.env.local`, Docker CLI presente mas daemon parado. MCP `supabase` configurado e com
-transporte conectado, porém `needs authentication` (OAuth pendente).
+Ambiente na decisão: Docker Desktop ativo (engine 29.8.2), CLI Supabase v3.6.0 instalada como
+devDependency, `supabase init` executado (config v3 em JSONC), stack local em `127.0.0.1:54321`
+(API/MCP) e `54322` (Postgres), banco `public` vazio.
 
-## Decisão proposta
+## Decisão
 
-1. Aguardar OK do usuário e respostas (local/Docker x direto; escopo; incremental).
-2. Instalar CLI `supabase` como devDependency, `supabase init`; instalar plugin/MCP conforme
-   instruções do usuário; usuário faz `supabase login` no próprio terminal e adiciona
-   `SUPABASE_DB_PASSWORD`/secret key em `.env.local` (nunca no chat); agente não lê `.env.local`.
-3. Conexão incremental do app Angular ao Supabase (cliente `@supabase/supabase-js` + bridge de
-   env pública para o cliente; secret key só no servidor), sem big-bang na API local PGlite.
-4. Schema/migrations versionadas em `supabase/schemas`/`migrations`; RLS testada; nenhuma mudança
-   no hospedado sem dry-run + explicação + OK explícito.
-5. Validação de conexão: se banco vazio, tabela `todos` mínima com RLS de leitura + leitura no app;
-   se já houver tabelas, apenas leitura.
+1. **Local-first:** todo o fluxo (migrations, RLS, leitura no app) roda no stack local; nenhum
+   recurso do projeto hospedado foi alterado. Push remoto exige `supabase login`/OAuth e OK
+   explícito.
+2. **CLI e scripts:** `supabase` v3.6.0 como devDependency; scripts `pnpm db:start|stop|status|reset|new|migrate|types`
+   e `pnpm env:sync`; sintaxe v3 (`supabase migration new/up`, `--remote=<ref>` no futuro).
+3. **MCP e Skills:** MCP `supabase-local` (`http://127.0.0.1:54321/mcp`, `oauth:false`,
+   `protocol:legacy`, 14 ferramentas) validado com `get_project_url`, `list_migrations` e
+   `list_tables`; escritas (`apply_migration`, `execute_sql`) ficam em `ask` e negadas para
+   agentes de revisão/auditoria. O plugin `supabase-community/supabase-plugin` não lista OpenCode
+   como agente suportado e suas partes (MCP + Skills `supabase`/`supabase-postgres-best-practices`)
+   já estão instaladas — não duplicar. MCP hospedado `supabase` e `personal_supabase` seguem
+   `AUTH_REQUIRED`.
+4. **Ambiente do cliente:** `.env.local` (gitignored) guarda URL, publishable key, JWKS e campos
+   vazios de segredos para o usuário; `scripts/sync-env.mjs` gera
+   `src/environments/supabase.generated.ts` (gitignored) apenas com URL + publishable key.
+   Segredos nunca entram no bundle.
+5. **Cliente Angular:** `@supabase/supabase-js` carregado sob demanda (lazy import) em
+   `src/app/core/supabase/supabase.service.ts` para não inflar o bundle inicial; verificação em
+   `features/supabase-status` no Perfil do app-shell.
+6. **Validação mínima:** migration `20261215164333_create_todos_table.sql` cria `public.todos`
+   com RLS habilitado, policy/grant de leitura pública (`anon`, `authenticated`) e uma linha;
+   o app leu a linha via interface (Playwright) sem erros de console. Tipos gerados em
+   `src/app/core/supabase/database.types.ts` (gerados, não formatados manualmente).
+7. **Arquitetura do frontend:** `src/app/` reorganizado em `core/`, `layouts/`, `features/` e
+   `shared/`; estilos em `src/styles/` (`index.scss`, `public.scss`); rotas lazy, aliases de
+   componente e docs/skills/agentes atualizados.
+8. **Convivência com a API local:** o núcleo do produto continua na API Node + PGlite
+   (`server/`); a integração Supabase é incremental e não há migração big-bang.
 
 ## Consequências
 
-- Nada muda no produto até aprovação; o MCP já está pronto para login manual.
-- Ao aprovar, atualizar este ADR para Aceita, `docs/IMPLEMENTATION_STATUS.md`, `docs/MCP_SETUP.md`
-  e `docs/DEPLOYMENT.md`.
+- O ambiente local está conectado ponta a ponta; o app funciona mesmo sem `.env.local`
+  (env gerada com strings vazias e serviço indicando "não configurado").
+- O projeto hospedado permanece intocado até o usuário rodar `supabase login`, autorizar OAuth
+  no MCP `supabase` (se quiser) e aprovar mudanças remotas (migrations/RLS/deploy).
+- `todos` é uma tabela temporária de validação; manter ou remover exige decisão do usuário
+  (remover = nova migration).
+- Auth (Google/magic link), Storage, Realtime e Edge Functions ainda não foram implementados no
+  local; seguem como trabalho futuro.

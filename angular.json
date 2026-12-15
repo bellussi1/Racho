@@ -29,7 +29,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss", "src/public.scss"],
+            "styles": ["src/styles/index.scss", "src/styles/public.scss"],
             "server": "src/main.server.ts",
             "outputMode": "static"
           },

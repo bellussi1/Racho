@@ -83,23 +83,26 @@ Remove-Item Env:DEMO_LOGIN, Env:DEMO_PASSWORD
 
 ## Scripts
 
-| Script                                                                    | Descrição                                                                              |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `pnpm dev` / `pnpm api` / `pnpm start`                                    | API + dev server juntos / só API local / só `ng serve`.                                |
-| `pnpm build` / `pnpm preview`                                             | Build de produção com SSG+PWA / servidor estático local com proxy `/api`.              |
-| `pnpm lint` / `pnpm lint:fix`                                             | ESLint flat + Angular ESLint + a11y de template (0 warnings).                          |
-| `pnpm format` / `pnpm format:check`                                       | Prettier em todo o repositório / verificação.                                          |
-| `pnpm typecheck`                                                          | `tsc --noEmit` em app, specs e Node (servidor/testes/configs).                         |
-| `pnpm test` / `pnpm test:unit` / `pnpm test:property`                     | Vitest (todos) / unitários / fast-check do domínio.                                    |
-| `pnpm test:coverage`                                                      | Vitest + cobertura V8 com thresholds do domínio.                                       |
-| `pnpm test:api`                                                           | `node:test` da API/RLS/concorrência com PGlite descartável.                            |
-| `pnpm test:e2e` / `pnpm test:e2e:chromium` / `pnpm test:a11y`             | Playwright (fluxos, sync, público, axe).                                               |
-| `pnpm check:architecture` / `pnpm check:unused`                           | dependency-cruiser / Knip.                                                             |
-| `pnpm check:secrets` / `pnpm check:security` / `pnpm check:security:full` | Segredos no repo / audit prod (bloqueante) / audit completo (relatório).               |
-| `pnpm validate` / `pnpm validate:full`                                    | Gates rápidos (format+lint+typecheck+unit+arquitetura) / + API + build + E2E Chromium. |
-| `pnpm assets` / `pnpm audit:visual` / `pnpm perf:audit`                   | Ícones PWA/OG / screenshots de auditoria / LCP-CLS-long tasks no preview.              |
-| `pnpm seed:demo`                                                          | Conta/grupo de demonstração (requer `DEMO_LOGIN`/`DEMO_PASSWORD` e API ativa).         |
-| `pnpm mobile:sync` / `mobile:android` / `mobile:ios`                      | Capacitor sync / abrir projetos nativos (requer SDK/Xcode).                            |
+| Script                                                                    | Descrição                                                                               |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm dev` / `pnpm api` / `pnpm start`                                    | API + dev server juntos / só API local / só `ng serve`.                                 |
+| `pnpm build` / `pnpm preview`                                             | Build de produção com SSG+PWA / servidor estático local com proxy `/api`.               |
+| `pnpm lint` / `pnpm lint:fix`                                             | ESLint flat + Angular ESLint + a11y de template (0 warnings).                           |
+| `pnpm format` / `pnpm format:check`                                       | Prettier em todo o repositório / verificação.                                           |
+| `pnpm typecheck`                                                          | `tsc --noEmit` em app, specs e Node (servidor/testes/configs).                          |
+| `pnpm test` / `pnpm test:unit` / `pnpm test:property`                     | Vitest (todos) / unitários / fast-check do domínio.                                     |
+| `pnpm test:coverage`                                                      | Vitest + cobertura V8 com thresholds do domínio.                                        |
+| `pnpm test:api`                                                           | `node:test` da API/RLS/concorrência com PGlite descartável.                             |
+| `pnpm test:e2e` / `pnpm test:e2e:chromium` / `pnpm test:a11y`             | Playwright (fluxos, sync, público, axe).                                                |
+| `pnpm check:architecture` / `pnpm check:unused`                           | dependency-cruiser / Knip.                                                              |
+| `pnpm check:secrets` / `pnpm check:security` / `pnpm check:security:full` | Segredos no repo / audit prod (bloqueante) / audit completo (relatório).                |
+| `pnpm validate` / `pnpm validate:full`                                    | Gates rápidos (format+lint+typecheck+unit+arquitetura) / + API + build + E2E Chromium.  |
+| `pnpm assets` / `pnpm audit:visual` / `pnpm perf:audit`                   | Ícones PWA/OG / screenshots de auditoria / LCP-CLS-long tasks no preview.               |
+| `pnpm seed:demo`                                                          | Conta/grupo de demonstração (requer `DEMO_LOGIN`/`DEMO_PASSWORD` e API ativa).          |
+| `pnpm mobile:sync` / `mobile:android` / `mobile:ios`                      | Capacitor sync / abrir projetos nativos (requer SDK/Xcode).                             |
+| `pnpm env:sync`                                                           | Gera a env pública do Supabase (`src/environments/supabase.generated.ts`).              |
+| `pnpm db:start` / `db:stop` / `db:status`                                 | Sobe/para/consulta o Supabase local em Docker (`127.0.0.1:54321`/`54322`).              |
+| `pnpm db:new <nome>` / `db:migrate` / `db:reset` / `db:types`             | Nova migration / aplica locais / recria banco local / gera tipos TS do schema `public`. |
 
 Os testes E2E sobem API e dev server automaticamente (ou reutilizam os que já estiverem rodando).
 Para rodar contra o build de produção: `E2E_BASE_URL=http://localhost:4300 pnpm test:e2e`.
@@ -153,16 +156,18 @@ Capturas de auditoria ficam em `screenshots/` (geradas localmente, não versiona
 ```
 src/
   domain/            motor financeiro puro + testes property-based
+  environments/      supabase.generated.ts (gitignored, gerado por `pnpm env:sync`)
   app/
-    home/            shell autenticado (dashboard, grupos, modais)
-    expense/ settle/ reports/ transfer/
-    public/          calculadoras, content pages, SEO, handoff
-    shared/qr.ts     interop do qrcode
-    store.ts         estado + Dexie + fila offline
-  styles.scss        tokens e base; public.scss estilos públicos
+    core/            state/store.ts (Dexie/fila offline), seo/{seo,site}.ts, supabase/*
+    layouts/         app-shell (autenticado) e public-layout (páginas públicas)
+    features/        welcome, expenses, settlements, reports, import-export,
+                     calculators/<slug>, content, supabase-status
+    shared/          handoff/handoff.ts, utilities/qr.ts
+  styles/            index.scss (tokens e base) e public.scss
 server/              API local, validação Zod, migração SQL/RLS, testes, seed
+supabase/            config.jsonc, migrations versionadas, README local-first
 tests/               Playwright: flows, sync, public, a11y
-scripts/             dev, preview, assets, visual-audit, perf-audit, check-secrets
+scripts/             dev, preview, sync-env, assets, visual-audit, perf-audit, check-secrets
 public/              manifest, ícones, og-image, robots, sitemap, _headers
 android/ ios/        projetos Capacitor (não publicados)
 docs/                especificação, arquitetura, padrões, segurança, status, testes, deploy, agentes
@@ -195,13 +200,20 @@ Nenhuma é obrigatória para rodar localmente. Todas estão documentadas em `.en
 `RACHO_PREVIEW_PORT`, `RACHO_API_URL`, `E2E_BASE_URL`, `E2E_BROWSERS`, `AUDIT_BASE_URL`.
 Nunca leia/versione `.env` com segredos.
 
+Supabase local (opcional): `.env.local` (gitignored, nunca versionar) guarda `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_JWKS_URL` e campos vazios para segredos de servidor
+(`SUPABASE_SECRET_KEY`, `SUPABASE_DB_PASSWORD`). Apenas URL e publishable key são expostas ao
+cliente via `pnpm env:sync`; siga `supabase/README.md`.
+
 ## Limitações conhecidas
 
 - A API é um processo Node local com PGlite; **não há deploy público da API** nem adapter para
   PostgreSQL/Supabase gerenciado ou Cloudflare Workers. O frontend estático pode ir para Cloudflare
   Pages, mas precisa de uma API pública para as funções de conta/grupos.
-- Integração Supabase (projeto Racho) está **pendente de aprovação** do usuário; MCP Supabase
-  aguarda login OAuth (ver `docs/MCP_SETUP.md`).
+- Supabase está conectado **apenas no ambiente local** (stack Docker, migration `todos` com RLS de
+  leitura, cliente Angular lazy e verificação no Perfil). O projeto hospedado
+  (`bafotkzlvrdojmckdlyq`) não foi alterado e exige `supabase login`/OAuth do MCP antes de
+  qualquer mudança remota aprovada (ver `docs/MCP_SETUP.md` e `supabase/README.md`).
 - Login Google, magic link, OCR/recibos, recorrências, parcelamento na UI, multi-moeda, notificações
   push, anexos, comentários/reações, monetização e busca avançada **não estão implementados**.
 - Android/iOS: projetos Capacitor gerados, mas o build não foi compilado neste ambiente (JDK 1.8,

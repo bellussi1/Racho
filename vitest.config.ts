@@ -10,10 +10,10 @@ export default defineConfig({
       reportsDirectory: 'coverage',
       include: [
         'src/domain/**/*.ts',
-        'src/app/expense/allocation.ts',
-        'src/app/transfer/csv.ts',
-        'src/app/public/seo.ts',
-        'src/app/public/handoff.ts',
+        'src/app/features/expenses/allocation.ts',
+        'src/app/features/import-export/csv.ts',
+        'src/app/core/seo/seo.ts',
+        'src/app/shared/handoff/handoff.ts',
       ],
       exclude: ['**/*.spec.ts'],
       thresholds: {

@@ -16,7 +16,7 @@ Responsabilidades:
   de IA/dashboard administrativo, gradientes excessivos, glassmorphism, pills/badges decorativos,
   emoji no lugar de ícone, sombras pesadas, animações lentas.
 - Definir/revisar tokens semânticos (cor, tipografia, espaço, raio, elevação, movimento, estados
-  interativos) em `src/styles.scss`/`src/public.scss` e documentar em `docs/DESIGN_SYSTEM.md`.
+  interativos) em `src/styles/index.scss`/`src/styles/public.scss` e documentar em `docs/DESIGN_SYSTEM.md`.
 - Hierarquia, tipografia, contraste WCAG AA, números tabulares, estados vazio/loading/erro/sucesso,
   microinterações funcionais, temas claro/escuro e `prefers-reduced-motion`.
 - Revisar usabilidade e fluidez dos fluxos mobile-first (320–430 px) e desktop adaptativo.

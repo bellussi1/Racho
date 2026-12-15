@@ -10,7 +10,7 @@ ou dashboard administrativo. Referência conceitual: clareza do Linear, grupos d
 hierarquia de valores da Apple Wallet, simplicidade do Notion, personalidade moderada do Duolingo.
 Nunca copie marcas ou interfaces de terceiros.
 
-## Tokens (fonte: `src/styles.scss`)
+## Tokens (fonte: `src/styles/index.scss`)
 
 Use sempre `var(--token)`; não espalhe cores hexadecimais arbitrárias em componentes.
 
@@ -47,8 +47,8 @@ Tema via `data-theme="auto|light|dark"` com `prefers-color-scheme` para automát
 - Cards: `.panel` (app) e `.calc-card` (páginas públicas), `--paper` + borda `--line`, raio 22–24.
 - Resultado de calculadora e saldo: card verde escuro `#163f33` com valor `--lime`.
 - Modal: `<dialog>` nativo; bottom sheet no mobile (≤620 px) com `env(safe-area-inset-bottom)`.
-- Páginas públicas: `src/public.scss` (`.calc-intro`, `.calc-layout`, `.calc-result`, `.pub-info`,
-  `.prose`, `.pub-faq`) + `PublicShellComponent` (cabeçalho, skip link, rodapé com links internos).
+- Páginas públicas: `src/styles/public.scss` (`.calc-intro`, `.calc-layout`, `.calc-result`, `.pub-info`,
+  `.prose`, `.pub-faq`) + `PublicLayoutComponent` (cabeçalho, skip link, rodapé com links internos).
 - Estados: vazio com ícone + título + explicação + ação; loading com texto curto ou skeleton sem
   layout shift; erro com `role="alert"` e orientação do que fazer.
 

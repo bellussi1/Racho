@@ -19,3 +19,6 @@ ios
 # Assets estáticos e arquivos não suportados pelo Prettier
 public
 .gitleaks.toml
+
+# Gerados (não formatar manualmente)
+src/app/core/supabase/database.types.ts

@@ -1,86 +1,90 @@
 # Active Context — Rachô
 
-Última atualização: **2026-12-15** (sessão de setup de MCPs, Skills, subagentes, context engineering
-e fundação de engenharia). Estado anterior: núcleo funcional + páginas públicas SSG + PWA + docs.
+Última atualização: **2026-12-15** (Supabase local conectado ponta a ponta + reorganização
+feature-first do frontend). Sessão anterior: fundação de engenharia, MCPs, Skills e subagentes.
 
 ## Estado atual
 
-- **Produto:** núcleo funcional local + 13 rotas públicas pré-renderizadas + PWA; sem mudança de
-  escopo funcional nesta sessão (apenas correções de tipagem strict, acessibilidade/lint e rename do
-  output `cancel` → `dismiss` e `start` → `startRequested`).
-- **Engenharia:** pnpm 10.28.1, TypeScript strict ampliado, ESLint 9 flat (Angular ESLint +
-  typescript-eslint + simple-import-sort), Prettier, Lefthook + lint-staged + Commitlint,
-  dependency-cruiser, Knip, Vitest coverage com thresholds, workflows GitHub Actions
-  (quality/integration/security), Dependabot, PR template, secret scan local + Gitleaks config.
-- **OpenCode:** 2.5.1; `opencode.json` do projeto com MCPs `angular-cli` (local read-only),
-  `context7`, `deepwiki`, `supabase` (projeto Racho, AUTH_REQUIRED), `chrome-devtools` (1.16.0);
-  `default_agent: racho-orchestrator`; permissões de workspace; 20 Skills `racho-*` + 13 Skills
-  externas em `.agents/skills/`; 18 agentes `racho-*` em `.opencode/agents/`.
-- **Supabase:** apenas MCP configurado (URL com `project_ref`); aguarda aprovação do usuário
-  (respostas às perguntas: local x direto, escopo, incremental x total) e login OAuth. Nenhum
-  arquivo/CLI/SQL do Supabase foi executado.
+- **Produto:** sem mudança de escopo funcional; núcleo local (Angular + API Node/PGlite) +
+  13 rotas públicas pré-renderizadas + PWA.
+- **Arquitetura do frontend:** `src/app/` reorganizado em `core/` (`state`, `seo`, `supabase`),
+  `layouts/` (`app-shell`, `public-layout`), `features/` (`welcome`, `expenses`, `settlements`,
+  `reports`, `import-export`, `calculators/<slug>`, `content`, `supabase-status`) e `shared/`
+  (`handoff`, `utilities`). Estilos em `src/styles/{index,public}.scss`. Rotas lazy, imports, specs,
+  `vitest.config.ts` coverage, docs, skills e agentes atualizados.
+- **Supabase local (conectado):** CLI v3.6.0 + Docker Desktop (engine 29.8.2); `supabase init`
+  gerou `supabase/config.jsonc` (JSONC no v3); stack em `127.0.0.1:54321` (API/Auth/MCP) e `54322`
+  (Postgres). `.env.local` (gitignored) tem URL, publishable key, JWKS e campos vazios de segredos;
+  `scripts/sync-env.mjs` gera `src/environments/supabase.generated.ts` (gitignored) só com URL +
+  publishable key. `@supabase/supabase-js` 2.120.1 é carregado sob demanda (lazy) em
+  `core/supabase/supabase.service.ts`; tela **Perfil → Conexão Supabase** lê a tabela `public.todos`.
+  Migration `20261215164333_create_todos_table.sql`: RLS habilitado, policy/grant de leitura
+  pública (`anon`, `authenticated`), sem escrita; 1 linha `Conectar o Rachô ao Supabase`. Tipos
+  gerados em `core/supabase/database.types.ts` (ignorados por Prettier/ESLint).
+- **MCPs/Skills:** `supabase-local` conectado e validado (`get_project_url`, `list_migrations`,
+  `list_tables`); escritas `apply_migration`/`execute_sql` em `ask` no `opencode.json` e negadas
+  para revisores/auditores. Plugin `supabase-community/supabase-plugin` não adotado (não suporta
+  OpenCode e duplicaria MCP/Skills já instalados); guia oficial da CLI v3.6 salvo em
+  `.agents/skills/supabase/references/cli-v3.6-guidance.md`. MCP hospedado `supabase` e
+  `personal_supabase` seguem `AUTH_REQUIRED`.
+- **Supabase hospedado (`bafotkzlvrdojmckdlyq`):** **intocado**. Qualquer login/link/push/migration
+  remota exige `supabase login`/OAuth e OK explícito do usuário. CLI v3 remoto usa
+  `--remote=<ref|branch|url>` (não `--project-ref`/`--linked`).
+- **Engenharia:** pnpm 10.28.1, TS strict, ESLint 9 flat, Prettier, Lefthook + Commitlint,
+  dependency-cruiser, Knip, Vitest coverage, Playwright, workflows quality/integration/security.
 
 ## Evidências desta sessão (2026-12-15)
 
-| Verificação                      | Resultado real                                                                                                                                                                                                                                                                                                                                                                      |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm install --frozen-lockfile` | exit 0 (hooks sincronizados via prepare)                                                                                                                                                                                                                                                                                                                                            |
-| `pnpm validate`                  | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest 27/27, depcruise 0 violações (43 módulos, 88 deps)                                                                                                                                                                                                                                                                     |
-| `pnpm test:coverage`             | exit 0; domínio: 98,35% stmts / 93,16% branches / 100% funcs / 100% lines (thresholds 95/90/100/95)                                                                                                                                                                                                                                                                                 |
-| `pnpm test:api`                  | exit 0: 2/2 testes (PGlite, RLS, convites, concorrência, reabertura)                                                                                                                                                                                                                                                                                                                |
-| `pnpm check:unused`              | exit 0 (Knip sem issues)                                                                                                                                                                                                                                                                                                                                                            |
-| `pnpm check:secrets`             | exit 0 (`check-secrets: OK (arquivos versionados)`)                                                                                                                                                                                                                                                                                                                                 |
-| `pnpm check:security`            | exit 0 (`pnpm audit --prod`: nenhuma vulnerabilidade conhecida)                                                                                                                                                                                                                                                                                                                     |
-| `pnpm check:security:full`       | exit 1: 29 alertas (8 moderate, 21 high) — todos `tar` via `@angular/cli>pacote>tar` (dev toolchain; documentado em `DEPENDENCY_POLICY.md`)                                                                                                                                                                                                                                         |
-| `pnpm build`                     | exit 0: 13 rotas pré-renderizadas; bundle inicial 506,02 kB brutos / 141,21 kB gzip                                                                                                                                                                                                                                                                                                 |
-| `pnpm test:e2e:chromium`         | exit 0: 15/15 (API + `ng serve` via `webServer` do Playwright)                                                                                                                                                                                                                                                                                                                      |
-| `opencode-cli mcp list`          | `angular-cli`, `chrome-devtools`, `context7`, `deepwiki`, `fastsh`, `personal_cloudflare_api`, `personal_github`, `personal_supabase`, `personal_supabase` conectados (9); `supabase` needs authentication (1)                                                                                                                                                                      |
-| `opencode-cli debug agents`      | 18 agentes `racho-*` reconhecidos (26 agentes no total)                                                                                                                                                                                                                                                                                                                             |
-| Validação MCP                    | angular-cli (`list_projects`, `get_best_practices`), context7 (`resolve-library-id`, `query-docs`), deepwiki (`read_wiki_structure`), chrome-devtools (`list_pages`), CF (`whoami`, `docs`, `search`), GitHub (`get_me`)                                                                                                                                                            |
-| Smoke test delegação 1           | `racho-researcher`: OK — resumo de `linkedSignal` via Context7 (`/websites/angular_dev`), sem editar arquivos                                                                                                                                                                                                                                                                       |
-| Smoke test delegação 2           | `racho-documentation`: OK — apontou divergências npm→pnpm em README/AGENTS/TEST_MATRIX; README/AGENTS corrigidos nesta sessão; TEST_MATRIX atualizado abaixo                                                                                                                                                                                                                        |
-| Smoke test delegação 3           | `racho-security-auditor`: APROVAR no escopo (0 Critical/High); Low: `THREAT_MODEL.md` ausente (criado nesta sessão) e testes negativos faltantes (convite expirado, convite por não-dono, membro vinculado, membro A lendo revisões do grupo B sob `racho_member`); Info: 409 em UUID existente revela existência a quem já conhece o id; hash de replay sensível à ordem de chaves |
+| Verificação                        | Resultado real                                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm validate`                    | exit 0: Prettier OK, ESLint 0 warnings, typecheck OK, Vitest 27/27, depcruise 47 módulos / 92 deps / 0 violações.                                 |
+| `pnpm test:coverage`               | exit 0; 5 arquivos / 27 testes; thresholds do domínio mantidos.                                                                                   |
+| `pnpm test:api`                    | exit 0: 2/2 testes (PGlite descartável, RLS, convites, concorrência).                                                                             |
+| `pnpm build`                       | exit 0: 13 rotas pré-renderizadas; bundle inicial 509,74 kB brutos / 142,21 kB gzip (Supabase lazy).                                              |
+| `pnpm test:e2e:chromium`           | exit 0: 15/15 (API + dev server via webServer com `sync-env`).                                                                                    |
+| `pnpm check:unused`                | exit 0 (Knip sem issues).                                                                                                                         |
+| `pnpm check:secrets`               | exit 0 (`check-secrets: OK (arquivos versionados)`).                                                                                              |
+| `pnpm check:security`              | exit 0 (`pnpm audit --prod`: nenhuma vulnerabilidade conhecida).                                                                                  |
+| `supabase migration up`            | aplicou `20261215164333_create_todos_table.sql` no stack local.                                                                                   |
+| MCP `supabase-local`               | `get_project_url` → `http://127.0.0.1:54321`; `list_migrations` → 1; `list_tables` → `public.todos`, RLS `true`, 1 linha.                         |
+| Leitura real no app (Playwright)   | Fluxo landing → convidado → Perfil: seção exibiu "Conexão com o Supabase local OK." e a linha `Conectar o Rachô ao Supabase`; 0 erros de console. |
+| `supabase stop` + `start` (backup) | stack reiniciado preservando volume; migration list continua com `20261215164333`.                                                                |
 
 ## Decisões desta sessão
 
-- ADRs em `docs/decisions/`: `0001-engineering-foundation.md` (pnpm, strict TS, ESLint/Prettier,
-  Lefthook, dependency-cruiser, Knip, CI), `0002-opencode-agents-mcp-skills.md` (MCPs/Skills/agentes),
-  `0003-supabase-integration-pending.md` (proposta aguardando aprovação).
-- Modelos reais mapeados: `opencode-go/glm-5.4#high` (capaz) e `opencode-go/glm-5.3-flash#low`
-  (econômico), pois “Astra 6.3/Sol 6.2” não existem neste ambiente.
-- Config global do OpenCode limpa: removidos `dalibre` (falha ECONNREFUSED) e `cloudflare-api`
-  (duplicado/needs auth); backup em `~/.config/opencode/opencode.json.bak-2026-12-15`.
-- `SITE_URL` continua `https://racho.app.br` (placeholder); Supabase local/hospedado não foi tocado.
+- ADR `docs/decisions/0003-supabase-integration-pending.md` atualizada para **Aceita (local-first)**;
+  nome do arquivo mantido para não quebrar referências.
+- Segredos nunca entram no bundle: apenas URL + publishable key via `scripts/sync-env.mjs`;
+  `SUPABASE_SECRET_KEY`/`SUPABASE_DB_PASSWORD` ficam vazios para o usuário preencher.
+- `supabase-js` lazy para preservar o budget de bundle inicial (~509 kB, antes ~506 kB).
+- `todos` é tabela temporária de validação; manter ou remover exige decisão do usuário (remoção =
+  nova migration, nunca editar a já aplicada).
+- `src/styles.scss`/`src/public.scss` movidos para `src/styles/index.scss`/`public.scss`.
 
 ## Pendências / próximos passos executáveis
 
-1. **Usuário:** responder às confirmações do Supabase (local x direto, escopo inicial, incremental
-   x total) e, se seguir, rodar `supabase login` no próprio terminal; conectar OAuth no `/mcps` para
-   `supabase` (e decidir sobre `personal_supabase`). Adicionar secret key/senha do banco em
-   `.env.local` (nunca no chat). Ver `docs/decisions/0003-supabase-integration-pending.md`.
-2. **Testes negativos sugeridos pelo auditor de segurança** — implementados nesta sessão em
-   `server/api.test.ts` (convite por não-dono 403, vaga já vinculada 409, dono tentando desvincular
-   403, convite expirado 404, RLS direto de membro do grupo A não vendo grupo/revisões do grupo B).
-   `pnpm test:api` continua 2/2 com as novas asserções.
-3. **Validar CI no GitHub** (push real, permissões Gitleaks/CodeQL conforme visibilidade do repo)
-   e, se desejado, fixar Actions por SHA.
-4. **Supabase (após OK):** CLI + init + link + migrations/RLS + conexão incremental do Angular
-   (cliente supabase-js + env pública; secret só no servidor), seguindo quickstart Angular e
-   `docs/DATABASE_STANDARDS.md`.
-5. **Próximas features do produto:** seguem em `docs/IMPLEMENTATION_STATUS.md` (backend público,
-   auth Google/magic link, domínio real, Capacitor/API base, recorrências, OCR etc.).
-6. **Dívida de ferramenta:** 29 alertas `tar` em devDependencies (aguardar upstream/atualizar
-   Angular CLI; não usar `audit fix --force`); LHCI/Semgrep/OSV-Scanner adiados; `HomeComponent`
-   segue como shell legado a extrair; ESLint/Prettier já ativos.
+1. **Usuário decidir:** manter ou remover a tabela `public.todos` (e o componente de status no
+   Perfil) após a validação de conexão.
+2. **Supabase hospedado (após OK explícito):** rodar `supabase login` no próprio terminal, conectar
+   OAuth no `/mcps` para `supabase` (decidir sobre `personal_supabase`), preencher segredos em
+   `.env.local` se necessário; então planejar migrations/RLS remota com dry-run + aprovação. Sem
+   push remoto por enquanto.
+3. **Auth/Storage/Realtime/Functions:** não implementados no local; avaliar junto da migração de
+   backend público (Cloudflare Workers/Pages + Supabase).
+4. **CI no GitHub:** validar workflows em runner real (requer push autorizado); atualizar
+   `docs/TEST_MATRIX.md` com evidência do runner.
+5. **Próximas features do produto:** ver `docs/IMPLEMENTATION_STATUS.md`.
+6. **Dívida conhecida:** 29 alertas `tar` em devDependencies (aguardar upstream/Angular CLI; não
+   usar `audit fix --force`); LHCI/Semgrep/OSV-Scanner adiados; E2E Firefox/WebKit não reexecutado.
 
 ## Ambiente e processos
 
-- Windows 11, Node 24.13.0, pnpm 10.28.1, OpenCode Desktop 2.5.1 (`opencode-cli` em
-  `%APPDATA%\ai.opencode.desktop\cli\2.5.1-x64\opencode-cli.exe`), JDK 1.8, sem Android SDK/Xcode,
-  Docker CLI presente (daemon parado).
-- Portas 4200/8787/4300 livres ao final (processos de verificação encerrados; Playwright encerra
-  seus webServers).
-- Logs e `screenshots/`/`.playwright-cli/` são ignorados pelo git. `.racho-data/` permanece local.
+- Windows 11, Node 24.13.0, pnpm 10.28.1, Docker Desktop ativo, Supabase CLI v3.6.0 (devDependency).
+- Stack Supabase local permanece ativo com volume preservado; portas 4200/8787/4300 livres ao
+  final das verificações.
+- Logs e `screenshots/`/`.playwright-cli/` são ignorados pelo git; `.env.local` e
+  `src/environments/supabase.generated.ts` são gitignored e não devem ser lidos por agentes
+  conforme regra do projeto. `.racho-data/` permanece local.
 
 ## Comandos rápidos
 
@@ -88,6 +92,10 @@ e fundação de engenharia). Estado anterior: núcleo funcional + páginas públ
 pnpm.cmd validate
 pnpm.cmd test:coverage
 pnpm.cmd test:api
-pnpm.cmd test:e2e:chromium
 pnpm.cmd build
+pnpm.cmd test:e2e:chromium
+pnpm.cmd env:sync
+pnpm.cmd db:start
+pnpm.cmd db:migrate
+pnpm.cmd db:status
 ```
