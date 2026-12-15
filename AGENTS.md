@@ -1,5 +1,11 @@
 # AGENTS.md — Rachô
 
+> **Modo atual (ADR 0007, 2026-12-15):** o app é 100% local e gratuito, sem login e sem API; os dados
+> ficam no IndexedDB do navegador (`racho-local`) e o compartilhamento é por backup JSON. As seções
+> sobre visitante/Google, convites, API/D1/Supabase e sincronização abaixo descrevem o backend
+> legado (`server/`), preservado como histórico e não usado pelo frontend. Consulte
+> `docs/ACTIVE_CONTEXT.md` e `docs/OFFLINE_SYNC.md` para o estado vigente.
+
 Guia operacional para agentes. Leia este arquivo, `docs/ACTIVE_CONTEXT.md` e
 `docs/IMPLEMENTATION_STATUS.md` antes de editar; carregue só a Skill/doc do módulo da tarefa
 (`docs/CONTEXT_ENGINEERING.md`). O orquestrador padrão é `racho-orchestrator` (skill

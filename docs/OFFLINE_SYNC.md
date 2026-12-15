@@ -1,87 +1,70 @@
-# Offline-first e sincronização
+# Dados locais, offline e backup JSON
 
-Estado: **implementado e coberto por E2E** (`tests/sync.spec.ts`). Realtime e background sync não
-existem; são evolução futura. Código principal: `src/app/core/state/store.ts`, `server/api.ts`,
-`server/validation.ts`, `tests/sync.spec.ts`.
+Estado: **modo 100% local implementado e coberto por E2E** (`tests/sync.spec.ts`, ADR 0007).
+Não há autenticação, servidor, fila remota nem sincronização automática entre dispositivos.
+Código principal: `src/app/core/state/store.ts`, `src/app/core/state/backup.ts`,
+`src/app/features/profile/profile-page.component.ts`, `tests/sync.spec.ts`.
 
 ## Modelo
 
-- **Fonte de verdade:** banco PostgreSQL (PGlite local) — `groups.data` (snapshot JSONB) +
-  `revisions` imutáveis. `groups.version` incrementa a cada escrita.
-- **Cache local:** Dexie/IndexedDB por identidade (`racho-<userId>`), tabelas:
-  - `groups` (chave `id`) — último snapshot conhecido;
-  - `queue` (`++seq`, `id`, `base`, `group`, `operationId`) — fila persistente de operações.
-- **Identidade:** trocar de usuário/sair fecha e apaga o banco local (`Store.logout()`); logout é
-  bloqueado se houver fila pendente ou sync em andamento, mas funciona offline/servidor
-  indisponível quando a fila está vazia (limpa a sessão local; o token expira no servidor).
-- **Service worker:** `ngsw-config.json` cacheia apenas assets estáticos; `/api` nunca é cacheado no
-  SW. O offline de dados é responsabilidade do Dexie. O pós-build `scripts/optimize-sw.mjs` usa o
-  `stats.json` do Angular para manter no precache inicial o app shell e todas as features essenciais
-  (dashboard, grupos, atividade, perfil, modais, relatórios, import/export, QR/Pix, `theme-init.js`)
-  — 34 URLs; apenas calculadoras/conteúdo públicos (7 chunks, 82,2 kB) ficam em `lazy-code` sob
-  demanda. O script também ajusta `ngsw.index` para `/index.html` (evita tela em branco no reload
-  offline). `pnpm test:pwa` valida instalação/ativação do SW, reload offline de `/groups/:id` com
-  despesa/modal, rotas/voltar/deep-link e cache lazy público sob demanda.
+- **Fonte de verdade:** IndexedDB do navegador, banco Dexie `racho-local`:
+  - `groups` (chave `id`) — snapshot atual de cada grupo;
+  - `revisions` (`++seq`, índice `groupId, version`) — histórico local de versões com autor/data.
+- **Perfil local:** `localStorage` chave `racho-profile` (`userId`, `name`), criado ao clicar em
+  “Começar grátis”/“Abrir app” ou ao acessar uma rota do app. É editável em Perfil (renomear também
+  atualiza a pessoa vinculada ao usuário local nos grupos). Sessões antigas (`localStorage.session`)
+  e o banco legado `racho-<userId>` são migrados automaticamente na primeira abertura.
+- **Sem rede:** o app não chama `/api/*`; funciona offline depois de carregado (e instalado como
+  PWA). O service worker (`ngsw-config.json`) cacheia apenas assets estáticos; dados vêm do Dexie.
+- **Service worker:** `scripts/optimize-sw.mjs` mantém no precache inicial o app shell e as
+  features essenciais; calculadoras/conteúdo público ficam em `lazy-code` sob demanda. O reload
+  offline de rota essencial é validado em `pnpm test:pwa`.
 
-## Fluxo de escrita e sincronização
+## Escrita local
 
-1. UI altera um snapshot de grupo e chama `Store.save(group, base)`.
-2. `save()` abre transação Dexie RW em `groups`+`queue`: se o cache já mudou em relação a `base`,
-   aplica `reconcile(base, group, current)`; grava o job com `operationId` novo e o grupo otimista;
-   dispara `sync(true)`.
-3. `sync()` (exclusivo via `busy`) busca `GET /api/groups` e envia cada job em ordem com
-   `PUT /api/groups/:id { group, baseVersion, operationId }`.
-4. Servidor (`server/api.ts`):
-   - valida com `writeSchema` + `checkChanges` (autoria, rateio, acertos, limites);
-   - replay idempotente: mesmo `(user_id, operation_id)` + mesmo hash de corpo devolve a revisão
-     original; corpo diferente → 409;
-   - `baseVersion` divergente → 409;
-   - grava snapshot + revisão na mesma transação; devolve o grupo com `version` incrementada.
-5. Em 200: job removido; se não houver mais jobs do grupo, cache atualizado com o remoto.
-6. Em 409: cliente busca o remoto e aplica `reconcile(job.base, job.group, current)`:
-   - despesas e acertos são mesclados por `id` (registro alterado só de um lado prevalece);
-   - metadados do grupo (nome, tipo, pessoas, orçamento…) divergentes → erro explícito;
-   - o mesmo registro alterado nos dois lados → erro “O mesmo registro mudou em outro dispositivo.”
-   - se o merge for igual ao remoto, salva; senão reenvia com novo `base` e `operationId`.
-   - erro de negócio (não rede/5xx) marca `failedId` e mostra aviso com “Descartar alterações
-     locais do grupo” e “Tentar novamente”.
-7. Erros de rede/5xx/timeout → `offline` com backoff exponencial (2 s → 60 s, teto).
+1. A UI chama `Store.save(group, base)`.
+2. `save()` abre transação Dexie RW em `groups` + `revisions`: se o cache local já mudou em relação
+   a `base`, aplica `reconcile(base, group, current)` (proteção contra edição concorrente em outra
+   aba/estado antigo); incrementa `version`; grava o snapshot e uma revisão com data/hora e userId.
+3. A UI só fecha o diálogo após a transação concluir; erro de transação vira alerta no diálogo.
+4. `Store.history(groupId)` lê as revisões locais para o diálogo “Histórico”.
+5. `Store.clear()` (“Apagar dados deste dispositivo”) fecha/apaga o banco Dexie e remove perfil,
+   favoritos, último grupo, cálculo e handoff; depois recarrega a página inicial.
 
-Gatilhos de sync: evento `online`, foco da janela (`focus`), polling de 7 s quando a aba está
-visível e após `save()`, além do botão manual de sincronização. Indicador de estado: “Em dia”,
-“Offline”, “Sincronizando”, “n na fila”.
+## Compartilhar / levar para outro aparelho (backup JSON)
+
+- **Exportar:** Perfil → “Exportar backup JSON” baixa `racho.json` com a lista de grupos; no grupo,
+  “Importar e exportar” baixa JSON/CSV ou imprime PDF.
+- **Importar:** Perfil → “Importar backup JSON” aceita lista de grupos, grupo único ou
+  `{ groups: [...] }`, valida o formato em runtime (`backup.ts`) e rejeita arquivos inválidos com
+  mensagem clara (limite de 5 MB e 500 grupos).
+- **Propriedade:** ao importar, o grupo passa a pertencer ao perfil local (dono = userId local; a
+  pessoa “você”/dono antigo recebe o userId local; despesas do dono antigo passam a ter `authorId`
+  local), então continua editável/gerenciável.
+- **Colisão de id:** se já existe grupo igual, conta como ignorado; se existe com o mesmo id e
+  conteúdo/versão diferente, o backup entra como cópia “(importado)” com novo id, sem sobrescrever.
 
 ## Invariantes
 
-1. Reenvio nunca duplica operação (idempotência no servidor + fila local).
-2. Conflito real no mesmo registro nunca é sobrescrito silenciosamente.
-3. Operações locais pendentes são persistidas, visíveis e recuperáveis após reload/interrupção.
-4. Dados locais são isolados por identidade e removidos no logout.
-5. Após convergir, saldos derivados por `balances()` são iguais nos dois dispositivos e a soma é
-   zero (o domínio permanece a única fonte de cálculo).
+1. Toda despesa/acerto salvo está persistido no IndexedDB antes de a UI confirmar.
+2. Versões incrementam monotonicamente e cada escrita gera revisão local; o cálculo financeiro
+   continua vindo do domínio puro (saldos e soma zero).
+3. Não existe escrita silenciosa de rede; nada sai do dispositivo sem ação explícita de exportar ou
+   copiar Pix.
+4. “Apagar dados deste dispositivo” remove grupos, histórico, perfil e favoritos, sem retorno.
 
 ## Cenário E2E obrigatório (`tests/sync.spec.ts`)
 
-Dispositivo A entra offline e registra despesa; dispositivo B registra outra despesa e sincroniza;
-A volta online e ambos convergem com os mesmos saldos. Em seguida A e B editam a mesma despesa
-offline; B sincroniza; A recebe erro de conflito e descarta a alteração local; A converge para a
-versão remota. O mesmo teste cobre convite individual (link/QR), isolamento de grupo por terceiro
-e uso único do convite.
+- Cria grupo e despesa; recarrega e confirma persistência no IndexedDB.
+- Carrega o editor, fica offline, adiciona despesa e confirma saldo.
+- Exporta backup JSON em Perfil; outro navegador começa vazio, importa o arquivo, vê o grupo com as
+  mesmas despesas/saldos e consegue gerenciar o grupo importado.
+- “Apagar dados do dispositivo” remove o grupo e volta para a landing; novo acesso começa vazio.
 
-## Limitações conhecidas e evolução
+## Limitações e evolução
 
-- Sync é pull completo (`GET /api/groups`) — sem paginação incremental nem Realtime/WebSocket;
-  escala para grupos pequenos/médios dentro dos limites atuais (2 MB, 10 mil despesas/acertos).
-- Sem background sync garantido com app fechado; não prometer esse comportamento.
-- Cache Dexie tem versão 1; mudanças futuras de modelo exigem `this.version(n).stores(...).upgrade`
-  e tratamento de fila antiga.
-- Supabase Realtime, quando adotado, deve manter Dexie + fila + reconcile como fonte offline, não
-  substituí-los.
-
-## Como estender com segurança
-
-- Mudou o formato de `Group`/`Expense`/`Settlement`? Atualize `server/validation.ts`
-  (`writeSchema`/`checkChanges`), `server/api.test.ts` e considere migração de cache/fila.
-- Não enfraqueça `reconcile`, `baseVersion`/409 ou idempotência; adicione casos ao
-  `tests/sync.spec.ts` em vez de mocks.
-- Rode `pnpm test:e2e:chromium` (sobe API + dev server via `webServer`), `pnpm typecheck`, `pnpm lint`.
+- Não há sincronização automática entre dispositivos, colaboração em tempo real nem convites.
+- Sem background sync; não há servidor para sincronizar com o app fechado.
+- Mudanças futuras no modelo `Group` devem considerar `this.version(n).stores(...).upgrade` no
+  Dexie e atualização do validador de backup (`backup.ts`).
+- O backend legado em `server/` não participa deste fluxo.

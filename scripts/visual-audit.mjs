@@ -1,5 +1,5 @@
-// Auditoria visual: captura screenshots das páginas públicas e do app autenticado.
-// Requer dev server em http://localhost:4200 e API em http://127.0.0.1:8787.
+// Auditoria visual: captura screenshots das páginas públicas e do app local.
+// Requer dev server em http://localhost:4200.
 import { mkdir } from 'node:fs/promises';
 
 import { chromium } from '@playwright/test';
@@ -48,21 +48,18 @@ try {
   await publicShot('ajuda-390', '/ajuda', mobile, { fullPage: true });
   await publicShot('splitwise-1440', '/alternativa-splitwise', desktop);
 
-  // Fluxo autenticado
+  // Fluxo do app local
   const context = await browser.newContext({ viewport: mobile, colorScheme: 'light' });
   const page = await context.newPage();
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /Começar grátis/ }).click();
-  await page.screenshot({ path: `${out}/app-login-390.png` });
-  await page.getByLabel('Seu nome').fill('Enzo');
-  await page.getByRole('button', { name: 'Continuar como convidado' }).click();
   await page.getByRole('button', { name: 'Criar primeiro grupo' }).click();
   await page.getByLabel('Nome do grupo').fill('Fim de semana em Paraty');
   await page.getByLabel('Tipo').click();
   await page.getByRole('option', { name: 'Viagem', exact: true }).click();
   await page.getByLabel('Outras pessoas').fill('Lia, Caio');
   await page.getByRole('button', { name: 'Criar grupo' }).click();
-  await page.getByRole('button', { name: 'Sincronizar' }).click();
+  await page.getByText('Salvo neste navegador').waitFor();
   await page.waitForTimeout(400);
   const addExpense = async (amount, title) => {
     await page.getByRole('button', { name: 'Nova despesa' }).first().click();

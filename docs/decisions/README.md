@@ -15,7 +15,8 @@ ferramentas) devem ser adicionadas aqui como arquivos numerados usando o templat
 | [0003](./0003-supabase-integration-pending.md)     | Integração Supabase (projeto Racho) - local-first                                                | Aceita (local)                      | 2026-12-15 |
 | [0004](./0004-hosted-supabase-worker-api.md)       | Arquitetura de produção: Supabase hospedado + Cloudflare Worker (Hono)                           | Substituída por 0006                | 2026-12-15 |
 | [0005](./0005-auth-guest-or-google.md)             | Autenticação: convidado ou Google Auth (sem login/senha próprio)                                 | Aceita e implementada               | 2026-12-15 |
-| [0006](./0006-cloudflare-d1-worker-google-auth.md) | Produção: Cloudflare Worker + D1 e Google OAuth direto                                           | Aceita e implementada               | 2026-12-15 |
+| [0006](./0006-cloudflare-d1-worker-google-auth.md) | Produção: Cloudflare Worker + D1 e Google OAuth direto                                           | Substituída pelo app em 0007        | 2026-12-15 |
+| [0007](./0007-local-only-browser-storage.md)       | App 100% local, sem login, dados no navegador e backup JSON                                      | Aceita e implementada               | 2026-12-15 |
 
 ## Template
 

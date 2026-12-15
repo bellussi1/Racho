@@ -19,16 +19,10 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  // Sobe API local e dev server automaticamente quando o alvo é o ambiente local.
+  // Sobe apenas o dev server quando o alvo é o ambiente local (o app não depende de API).
   ...(local
     ? {
         webServer: [
-          {
-            command: 'pnpm exec tsx server/index.ts',
-            url: 'http://127.0.0.1:8787/api/groups',
-            reuseExistingServer: true,
-            timeout: 60000,
-          },
           {
             command: 'pnpm exec ng serve --port 4200',
             url: 'http://localhost:4200',

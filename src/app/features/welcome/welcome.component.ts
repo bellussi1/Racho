@@ -109,7 +109,7 @@ export class WelcomeComponent {
       ],
     },
   ];
-  startRequested = output<string>();
+  startRequested = output<void>();
   calculate = output<{ total: number; count: number }>();
   count = signal(4);
   amount = signal('180,00');

@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { expect, type Page, test } from '@playwright/test';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -15,17 +13,11 @@ async function noConsoleErrors(page: Page, action: () => Promise<void>) {
   expect(errors).toEqual([]);
 }
 
-async function continueAsGuest(page: Page, name: string) {
-  await page.getByLabel('Seu nome').fill(name);
-  await button(page, 'Continuar como convidado').click();
+async function createGroupFromCalculator(page: Page) {
   await expect(page.getByLabel('Nome do grupo')).toBeVisible();
-}
-
-async function becomeGuestAndCreateGroup(page: Page, name: string) {
-  await continueAsGuest(page, name);
   await button(page, 'Criar grupo').click();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.locator('button.sync')).toHaveText('Em dia', { timeout: 20000 });
+  await expect(page.getByText('Salvo neste navegador')).toBeVisible();
 }
 
 test('dividir conta: centavos determinísticos e conversão em grupo real', async ({ page }) => {
@@ -40,7 +32,7 @@ test('dividir conta: centavos determinísticos e conversão em grupo real', asyn
     .getByRole('button', { name: /Criar grupo no Rachô/ })
     .click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await becomeGuestAndCreateGroup(page, 'Calculadora ' + randomUUID().slice(0, 6));
+  await createGroupFromCalculator(page);
   await expect(page.getByLabel('Outras pessoas')).toHaveCount(0);
   await expect(page.getByText('Recebe R$ 66,66', { exact: true })).toBeVisible();
   await expect(page.getByText('Conta compartilhada')).toBeVisible();
@@ -109,38 +101,17 @@ test('landing: menu mobile abre, fecha e navega pelo teclado', async ({ page }) 
   await expect(page).toHaveURL(/\/dividir-viagem$/);
 });
 
-test('login Google aparece no modal quando o provedor está configurado', async ({ page }) => {
-  await page.route('**/api/auth/config', (route) => route.fulfill({ json: { google: true } }));
+test('abre o app sem login, sem modal e sem chamar API', async ({ page }) => {
+  const apiRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) apiRequests.push(request.url());
+  });
   await page.goto('/');
   await page.getByRole('button', { name: /Começar grátis/ }).click();
-  await expect(page.getByRole('button', { name: 'Continuar com Google' })).toBeVisible();
-  await expect(page.getByLabel('Seu nome')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Continuar como convidado' })).toBeVisible();
-});
-
-test('retorno de auth com erro limpa a URL e mostra o aviso no modal', async ({ page }) => {
-  await page.goto('/?auth_error=google_cancelled');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('alert')).toContainText('Entrada com Google cancelada.');
-  await expect.poll(() => new URL(page.url()).search).toBe('');
-});
-
-test('retorno de auth troca o código por sessão e abre o app', async ({ page }) => {
-  await page.route('**/api/auth/exchange', (route) =>
-    route.fulfill({
-      json: {
-        token: 'b'.repeat(43),
-        userId: randomUUID(),
-        name: 'Ana Google',
-        provider: 'google',
-        email: 'ana@example.com',
-      },
-    }),
-  );
-  await page.route('**/api/groups', (route) => route.fulfill({ json: [] }));
-  await page.goto('/?auth_code=' + 'a'.repeat(43));
-  await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
-  await expect.poll(() => new URL(page.url()).search).toBe('');
+  await expect(page.getByRole('heading', { name: 'Olá, Você!' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Salvo neste navegador')).toBeVisible();
+  expect(apiRequests).toEqual([]);
 });
 
 test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ page }) => {
@@ -161,11 +132,8 @@ test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ p
   await result(page)
     .getByRole('button', { name: /Criar grupo no Rachô/ })
     .click();
-  await continueAsGuest(page, 'Restaurante ' + randomUUID().slice(0, 6));
   await expect(page.getByLabel('Outras pessoas')).toHaveValue('Pessoa 2, Pessoa 3');
-  await button(page, 'Criar grupo').click();
-  await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.locator('button.sync')).toHaveText('Em dia', { timeout: 20000 });
+  await createGroupFromCalculator(page);
   await expect(page.getByText('Deve R$ 22,00', { exact: true })).toHaveCount(2);
   await expect(page.getByText('Recebe R$ 44,00', { exact: true })).toBeVisible();
 });
@@ -180,7 +148,6 @@ test('calculadora de churrasco: lista de compras e custo por pessoa', async ({ p
   await result(page)
     .getByRole('button', { name: /Criar grupo no Rachô/ })
     .click();
-  await continueAsGuest(page, 'Churras ' + randomUUID().slice(0, 6));
   await expect(page.getByLabel('Nome do grupo')).toHaveValue('Churrasco');
   await expect(page.getByLabel('Tipo')).toContainText('Churrasco');
   await expect(page.getByLabel('Outras pessoas')).toHaveValue(/Pessoa 12/);

@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LogIn, LucideAngularModule, X } from 'lucide-angular';
+import { LucideAngularModule, X } from 'lucide-angular';
 
 import { money } from '../../../domain';
 import type { Group } from '../../../model';
@@ -36,7 +36,7 @@ import { WorkspaceService } from './workspace.service';
 export class WorkspaceDialogsComponent {
   readonly workspace = inject(WorkspaceService);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('modal');
-  readonly icons = { LogIn, X };
+  readonly icons = { X };
   readonly money = money;
 
   actor(entry: { userId: string; group: Group }): string {

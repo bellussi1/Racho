@@ -10,16 +10,43 @@
         (ngModelChange)="theme.set($event)"
       />
     </div>
-    @if (user.provider === 'google') {
-      <p>Conta Google conectada{{ user.email ? ' · ' + user.email : '' }}.</p>
-    } @else {
-      <p>
-        Você está usando uma sessão de convidado. Entre com Google para manter seus grupos em outros
-        aparelhos e recuperar o acesso quando quiser.
-      </p>
-      <button class="soft" (click)="workspace.open('Vincular')">Vincular conta Google</button>
+    <label class="form-field"
+      ><span class="field-label">Seu nome</span
+      ><input
+        name="profileName"
+        maxlength="80"
+        autocomplete="nickname"
+        [ngModel]="name"
+        (ngModelChange)="name = $event"
+    /></label>
+    <button class="soft" type="button" [disabled]="busy()" (click)="saveName()">Salvar nome</button>
+    <p>
+      Seus grupos, despesas e histórico ficam salvos somente neste navegador, sem login e sem
+      servidor. Para usar os mesmos dados em outro aparelho ou compartilhar um grupo com alguém,
+      exporte um backup JSON e importe no outro aparelho.
+    </p>
+    <div class="backup-actions">
+      <button class="soft" type="button" (click)="exportBackup()">Exportar backup JSON</button>
+      <label class="soft file-button">
+        Importar backup JSON
+        <input
+          type="file"
+          accept=".json,application/json"
+          aria-label="Escolher backup JSON"
+          [disabled]="busy()"
+          (change)="importBackup(fileInput.files?.[0]); fileInput.value = ''"
+          #fileInput
+        />
+      </label>
+    </div>
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
     }
-    <button class="soft" (click)="workspace.backup()">Exportar meus grupos em JSON</button>
-    <button class="outline" (click)="workspace.open('Sair')">Sair deste dispositivo</button>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button class="outline" type="button" (click)="workspace.open('Apagar')">
+      Apagar dados deste dispositivo
+    </button>
   </section>
 }

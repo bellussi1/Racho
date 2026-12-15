@@ -1,5 +1,13 @@
 # Estado de implementação — Rachô
 
+> **Modo atual (ADR 0007, 2026-12-15): 100% local, sem login e sem servidor.** O app abre direto
+> com perfil local no navegador, salva grupos/histórico em IndexedDB (`racho-local`) e compartilha
+> por backup JSON (Perfil → Exportar/Importar backup JSON). As linhas abaixo sobre visitante/Google,
+> convites, API, D1 e Supabase descrevem o modo anterior e ficam como **legado histórico** (o
+> backend em `server/` permanece no repositório, dormente, sem uso pelo frontend). Estado atual
+> verificado: `pnpm validate` 47/47 testes, E2E Chromium completo, build SSG, PWA, offline e backup
+> JSON. Para o estado vigente, ver `docs/ACTIVE_CONTEXT.md` e `docs/OFFLINE_SYNC.md`.
+
 Atualizado em 2026-12-15 (inclui fundação de engenharia, setup de agentes, Supabase local e arquitetura feature-first). Status: **OK** (implementado e verificado), **PARTIAL** (incompleto ou
 com lacuna relevante), **BLOCKED** (depende de credencial/permissão/ambiente indisponível),
 **REJECTED** (descartado com justificativa), **PENDING** (não iniciado).

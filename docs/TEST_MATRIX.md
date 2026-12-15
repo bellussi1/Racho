@@ -1,5 +1,15 @@
 # Matriz de testes e verificações
 
+> **Atualização principal — modo 100% local (ADR 0007, 2026-12-15):** o app não tem autenticação nem
+> API; os dados ficam no IndexedDB do navegador e o compartilhamento é por backup JSON. Evidência
+> atual: `pnpm validate` exit 0 (Vitest **47/47 em 10 arquivos**, incluindo `backup.spec.ts`;
+> depcruise 67 módulos/161 deps/0 violações), `pnpm build` 13 rotas SSG (532,77 kB / 147,75 kB
+> gzip), `pnpm test:e2e:chromium` verde (fluxos, dados locais/offline/backup JSON, calculadoras,
+> público e axe WCAG 2.2 AA), `pnpm test:pwa` OK, `pnpm test:api` 3/3 no backend legado,
+> `check:unused`/`check:secrets` OK. As seções históricas abaixo descrevem fases anteriores
+> (login/D1/sync) e permanecem como registro; `tests/sync.spec.ts` agora cobre persistência local,
+> offline, backup JSON entre navegadores e apagar dados.
+
 Última atualização: **2026-12-15** (fase 2: rotas/App Shell, projeções incrementais, Store,
 PWA/test:pwa), Windows 11, Node 24.13.0, pnpm 10.28.1. Valores atuais: **42 testes unitários em 9
 arquivos**, dependency-cruiser 57 módulos/139 deps/0 violações, build 504,07 kB (142,25 kB gzip),

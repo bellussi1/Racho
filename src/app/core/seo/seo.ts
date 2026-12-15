@@ -52,8 +52,8 @@ export function webApplicationJsonLd() {
       'Divisão igual, por valores, porcentagem, pesos e por item',
       'Saldos e sugestões de acerto',
       'Pix Copia e Cola e QR Code gerados localmente',
-      'Funcionamento offline com sincronização',
-      'Importação de CSV do Splitwise e exportação dos dados',
+      'Funcionamento offline com dados salvos no navegador',
+      'Importação de CSV do Splitwise, exportação e backup JSON',
     ],
   };
 }

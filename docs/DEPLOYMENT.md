@@ -1,5 +1,11 @@
 # Deploy, operação e roadmap — Rachô
 
+> **Modo atual (ADR 0007, 2026-12-15):** o app é 100% local e gratuito, sem login e sem API; os dados
+> ficam no IndexedDB do navegador e o compartilhamento é por backup JSON. As seções sobre API/D1,
+> Google OAuth, Supabase e sincronização descrevem o backend legado (`server/`), preservado como
+> histórico e não usado pelo frontend. O deploy continua sendo Static Assets (Cloudflare Worker
+> `racho`) e exige aprovação explícita. Ver `docs/ACTIVE_CONTEXT.md`.
+
 ## 1. Ambiente local
 
 Pré-requisitos: Node 24 (testado 24.13.0), pnpm 10.28.1. Nenhuma conta externa, Docker ou serviço pago é

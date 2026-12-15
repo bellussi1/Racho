@@ -1,5 +1,5 @@
 import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import {
   ArrowLeft,
   Check,
@@ -7,7 +7,6 @@ import {
   Home,
   LucideAngularModule,
   Plus,
-  RefreshCw,
   UserRound,
   Users,
 } from 'lucide-angular';
@@ -39,10 +38,9 @@ export class AppShellComponent {
   readonly workspace = inject(WorkspaceService);
   private readonly view = inject(GroupViewService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly handoffService = inject(HandoffService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly icons = { Plus, ArrowLeft, RefreshCw, Check };
+  readonly icons = { Plus, ArrowLeft, Check };
   readonly nav = [
     { name: 'Início', icon: Home },
     { name: 'Grupos', icon: Users },
@@ -81,57 +79,54 @@ export class AppShellComponent {
     });
     this.destroyRef.onDestroy(() => subscription.unsubscribe());
     if (!browser) return;
+
     const params = new URLSearchParams(location.search);
-    const authCode = params.get('auth_code');
-    const authError = params.get('auth_error');
-    if (authCode || authError) {
+    // Retornos antigos de login Google não existem mais neste modo local.
+    if (params.has('auth_code') || params.has('auth_error')) {
       params.delete('auth_code');
       params.delete('auth_error');
-      const clean =
-        location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
-      history.replaceState(null, '', clean);
-      if (authCode) {
-        void this.workspace.finishGoogleAuth(authCode);
-        return;
-      }
-      const messages: Record<string, string> = {
-        google_cancelled: 'Entrada com Google cancelada.',
-        google_state: 'A tentativa de entrada com Google expirou. Tente novamente.',
-        google_in_use: 'Esta conta Google já está vinculada a outro usuário.',
-        google_unverified: 'Confirme seu e-mail no Google e tente novamente.',
-        google_unavailable: 'Login com Google indisponível neste ambiente.',
-      };
-      this.workspace.open('Entrar');
-      this.workspace.error.set(
-        messages[authError ?? ''] ?? 'Não foi possível entrar com o Google. Tente novamente.',
-      );
-      return;
+      this.cleanUrl(params);
     }
-    const query = this.route.snapshot.queryParamMap;
-    setTimeout(() => {
-      if (this.workspace.invite) this.workspace.open(this.s.session() ? 'Convite' : 'Começar');
-      else if (this.handoffService.pending()) {
-        this.workspace.handoff = this.handoffService.pending();
-        this.workspace.open(this.s.session() ? 'Grupo' : 'Começar');
-      } else if (!this.s.session() && query.has('entrar')) this.workspace.open('Entrar');
-      else if (!this.s.session() && query.has('comecar')) this.workspace.open('Começar');
-    });
+    if (location.hash.startsWith('#convite=')) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    const handoff = this.handoffService.pending();
+    const wantsApp =
+      params.has('comecar') ||
+      params.has('entrar') ||
+      location.pathname !== '/' ||
+      Boolean(handoff);
+    if (wantsApp && !this.s.session()) {
+      this.s.start();
+      if (params.has('comecar') || params.has('entrar')) {
+        params.delete('comecar');
+        params.delete('entrar');
+        this.cleanUrl(params);
+      }
+    }
+    if (handoff) {
+      setTimeout(() => {
+        if (!this.workspace.mode()) {
+          this.workspace.handoff = handoff;
+          this.workspace.open('Grupo');
+        }
+      });
+    }
+  }
+
+  private cleanUrl(params: URLSearchParams): void {
+    const query = params.toString();
+    history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + location.hash);
+  }
+
+  start(): void {
+    this.s.start();
   }
 
   private currentPath(): string {
     const raw = this.url().split(/[?#]/)[0] ?? '/';
     if (raw.length > 1 && raw.endsWith('/')) return raw.slice(0, -1);
     return raw;
-  }
-
-  syncText(): string {
-    return this.s.offline()
-      ? 'Offline'
-      : this.s.pending()
-        ? this.s.pending() + ' na fila'
-        : this.s.busy()
-          ? 'Sincronizando'
-          : 'Em dia';
   }
 
   navigateTo(name: string): void {

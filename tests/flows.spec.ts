@@ -14,16 +14,14 @@ async function choose(page: Page, label: string, option: string) {
 
 async function synced(page: Page) {
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.locator('button.sync')).toHaveText('Em dia', { timeout: 20000 });
   await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByText('Salvo neste navegador')).toBeVisible();
 }
 
 async function createGroup(page: Page, type = 'Amigos') {
   const id = randomUUID().slice(0, 8);
   await page.goto('/');
   await button(page, 'Começar grátis').click();
-  await page.getByLabel('Seu nome').fill('Teste ' + id);
-  await button(page, 'Continuar como convidado').click();
   await button(page, 'Criar primeiro grupo').click();
   await page.getByLabel('Nome do grupo').fill('Grupo ' + id);
   await choose(page, 'Tipo', type);
@@ -48,7 +46,7 @@ test('corrige, anula, audita e restaura uma despesa', async ({ page }) => {
   await page.getByRole('button', { name: /Passeio/ }).click();
   await button(page, 'Editar despesa').click();
   await choose(page, 'Como dividir?', 'Valores exatos');
-  await page.getByLabel(/Teste .* · Valor/).fill('20');
+  await page.getByLabel('Você · Valor').fill('20');
   await page.getByLabel('Beta · Valor').fill('40');
   await button(page, 'Salvar alterações').click();
   await synced(page);

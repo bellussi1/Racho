@@ -33,8 +33,8 @@
   </div>
   <div class="header-actions">
     <app-theme-toggle />
-    <button type="button" class="outline header-enter" (click)="startRequested.emit('Entrar')">
-      Entrar <lucide-icon [img]="icons.ArrowUpRight" [size]="17" />
+    <button type="button" class="outline header-enter" (click)="startRequested.emit()">
+      Abrir app <lucide-icon [img]="icons.ArrowUpRight" [size]="17" />
     </button>
     <button
       #menuToggle
@@ -61,10 +61,10 @@
         </nav>
       }
       <div class="menu-actions">
-        <button type="button" class="outline" (click)="closeMenu(); startRequested.emit('Entrar')">
-          Entrar
+        <button type="button" class="outline" (click)="closeMenu(); startRequested.emit()">
+          Abrir app
         </button>
-        <button type="button" class="btn" (click)="closeMenu(); startRequested.emit('Começar')">
+        <button type="button" class="btn" (click)="closeMenu(); startRequested.emit()">
           Começar grátis <lucide-icon [img]="icons.ArrowRight" [size]="16" />
         </button>
       </div>
@@ -92,7 +92,7 @@
       <p>
         Divida gastos com amigos, veja quem deve pra quem e acerte por Pix. Tudo em um só lugar.
       </p>
-      <button class="btn" (click)="startRequested.emit('Começar')">
+      <button class="btn" (click)="startRequested.emit()">
         Começar grátis <lucide-icon [img]="icons.ArrowRight" />
       </button>
       <small><lucide-icon [img]="icons.Check" [size]="17" /> Sem cadastro obrigatório</small>
@@ -171,8 +171,8 @@
       <article>
         <b>01 &nbsp; Junte a turma</b>
         <p>
-          Crie um grupo com os nomes das pessoas. Compartilhe um convite individual com quem quiser
-          participar.
+          Crie um grupo com os nomes das pessoas. Para compartilhar, exporte o grupo em JSON e envie
+          para quem quiser usar no próprio navegador.
         </p>
       </article>
       <article>

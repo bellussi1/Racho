@@ -1,5 +1,11 @@
 # Especificação de produto — Rachô
 
+> **Modo atual (ADR 0007, 2026-12-15):** o app é 100% local e gratuito, sem login e sem API; os dados
+> ficam no IndexedDB do navegador e o compartilhamento é por backup JSON. As seções sobre
+> visitante/Google, convites, API/D1/Supabase e sincronização descrevem o backend legado
+> (`server/`), preservado como histórico e não usado pelo frontend. Ver `docs/ACTIVE_CONTEXT.md` e
+> `docs/OFFLINE_SYNC.md`.
+
 ## 1. Missão e princípios
 
 Rachô existe para resolver o momento chato depois do rolê: **saber quem deve o quê e acertar as

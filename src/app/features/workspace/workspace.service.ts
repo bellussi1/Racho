@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { parseMoney, split, sum } from '../../../domain';
@@ -6,7 +6,6 @@ import { type Expense, type Group, type Settlement } from '../../../model';
 import { GroupViewService } from '../../core/state/group-view.service';
 import { Store, uuid } from '../../core/state/store';
 import { type Handoff, HandoffService } from '../../shared/handoff/handoff';
-import { qrDataUrl } from '../../shared/utilities/qr';
 
 const upsert = <T extends { id: string }>(rows: T[], item: T) =>
   rows.some((r) => r.id === item.id)
@@ -15,7 +14,7 @@ const upsert = <T extends { id: string }>(rows: T[], item: T) =>
 const browser = typeof window !== 'undefined';
 const CALC_KEY = 'racho-calc';
 
-/** Diálogos e operações da área autenticada (mantém o App Shell só com layout/navegação). */
+/** Diálogos e operações do workspace local (dados ficam no IndexedDB do navegador). */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceService {
   readonly store = inject(Store);
@@ -40,27 +39,20 @@ export class WorkspaceService {
   readonly mode = signal('');
   readonly error = signal('');
   readonly waiting = signal(false);
-  readonly googleEnabled = computed(() => this.store.authConfig().google);
 
-  name = '';
   title = '';
   type = 'Amigos';
   people = '';
   budget = '';
   description = '';
-  link = '';
-  qr = '';
-  copied = false;
   base: Group | undefined;
   expense: Expense | undefined;
   calc: { total: number; count: number } | undefined;
   handoff: Handoff | null = null;
   history: { date: string; userId: string; group: Group }[] = [];
-  invite: string | null = null;
 
   constructor() {
     if (!browser) return;
-    this.invite = new URLSearchParams(location.hash.slice(1)).get('convite');
     try {
       const raw = sessionStorage.getItem(CALC_KEY);
       if (raw) {
@@ -85,7 +77,8 @@ export class WorkspaceService {
   startCalculation(calc: { total: number; count: number }): void {
     this.calc = calc;
     if (browser) sessionStorage.setItem(CALC_KEY, JSON.stringify(calc));
-    this.open('Começar');
+    this.store.start();
+    this.open('Grupo');
   }
 
   async run(fn: () => Promise<void>): Promise<void> {
@@ -106,8 +99,6 @@ export class WorkspaceService {
     if (mode === 'Despesa' && g && browser) localStorage.setItem('lastGroup', g.id);
     this.expense = e;
     this.error.set('');
-    this.link = this.qr = '';
-    this.copied = false;
     if (mode === 'Grupo') {
       const h = g ? null : this.handoff;
       this.title = g?.name ?? h?.groupName ?? '';
@@ -123,6 +114,7 @@ export class WorkspaceService {
         ? (BigInt(g.budget) / 100n).toString() + ',' + String(g.budget % 100).padStart(2, '0')
         : '';
       this.description = g?.description ?? h?.description ?? '';
+      if (h) this.handoff = h;
     }
     this.mode.set(mode);
   }
@@ -134,42 +126,6 @@ export class WorkspaceService {
     if (browser) sessionStorage.removeItem(CALC_KEY);
     this.handoff = null;
     this.handoffService.clear();
-  }
-
-  private afterAuth(): void {
-    if (this.invite) this.open('Convite');
-    else if (this.calc || this.handoff || this.handoffService.pending()) {
-      this.handoff = this.handoff ?? this.handoffService.pending();
-      this.open('Grupo');
-    } else this.close();
-  }
-
-  async authenticate(): Promise<void> {
-    const name = this.name.trim();
-    if (!name) throw Error('Informe seu nome.');
-    await this.store.guest(name);
-    this.afterAuth();
-  }
-
-  async startGoogle(): Promise<void> {
-    const url = await this.store.startGoogle();
-    location.assign(url);
-  }
-
-  async finishGoogleAuth(code: string): Promise<void> {
-    this.mode.set('Entrar');
-    await this.run(async () => {
-      await this.store.exchangeGoogle(code);
-      this.afterAuth();
-    });
-  }
-
-  async join(): Promise<void> {
-    const group = await this.store.join(this.invite!);
-    this.invite = null;
-    history.replaceState(null, '', '/');
-    this.close();
-    await this.router.navigate(['/groups', group.id]);
   }
 
   async saveGroup(): Promise<void> {
@@ -301,43 +257,8 @@ export class WorkspaceService {
     return this.update({ ...g, archived: !g.archived });
   }
 
-  async invitePerson(id: string): Promise<void> {
-    this.link = this.qr = '';
-    this.copied = false;
-    const { token } = await this.store.api<{ token: string }>(
-      'groups/' + this.base!.id + '/invite',
-      { personId: id },
-    );
-    this.link = location.origin + '/#convite=' + encodeURIComponent(token);
-    this.qr = await qrDataUrl(this.link);
-  }
-
-  async revoke(): Promise<void> {
-    await this.store.api('groups/' + this.base!.id + '/invite', undefined, 'DELETE');
-    this.link = this.qr = '';
-    this.copied = true;
-  }
-
   async audit(): Promise<void> {
-    this.history = await this.store.api('groups/' + this.base!.id + '/history');
-  }
-
-  async copy(): Promise<void> {
-    await navigator.clipboard.writeText(this.link);
-    this.copied = true;
-  }
-
-  whatsapp(): string {
-    return (
-      'https://wa.me/?text=' +
-      encodeURIComponent('Vamos dividir a conta no Rachô? Este convite é só seu. ' + this.link)
-    );
-  }
-
-  discard(): void {
-    const id = this.store.failedId();
-    if (confirm('Descartar todas as alterações locais pendentes deste grupo?'))
-      void this.run(() => this.store.discard(id));
+    this.history = await this.store.history(this.base!.id);
   }
 
   backup(): void {

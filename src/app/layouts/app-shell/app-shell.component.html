@@ -32,29 +32,16 @@
         </div>
         <div class="actions">
           <app-theme-toggle />
-          <button
-            class="sync"
-            (click)="s.sync(true)"
-            [attr.aria-label]="'Sincronizar: ' + syncText()"
-          >
-            <lucide-icon
-              [img]="s.pending() || s.offline() || s.busy() ? icons.RefreshCw : icons.Check"
-              [size]="16"
-            />{{ syncText() }}
-          </button>
+          <span class="sync">
+            <lucide-icon [img]="icons.Check" [size]="16" />Salvo neste navegador
+          </span>
           <button class="btn desktop" (click)="workspace.add()">
             <lucide-icon [img]="icons.Plus" [size]="19" />Nova despesa
           </button>
         </div>
       </header>
       @if (s.error()) {
-        <div class="notice" role="alert">
-          {{ s.error() }}
-          @if (s.failedId()) {
-            <button (click)="workspace.discard()">Descartar alterações locais do grupo</button>
-          }
-          <button (click)="s.sync(true)">Tentar novamente</button>
-        </div>
+        <div class="notice" role="alert">{{ s.error() }}</div>
       }
       @if (!workspace.mode() && workspace.error()) {
         <p role="alert">{{ workspace.error() }}</p>
@@ -63,9 +50,6 @@
     </main>
   </div>
 } @else {
-  <app-welcome
-    (startRequested)="workspace.open($event)"
-    (calculate)="workspace.startCalculation($event)"
-  />
+  <app-welcome (startRequested)="start()" (calculate)="workspace.startCalculation($event)" />
 }
 <app-workspace-dialogs />

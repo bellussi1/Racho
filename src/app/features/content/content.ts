@@ -24,7 +24,7 @@ const PRIVACY_FAQ: Faq[] = [
   },
   {
     q: 'A chave Pix que eu digito fica salva?',
-    a: 'Não. A chave é usada apenas no seu navegador para montar o código Pix Copia e Cola e o QR Code. Ela não é enviada para a API do Rachô nem gravada no histórico.',
+    a: 'Não. A chave é usada apenas no seu navegador para montar o código Pix Copia e Cola e o QR Code. Ela não sai do seu dispositivo nem é gravada no histórico.',
   },
 ];
 
@@ -41,18 +41,17 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: 'Quais dados o Rachô usa',
         bullets: [
-          'Nome ou apelido informado ao entrar como convidado.',
-          'Quando você opta por entrar com Google: identificador da conta Google, nome, e-mail e foto de perfil públicos do Google. Não armazenamos senha.',
+          'Nome do perfil local, que você pode alterar em Perfil.',
           'Dados dos grupos: nomes dos participantes, despesas, divisões, acertos, descrições e histórico de versões.',
-          'No seu navegador: sessão, tema, favoritos e um cache local dos grupos (IndexedDB) para funcionar offline.',
-          'Chave Pix e cidade do recebedor, quando você gera um código Pix: usadas somente na memória do seu navegador, sem envio para o servidor.',
+          'No seu navegador: perfil local, grupos e histórico (IndexedDB), além de tema e favoritos (localStorage).',
+          'Chave Pix e cidade do recebedor, quando você gera um código Pix: usadas somente na memória do seu navegador e não são salvas.',
         ],
       },
       {
         heading: 'Onde os dados ficam',
         paragraphs: [
-          'Em produção, os dados ficam no Cloudflare D1 (SQLite gerenciado) atrás de uma API no Cloudflare Worker; em desenvolvimento local, usam o mesmo schema em um arquivo SQLite no computador. A API verifica a participação no grupo antes de devolver ou alterar qualquer dado: uma pessoa só acessa os grupos dos quais participa.',
-          'Convites são links individuais de uso único, com prazo de sete dias, armazenados apenas como hash. Ao sair da conta, o Rachô apaga a sessão e remove o cache local daquele usuário no navegador.',
+          'Todos os dados ficam somente no armazenamento local do seu navegador (IndexedDB e localStorage), no aparelho e no perfil de navegador que você está usando. O Rachô não envia grupos, despesas ou perfil para servidores.',
+          'Por isso, cada navegador tem seus próprios dados. Para levar um grupo para outro aparelho ou compartilhar com alguém, exporte um backup JSON e importe no outro navegador. Em Perfil, “Apagar dados deste dispositivo” remove tudo o que foi salvo localmente.',
         ],
       },
       {
@@ -67,7 +66,7 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: 'Compartilhamento',
         paragraphs: [
-          'Seus dados só saem do Rachô quando você compartilha algo manualmente: um convite, um código Pix, um lembrete ou um resumo pelo WhatsApp, ou ao exportar um arquivo. O aplicativo abre o WhatsApp com o texto pronto, mas nada é enviado automaticamente.',
+          'Seus dados não são enviados automaticamente para lugar nenhum. Eles só saem do dispositivo quando você exporta um arquivo (CSV, JSON ou PDF) e decide compartilhá-lo, ou quando copia um código Pix para pagar. Nada é enviado sem a sua ação.',
         ],
       },
       {
@@ -75,14 +74,14 @@ export const DOCS: Record<string, ContentDoc> = {
         bullets: [
           'Acesso e portabilidade: exporte os dados do grupo em CSV, JSON ou PDF pela própria interface; o perfil permite baixar um JSON com todos os seus grupos.',
           'Correção: despesas, grupos e acertos podem ser editados; toda alteração gera uma nova versão no histórico do grupo.',
-          'Exclusão: sair da conta remove a sessão e o cache local. A exclusão automatizada da conta inteira ainda não está implementada nesta versão e é uma pendência obrigatória antes do lançamento público.',
+          'Exclusão: em Perfil, “Apagar dados deste dispositivo” remove todos os grupos, o histórico e o perfil local. Exporte um backup antes se quiser guardar uma cópia.',
           'Informação: esta página descreve as finalidades e o tratamento de dados de forma resumida.',
         ],
       },
       {
         heading: 'Segurança',
         paragraphs: [
-          'As sessões usam tokens aleatórios de 256 bits, armazenados apenas como hash, com validade de 30 dias. A API valida autorização e autenticidade das alterações no servidor, e o banco aplica Row Level Security. Ainda assim, nenhum sistema é infalível: o cache e a sessão no navegador não têm criptografia própria e podem ser afetados por XSS ou por acesso ao perfil do dispositivo.',
+          'Como não há conta nem servidor, não há token de sessão nem banco remoto. Ainda assim, os dados locais não têm criptografia própria e podem ser acessados por quem usar o mesmo perfil do navegador ou em caso de XSS. Mantenha o dispositivo protegido e exporte backups quando precisar guardar uma cópia.',
         ],
       },
       {
@@ -120,11 +119,11 @@ export const DOCS: Record<string, ContentDoc> = {
         ],
       },
       {
-        heading: '3. Sua conta e seus grupos',
+        heading: '3. Seus dados e seus grupos',
         bullets: [
-          'Você é responsável por manter sua conta Google e seu dispositivo em segurança e por avisar as pessoas certas quando usar um acesso de convidado.',
-          'Links de convite são individuais, expiram em sete dias e dão acesso ao histórico do grupo. Envie apenas ao destinatário.',
-          'Quem cria o grupo pode gerenciar participantes, convites e despesas de convidados sem conta. Cada participante vinculado representa a si próprio nos acertos.',
+          'O Rachô funciona sem login e guarda tudo no armazenamento local do navegador que você está usando.',
+          'Você é responsável por manter o dispositivo e o navegador em segurança e por exportar backups quando quiser conservar uma cópia.',
+          'Limpar os dados do navegador ou usar “Apagar dados deste dispositivo” remove os grupos e o histórico local de forma permanente.',
           'Você é responsável pelo conteúdo que registra, como descrições, observações e nomes de participantes.',
         ],
       },
@@ -137,14 +136,14 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: '5. Disponibilidade e limitações',
         paragraphs: [
-          'O Rachô é fornecido como está nesta versão. O cálculo financeiro é determinístico e testado, mas erros de uso, dados informados incorretamente ou conflitos entre dispositivos podem ocorrer. A sincronização offline detecta conflitos no mesmo registro e pede decisão manual, mas não substitui conferência dos valores antes de pagar.',
+          'O Rachô é fornecido como está nesta versão. O cálculo financeiro é determinístico e testado, mas erros de uso ou dados informados incorretamente podem ocorrer. Cada navegador mantém seus próprios dados; para compartilhar um grupo, exporte e importe um backup JSON. O aplicativo não substitui a conferência dos valores antes de pagar.',
           'Funcionalidades descritas como planejadas ou em preparação não fazem parte destes termos até serem disponibilizadas.',
         ],
       },
       {
         heading: '6. Seus dados',
         paragraphs: [
-          'Você pode exportar seus dados a qualquer momento em CSV, JSON ou PDF. O tratamento de dados pessoais é descrito na página de privacidade. A exclusão automatizada de conta ainda não está disponível nesta versão.',
+          'Você pode exportar seus dados a qualquer momento em CSV, JSON ou PDF e apagar todos os dados locais em Perfil. O tratamento de dados pessoais é descrito na página de privacidade.',
         ],
       },
       {
@@ -160,20 +159,20 @@ export const DOCS: Record<string, ContentDoc> = {
     path: '/ajuda',
     title: 'Ajuda — como usar o Rachô | Rachô',
     description:
-      'Guia rápido do Rachô: criar grupo, convidar amigos sem cadastro, registrar despesas, dividir por item, acertar por Pix, usar offline e importar dados do Splitwise.',
+      'Guia rápido do Rachô: criar grupo sem login, registrar despesas, dividir por item, acertar por Pix, usar offline, exportar backup JSON e importar dados do Splitwise.',
     h1: 'Como usar o Rachô',
     lead: 'Tudo o que você precisa para sair do “depois a gente vê” para uma conta resolvida em poucos toques.',
     sections: [
       {
-        heading: '1. Entre como convidado ou com Google',
+        heading: '1. Abra o app sem login',
         paragraphs: [
-          'Você não precisa de cadastro para começar. Em "Continuar como convidado", o Rachô cria uma sessão anônima neste dispositivo. Se quiser acessar de outros aparelhos ou manter o acesso, entre com Google — se já estiver como convidado, a conta Google é vinculada à sua sessão em Perfil, preservando seus grupos.',
+          'Clique em “Começar grátis” e o Rachô já abre o app neste navegador, sem cadastro, sem senha e sem Google. Seus grupos ficam salvos somente aqui, no armazenamento local do navegador (IndexedDB). Em Perfil você pode alterar o nome exibido.',
         ],
       },
       {
-        heading: '2. Crie um grupo e convide a turma',
+        heading: '2. Crie um grupo e adicione a turma',
         paragraphs: [
-          'Em “Novo grupo”, dê um nome, escolha o tipo (Viagem, Restaurante, Churrasco, Casa, Casal etc.) e digite os nomes das outras pessoas separados por vírgula. Em “Convidar”, gere um link individual para cada pessoa sem conta; quem abrir o link entra direto no grupo, sem instalar nada.',
+          'Em “Novo grupo”, dê um nome, escolha o tipo (Viagem, Restaurante, Churrasco, Casa, Casal etc.) e digite os nomes das outras pessoas separados por vírgula. Não há convites nem login: para compartilhar um grupo com outra pessoa, exporte o grupo em JSON e envie o arquivo; ela importa em Perfil → Importar backup JSON.',
         ],
       },
       {
@@ -198,24 +197,24 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: '6. Use sem internet',
         paragraphs: [
-          'O Rachô guarda os grupos no seu dispositivo. Se a conexão cair, continue registrando despesas: elas ficam em uma fila local e são sincronizadas quando você voltar a ficar online. Se outra pessoa alterou o mesmo registro nesse meio-tempo, o Rachô avisa e pede que você descarte ou revise a alteração local — nada é sobrescrito em silêncio.',
+          'O Rachô guarda os grupos no próprio navegador. Cada despesa ou acerto é salvo imediatamente no IndexedDB, sem depender de conexão. O app também pode ser instalado como PWA para abrir offline. Como os dados ficam só neste navegador, limpar os dados do navegador os apaga; use “Exportar backup JSON” em Perfil para guardar uma cópia.',
         ],
       },
       {
         heading: '7. Importe do Splitwise e exporte seus dados',
         paragraphs: [
-          'Em “Importar e exportar”, você pode enviar um CSV exportado do Splitwise (ou um CSV com colunas de data, descrição, valor e pagador), conferir a prévia linha a linha, ver duplicatas e importar apenas o que fizer sentido. A mesma tela exporta CSV, JSON e uma versão para impressão em PDF. A exportação básica é sempre gratuita.',
+          'Em “Importar e exportar”, você pode enviar um CSV exportado do Splitwise (ou um CSV com colunas de data, descrição, valor e pagador), conferir a prévia linha a linha, ver duplicatas e importar apenas o que fizer sentido. A mesma tela exporta o grupo em CSV, JSON e uma versão para impressão em PDF. Em Perfil, “Exportar backup JSON” baixa todos os grupos e “Importar backup JSON” restaura um backup de outro aparelho.',
         ],
       },
     ],
     faq: [
       {
-        q: 'Perdi o acesso de convidado. E agora?',
-        a: 'Sessões de convidado ficam vinculadas apenas a este dispositivo. Se você limpou os dados do navegador ou saiu sem vincular uma conta Google, não é possível recuperar a sessão anônima. Entre com Google e peça um novo convite ao administrador do grupo, se ainda houver uma vaga sua.',
+        q: 'Perdi os dados do navegador. E agora?',
+        a: 'Os grupos ficam somente no armazenamento deste navegador. Se você limpou os dados do site, trocou de aparelho ou usou outro navegador, não há recuperação automática: importe o último backup JSON exportado em Perfil. Por isso, exporte um backup de vez em quando.',
       },
       {
-        q: 'O administrador pode editar despesas de todo mundo?',
-        a: 'O dono do grupo e o autor de cada despesa podem editar ou anular a despesa. As demais pessoas podem lançar novas despesas e acertos. Toda alteração fica registrada no histórico de versões do grupo.',
+        q: 'Como funciona o histórico do grupo?',
+        a: 'Cada alteração salva uma nova versão do grupo no armazenamento local, com autor e data. O histórico fica disponível em “Histórico” na página do grupo enquanto os dados do navegador existirem.',
       },
       {
         q: 'Por que meu acerto ainda não mudou o saldo?',
@@ -232,7 +231,7 @@ export const DOCS: Record<string, ContentDoc> = {
     path: '/alternativa-splitwise',
     title: 'Alternativa ao Splitwise para dividir contas no Brasil | Rachô',
     description:
-      'Conheça o Rachô, um app brasileiro para dividir despesas com Pix, convite sem cadastro, modo restaurante por item, uso offline e exportação de dados.',
+      'Conheça o Rachô, um app brasileiro para dividir despesas com Pix, sem login, modo restaurante por item, dados salvos no navegador, uso offline e backup JSON.',
     h1: 'Um jeito brasileiro de dividir contas',
     lead: 'O Splitwise é uma das ferramentas mais conhecidas do mundo para dividir despesas. O Rachô nasceu da mesma necessidade — saber quem deve para quem sem discussão — mas com escolhas de produto pensadas para o Brasil.',
     sections: [
@@ -245,12 +244,12 @@ export const DOCS: Record<string, ContentDoc> = {
       {
         heading: 'Onde o Rachô se diferencia',
         bullets: [
-          'Participação sem cadastro permanente: cada pessoa sem conta recebe um link individual, com prazo de sete dias, e participa pelo navegador sem instalar nada.',
+          'Sem login nem cadastro: o app abre direto no navegador e salva os grupos localmente. Para compartilhar com a turma, exporte e importe um backup JSON.',
           'Pix sem intermediário: o Rachô gera Pix Copia e Cola e QR Code no próprio dispositivo, sem custódia e sem simular confirmação bancária. Você paga no app do banco e quem recebe confirma.',
           'Modo restaurante por item: cada pessoa marca o que consumiu; taxa de serviço e desconto entram na proporção do consumo.',
-          'Offline de verdade: os grupos ficam em cache no dispositivo (IndexedDB) e as alterações entram numa fila que sincroniza quando a conexão volta. Conflitos no mesmo registro são mostrados para decisão manual, sem sobrescrita silenciosa.',
+          'Offline de verdade: os grupos e o histórico ficam salvos no dispositivo (IndexedDB) e as alterações são gravadas na hora, sem depender de internet.',
           'Centavos exatos: todo cálculo usa inteiros em centavos; a sobra é distribuída de forma determinística e a soma dos saldos sempre fecha em zero.',
-          'Histórico de versões: cada alteração no grupo gera uma versão auditável com autor e data.',
+          'Histórico de versões local: cada alteração no grupo gera uma versão com autor e data, guardada no navegador.',
           'Dados seus: importação de CSV do Splitwise, exportação em CSV, JSON e PDF, e backup JSON dos seus grupos — sem paywall na exportação básica.',
           'Sem anúncios e sem limite artificial de despesas nesta versão.',
         ],
@@ -261,7 +260,7 @@ export const DOCS: Record<string, ContentDoc> = {
           'Transparência também faz parte da comparação. Nesta versão, o Rachô ainda não oferece:',
         ],
         bullets: [
-          'Login por link mágico de e-mail (a autenticação disponível é visitante ou conta Google).',
+          'Contas e sincronização automática entre aparelhos: os dados ficam somente neste navegador e são levados a outro aparelho por backup JSON.',
           'Leitura automática de recibos por OCR ou QR Code de NFC-e - o modo restaurante é manual, por item.',
           'Notificações push e lembretes automáticos.',
           'Aplicativos publicados na App Store e no Google Play — o empacotamento com Capacitor está preparado, mas não publicado.',

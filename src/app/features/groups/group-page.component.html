@@ -5,8 +5,7 @@
       <button class="btn" (click)="workspace.open('Acertos', g)">Acertar contas</button>
     }
     @if (g.ownerId === gv.uid()) {
-      <button class="outline" (click)="workspace.open('Grupo', g)">Gerenciar</button
-      ><button class="outline" (click)="workspace.open('Convites', g)">Convidar</button>
+      <button class="outline" (click)="workspace.open('Grupo', g)">Gerenciar</button>
     }
     <button class="outline" (click)="report.set(!report())">
       {{ report() ? 'Despesas' : 'Relatório' }}

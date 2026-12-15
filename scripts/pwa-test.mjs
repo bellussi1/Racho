@@ -1,9 +1,8 @@
-// Teste automatizado de rotas + PWA no build de produção (preview + API local).
+// Teste automatizado de rotas + PWA no build de produção (preview estático local).
 // Pré-requisito: `pnpm build` (usa dist/racho/browser). Uso: pnpm test:pwa
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 import { chromium } from '@playwright/test';
 
@@ -13,12 +12,6 @@ if (!existsSync(dist)) {
   console.error('Build ausente. Rode `pnpm build` antes de `pnpm test:pwa`.');
   process.exit(1);
 }
-const dataDir = mkdtempSync(join(tmpdir(), 'racho-pwa-'));
-const api = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server/index.ts'], {
-  cwd: root,
-  env: { ...process.env, RACHO_DATA_DIR: dataDir },
-  stdio: 'ignore',
-});
 const preview = spawn(process.execPath, ['scripts/preview.mjs'], {
   cwd: root,
   stdio: 'ignore',
@@ -39,7 +32,6 @@ async function waitFor(url) {
 
 let browser;
 try {
-  await waitFor('http://127.0.0.1:8787/api/groups');
   await waitFor('http://127.0.0.1:4300/');
   browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -52,19 +44,13 @@ try {
 
   await page.goto('http://127.0.0.1:4300/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /Começar grátis/ }).click();
-  await page.getByLabel('Seu nome').fill('PWA Teste');
-  await page.getByRole('button', { name: 'Continuar como convidado' }).click();
   await page.getByRole('button', { name: 'Criar primeiro grupo' }).click();
   await page.getByLabel('Nome do grupo').fill('Grupo PWA');
   await page.getByLabel('Outras pessoas').fill('Bia');
   await page.getByRole('button', { name: 'Criar grupo' }).click();
   await page.getByRole('heading', { name: 'Grupo PWA', exact: true }).waitFor();
   const groupUrl = new URL(page.url()).pathname;
-  await page.getByRole('button', { name: 'Sincronizar' }).click();
-  await page
-    .getByRole('button', { name: 'Sincronizar' })
-    .getByText('Em dia')
-    .waitFor({ timeout: 15000 });
+  await page.getByText('Salvo neste navegador').waitFor();
   await page.getByRole('button', { name: 'Nova despesa' }).first().click();
   await page.getByLabel('Valor em reais').fill('50,00');
   await page.getByLabel('Descrição', { exact: true }).fill('Jantar PWA');
@@ -84,8 +70,8 @@ try {
   await nav.getByRole('button', { name: 'Perfil', exact: true }).click();
   await page.waitForURL('http://127.0.0.1:4300/profile');
   await page.reload({ waitUntil: 'networkidle' });
-  if (!(await page.locator('app-profile-page').getByText('PWA Teste').isVisible()))
-    throw new Error('Reload em /profile perdeu a sessão/rota');
+  if (!(await page.locator('app-profile-page').getByText('Você').first().isVisible()))
+    throw new Error('Reload em /profile perdeu o perfil local/rota');
   await page.goto('http://127.0.0.1:4300' + groupUrl, { waitUntil: 'networkidle' });
   await page.getByRole('heading', { name: 'Grupo PWA', exact: true }).waitFor();
 
@@ -143,8 +129,5 @@ try {
   );
 } finally {
   await browser?.close();
-  api.kill();
   preview.kill();
-  await new Promise((resolveWait) => setTimeout(resolveWait, 300));
-  rmSync(dataDir, { recursive: true, force: true });
 }

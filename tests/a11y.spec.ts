@@ -53,18 +53,14 @@ test('fluxos do app (dashboard, grupo, despesa e acerto) sem violações', async
   test.setTimeout(120000);
   await page.goto('/');
   await page.getByRole('button', { name: /Começar grátis/ }).click();
-  await scan(page, 'modal de entrada');
-  await page.getByLabel('Seu nome').fill('Acessível');
-  await page.getByRole('button', { name: 'Continuar como convidado' }).click();
+  await expect(page.getByRole('heading', { name: 'Olá, Você!' })).toBeVisible();
   await scan(page, 'início sem grupos');
   await page.getByRole('button', { name: 'Criar primeiro grupo' }).click();
   await page.getByLabel('Nome do grupo').fill('Grupo de teste');
   await page.getByLabel('Outras pessoas').fill('Beta, Gama');
   await page.getByRole('button', { name: 'Criar grupo' }).click();
-  await page.getByRole('button', { name: 'Sincronizar' }).click();
-  await expect(page.getByRole('button', { name: 'Sincronizar' })).toHaveText('Em dia', {
-    timeout: 20000,
-  });
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('Salvo neste navegador')).toBeVisible();
   await scan(page, 'página do grupo');
   await page.getByRole('button', { name: 'Nova despesa' }).first().click();
   await page.getByLabel('Valor em reais').fill('90,00');
@@ -72,13 +68,13 @@ test('fluxos do app (dashboard, grupo, despesa e acerto) sem violações', async
   await scan(page, 'modal de nova despesa');
   await page.getByRole('button', { name: 'Salvar despesa' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Sincronizar' })).toHaveText('Em dia', {
-    timeout: 20000,
-  });
+  await expect(page.getByText('Salvo neste navegador')).toBeVisible();
   await scan(page, 'grupo com despesa');
   await page.getByRole('button', { name: 'Acertar contas' }).click();
   await scan(page, 'modal de acerto');
   await page.getByRole('button', { name: 'Fechar' }).last().click();
   await page.getByRole('button', { name: 'Relatório' }).click();
   await scan(page, 'relatório do grupo');
+  await page.getByRole('button', { name: 'Perfil', exact: true }).click();
+  await scan(page, 'perfil local');
 });

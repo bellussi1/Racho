@@ -12,73 +12,15 @@
               ? workspace.base
                 ? 'Gerenciar grupo'
                 : 'Novo grupo'
-              : workspace.mode() === 'Entrar'
-                ? 'Entrar no Rachô'
-                : workspace.mode() === 'Começar'
-                  ? 'Começar no Rachô'
-                  : workspace.mode() === 'Vincular'
-                    ? 'Vincular conta Google'
-                    : workspace.mode()
+              : workspace.mode() === 'Apagar'
+                ? 'Apagar dados deste dispositivo'
+                : workspace.mode()
           }}
         </h2>
         <button aria-label="Fechar" (click)="workspace.close()">
           <lucide-icon [img]="icons.X" />
         </button>
       </div>
-    }
-    @if (['Começar', 'Entrar', 'Vincular'].includes(workspace.mode())) {
-      @if (workspace.mode() === 'Vincular') {
-        <div class="stack">
-          <p>
-            Entre com Google para manter sua sessão de convidado e seus grupos em outros aparelhos.
-            Seus dados atuais continuam com você.
-          </p>
-          @if (workspace.googleEnabled()) {
-            <button
-              type="button"
-              class="btn google-btn"
-              [disabled]="workspace.waiting()"
-              (click)="workspace.run(workspace.startGoogle.bind(workspace))"
-            >
-              <lucide-icon [img]="icons.LogIn" [size]="18" /> Continuar com Google
-            </button>
-          } @else {
-            <p role="status">Login com Google não está configurado neste ambiente.</p>
-          }
-          <button type="button" class="soft" (click)="workspace.close()">Agora não</button>
-        </div>
-      } @else {
-        <div class="stack">
-          @if (workspace.googleEnabled()) {
-            <button
-              type="button"
-              class="btn google-btn"
-              [disabled]="workspace.waiting()"
-              (click)="workspace.run(workspace.startGoogle.bind(workspace))"
-            >
-              <lucide-icon [img]="icons.LogIn" [size]="18" /> Continuar com Google
-            </button>
-            <div class="auth-divider"><span>ou</span></div>
-          }
-          <form class="stack" (ngSubmit)="workspace.run(workspace.authenticate.bind(workspace))">
-            <label
-              >Seu nome<input
-                required
-                maxlength="80"
-                name="name"
-                [(ngModel)]="workspace.name"
-                autocomplete="nickname"
-            /></label>
-            <small
-              >Como convidado, o acesso fica neste dispositivo. Você pode vincular uma conta Google
-              depois.</small
-            >
-            <button class="outline" [disabled]="workspace.waiting()">
-              Continuar como convidado
-            </button>
-          </form>
-        </div>
-      }
     }
     @switch (workspace.mode()) {
       @case ('Grupo') {
@@ -229,45 +171,6 @@
           }
         }
       }
-      @case ('Convites') {
-        @if (workspace.base; as base) {
-          <div class="stack">
-            <p>
-              Escolha quem receberá o link individual. Quem abrir o link poderá assumir essa
-              identidade.
-            </p>
-            @for (p of base.people; track p.id) {
-              @if (!p.userId) {
-                <button
-                  class="soft"
-                  (click)="workspace.run(workspace.invitePerson.bind(workspace, p.id))"
-                >
-                  Convidar {{ p.name }}
-                </button>
-              }
-            }
-            @if (workspace.link) {
-              <img [src]="workspace.qr" alt="QR Code de convite" /><input
-                readonly
-                aria-label="Link de convite"
-                [value]="workspace.link"
-              /><button class="btn" (click)="workspace.run(workspace.copy.bind(workspace))">
-                {{ workspace.copied ? 'Copiado' : 'Copiar link' }}</button
-              ><a [href]="workspace.whatsapp()" target="_blank" rel="noopener noreferrer"
-                >Compartilhar no WhatsApp</a
-              >
-            }
-            <button (click)="workspace.run(workspace.revoke.bind(workspace))">
-              {{ workspace.copied && !workspace.link ? 'Convites revogados' : 'Revogar convites' }}
-            </button>
-          </div>
-        }
-      }
-      @case ('Convite') {
-        <button class="btn" (click)="workspace.run(workspace.join.bind(workspace))">
-          Aceitar convite
-        </button>
-      }
       @case ('Histórico') {
         @for (h of workspace.history; track h.group.version) {
           <details class="line">
@@ -276,7 +179,7 @@
               {{ actor(h) }}
             </summary>
             @for (e of h.group.expenses; track e.id) {
-              <p>{{ e.title }} · {{ money(e.total) }} {{ e.voided ? '— Anulada' : '' }}</p>
+              <p>{{ e.title }} · {{ money(e.total) }} {{ e.voided ? '- Anulada' : '' }}</p>
             }
             @for (t of h.group.settlements; track t.id) {
               <p>Acerto · {{ money(t.amount) }} · {{ t.status }}</p>
@@ -284,11 +187,16 @@
           </details>
         }
       }
-      @case ('Sair') {
-        <p>Se você não vinculou uma conta Google, perderá o acesso de convidado.</p>
-        <button class="btn" (click)="workspace.run(workspace.store.logout.bind(workspace.store))">
-          Confirmar saída
-        </button>
+      @case ('Apagar') {
+        <div class="stack">
+          <p>
+            Isso apaga os grupos, o histórico e o nome salvos neste navegador. Se quiser guardar uma
+            cópia, exporte um backup JSON antes. Esta ação não pode ser desfeita.
+          </p>
+          <button class="btn" (click)="workspace.run(workspace.store.clear.bind(workspace.store))">
+            Apagar tudo deste dispositivo
+          </button>
+        </div>
       }
     }
     @if (workspace.waiting()) {

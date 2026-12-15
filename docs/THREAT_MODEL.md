@@ -1,5 +1,11 @@
 # Threat Model — Rachô
 
+> **Modo atual (ADR 0007, 2026-12-15):** o app é 100% local e gratuito, sem login e sem API; os dados
+> ficam no IndexedDB do navegador e o compartilhamento é por backup JSON. As seções sobre
+> visitante/Google, convites, API/D1/Supabase e sincronização descrevem o backend legado
+> (`server/`), preservado como histórico e não usado pelo frontend. Ver `docs/ACTIVE_CONTEXT.md` e
+> `docs/OFFLINE_SYNC.md`.
+
 Modelo proporcional ao risco (OWASP Top 10 / ASVS / API Security Top 10 como referência). Revisar
 quando auth, autorização, convites, uploads, Pix ou integrações mudarem. Complementa
 `docs/SECURITY.md`.

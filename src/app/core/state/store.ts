@@ -1,7 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import Dexie, { type Table } from 'dexie';
 
 import type { Group, Session } from '../../../model';
+import { adoptImportedGroup, parseBackup } from './backup';
+
 export const uuid = () => crypto.randomUUID();
 const same = (a: unknown, b: unknown): boolean => {
   if (a === b) return true;
@@ -40,122 +42,168 @@ export function reconcile(base: Group, local: Group, remote: Group): Group {
     settlements: mergeRows(base.settlements, local.settlements, remote.settlements),
   };
 }
-type Job = { seq?: number; id: string; base: Group; group: Group; operationId: string };
+type Revision = {
+  seq?: number;
+  groupId: string;
+  version: number;
+  userId: string;
+  date: string;
+  group: Group;
+};
+type LocalProfile = { userId: string; name: string };
+
+const PROFILE_KEY = 'racho-profile';
+const LEGACY_SESSION_KEY = 'session';
+
 class Cache extends Dexie {
   groups!: Table<Group, string>;
-  queue!: Table<Job, number>;
-  constructor(id: string) {
-    super('racho-' + id);
-    this.version(1).stores({ groups: 'id', queue: '++seq,id' });
+  revisions!: Table<Revision, number>;
+  constructor() {
+    super('racho-local');
+    this.version(1).stores({ groups: 'id', revisions: '++seq, groupId, version' });
   }
 }
-class HttpError extends Error {
-  constructor(
-    public code: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+
 const browser = typeof window !== 'undefined';
-function storedSession(): Session | null {
-  if (!browser) return null;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function readStoredProfile(): { profile: LocalProfile | null; legacyUserId: string } {
+  if (!browser) return { profile: null, legacyUserId: '' };
   try {
-    return JSON.parse(localStorage.getItem('session') || 'null');
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (raw) {
+      const data: unknown = JSON.parse(raw);
+      if (
+        isRecord(data) &&
+        typeof data['userId'] === 'string' &&
+        data['userId'] &&
+        typeof data['name'] === 'string'
+      ) {
+        const name = data['name'].trim().slice(0, 80) || 'Você';
+        return { profile: { userId: data['userId'], name }, legacyUserId: '' };
+      }
+    }
   } catch {
-    return null;
+    // Perfil corrompido: tenta a sessão antiga e depois recomeça localmente.
+  }
+  try {
+    // Migração única do formato antigo (sessão de convidado/Google) para o perfil local.
+    const raw = localStorage.getItem(LEGACY_SESSION_KEY);
+    if (raw) {
+      const data: unknown = JSON.parse(raw);
+      if (
+        isRecord(data) &&
+        typeof data['userId'] === 'string' &&
+        data['userId'] &&
+        typeof data['name'] === 'string'
+      ) {
+        const profile = {
+          userId: data['userId'],
+          name: data['name'].trim().slice(0, 80) || 'Você',
+        };
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        return { profile, legacyUserId: profile.userId };
+      }
+    }
+  } catch {
+    // Sessão antiga inválida: ignora.
+  }
+  return { profile: null, legacyUserId: '' };
+}
+
+async function readLegacyGroups(userId: string): Promise<Group[]> {
+  const legacy = new Dexie('racho-' + userId);
+  legacy.version(1).stores({ groups: 'id', queue: '++seq,id' });
+  try {
+    await legacy.open();
+    return await legacy.table<Group, string>('groups').toArray();
+  } catch {
+    return [];
+  } finally {
+    try {
+      legacy.close();
+    } catch {
+      // Banco antigo pode já estar fechado.
+    }
   }
 }
+
 @Injectable({ providedIn: 'root' })
 export class Store {
-  session = signal<Session | null>(storedSession());
-  authConfig = signal<{ google: boolean }>({ google: false });
+  private readonly initialProfile = readStoredProfile();
+  private legacyUserId = this.initialProfile.legacyUserId;
+  readonly profile = signal<LocalProfile | null>(this.initialProfile.profile);
+  readonly session = computed<Session | null>(() => {
+    const current = this.profile();
+    return current
+      ? { token: '', userId: current.userId, name: current.name, provider: 'local' }
+      : null;
+  });
   groups = signal<Group[]>([]);
-  pending = signal(0);
   error = signal('');
-  offline = signal(false);
-  busy = signal(false);
   private db: Cache | undefined;
-  private retry = 0;
-  private next = 0;
+  private ready: Promise<void> = Promise.resolve();
+
   constructor() {
     if (!browser) return;
-    this.offline.set(!navigator.onLine);
-    if (navigator.onLine) void this.loadAuthConfig();
-    if (this.session()) void this.open();
-    window.addEventListener('online', () => {
-      void this.loadAuthConfig();
-      void this.sync(true);
-    });
-    window.addEventListener('offline', () => this.offline.set(true));
-    window.addEventListener('focus', () => {
-      void this.sync(true);
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) void this.sync(true);
-    });
-    setInterval(() => {
-      if (!document.hidden && navigator.onLine && Date.now() > this.next) void this.sync();
-    }, 7000);
+    if (this.profile()) this.ready = this.open();
   }
-  async loadAuthConfig(): Promise<void> {
+
+  start(name = 'Você'): void {
+    if (!browser || this.profile()) return;
+    const clean = name.trim().slice(0, 80) || 'Você';
+    const profile = { userId: uuid(), name: clean };
     try {
-      const response = await fetch('/api/auth/config', {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!response.ok) return;
-      const data = (await response.json()) as { google?: boolean };
-      this.authConfig.set({ google: Boolean(data.google) });
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
     } catch {
-      // API indisponível/offline: mantém provedores desativados até a próxima carga.
+      this.error.set('Não foi possível salvar os dados neste navegador.');
+      return;
     }
+    this.profile.set(profile);
+    this.ready = this.open();
   }
-  async api<T>(path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<T> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    const token = this.session()?.token;
-    if (token) headers['Authorization'] = 'Bearer ' + token;
-    const res = await fetch('/api/' + path, {
-      method,
-      headers,
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(12000),
-    });
-    const json = await res.json().catch(() => ({ error: 'Servidor indisponível' }));
-    if (!res.ok) throw new HttpError(res.status, json.error || 'Operação recusada');
-    return json;
-  }
-  private applySession(s: Session): void {
-    localStorage.setItem('session', JSON.stringify(s));
-    this.session.set(s);
-  }
-  async guest(name: string): Promise<void> {
-    const session = await this.api<Session>('session', { name }, 'POST');
-    this.applySession(session);
-    await this.open();
-  }
-  async startGoogle(): Promise<string> {
-    const returnTo = location.pathname + location.search + location.hash;
-    const { url } = await this.api<{ url: string }>('auth/google/start', { returnTo }, 'POST');
-    return url;
-  }
-  async exchangeGoogle(code: string): Promise<Session> {
-    const session = await this.api<Session>('auth/exchange', { code }, 'POST');
-    this.applySession(session);
-    await this.open();
-    return session;
-  }
-  private async open() {
+
+  private async open(): Promise<void> {
+    const userId = this.profile()?.userId;
+    if (!userId) return;
     this.db?.close();
-    this.db = new Cache(this.session()!.userId);
-    const groups = await this.db.groups.toArray();
-    const pending = await this.db.queue.count();
-    if (this.db) {
-      this.groups.set(groups);
-      this.pending.set(pending);
+    const db = new Cache();
+    this.db = db;
+    try {
+      let groups = await db.groups.toArray();
+      if (!groups.length && this.legacyUserId) {
+        const legacyGroups = await readLegacyGroups(this.legacyUserId);
+        if (legacyGroups.length) {
+          const now = new Date().toISOString();
+          await db.transaction('rw', db.groups, db.revisions, async () => {
+            for (const group of legacyGroups) {
+              await db.groups.put(group);
+              await db.revisions.add({
+                groupId: group.id,
+                version: group.version,
+                userId: this.legacyUserId,
+                date: now,
+                group,
+              });
+            }
+          });
+          groups = legacyGroups;
+        }
+      }
+      if (this.legacyUserId) {
+        localStorage.removeItem(LEGACY_SESSION_KEY);
+        this.legacyUserId = '';
+      }
+      if (this.db === db) {
+        this.groups.set(groups);
+        this.error.set('');
+      }
+    } catch {
+      if (this.db === db) this.error.set('Não foi possível carregar os dados locais.');
     }
-    await this.sync(true);
   }
+
   private replaceGroup(group: Group): void {
     const current = this.groups();
     const index = current.findIndex((item) => item.id === group.id);
@@ -168,169 +216,141 @@ export class Store {
     next[index] = group;
     this.groups.set(next);
   }
-  private removeGroup(id: string): void {
-    const current = this.groups();
-    if (current.some((group) => group.id === id)) {
-      this.groups.set(current.filter((group) => group.id !== id));
-    }
+
+  async save(group: Group, base?: Group): Promise<Group> {
+    await this.ready;
+    const db = this.db;
+    const profile = this.profile();
+    if (!db || !profile) throw Error('Os dados locais ainda não estão prontos.');
+    let saved: Group | undefined;
+    await db.transaction('rw', db.groups, db.revisions, async () => {
+      const current = await db.groups.get(group.id);
+      let next = group;
+      if (current && base && !same(base, current)) next = reconcile(base, group, current);
+      next = { ...next, version: (current?.version ?? 0) + 1 };
+      await db.groups.put(next);
+      await db.revisions.add({
+        groupId: next.id,
+        version: next.version,
+        userId: profile.userId,
+        date: new Date().toISOString(),
+        group: next,
+      });
+      saved = next;
+    });
+    if (!saved) throw Error('Não foi possível salvar o grupo.');
+    this.replaceGroup(saved);
+    return saved;
   }
-  private setGroups(next: Group[]): void {
-    const current = this.groups();
-    if (current.length === next.length && current.every((group, index) => group === next[index]))
-      return;
-    this.groups.set(next);
+
+  async history(groupId: string): Promise<{ date: string; userId: string; group: Group }[]> {
+    await this.ready;
+    const db = this.db;
+    if (!db) return [];
+    const rows = await db.revisions.where('groupId').equals(groupId).toArray();
+    return rows
+      .sort((left, right) => right.version - left.version)
+      .map((row) => ({ date: row.date, userId: row.userId, group: row.group }));
   }
-  async logout() {
-    if (this.pending() || this.busy()) throw Error('Espere a sincronização antes de sair.');
-    if (navigator.onLine) {
-      try {
-        await this.api('session', undefined, 'DELETE');
-      } catch {
-        // Servidor indisponível/401: encerra a sessão local mesmo assim; o token expira no servidor.
+
+  async rename(name: string): Promise<void> {
+    const clean = name.trim();
+    if (!clean || clean.length > 80) throw Error('Informe um nome de 1 a 80 caracteres.');
+    const profile = this.profile();
+    if (!profile || clean === profile.name) return;
+    const nextProfile = { ...profile, name: clean };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(nextProfile));
+    this.profile.set(nextProfile);
+    await this.ready;
+    const db = this.db;
+    if (!db) return;
+    const changed: Group[] = [];
+    await db.transaction('rw', db.groups, db.revisions, async () => {
+      for (const group of await db.groups.toArray()) {
+        if (
+          !group.people.some((person) => person.userId === profile.userId && person.name !== clean)
+        )
+          continue;
+        const next: Group = {
+          ...group,
+          version: group.version + 1,
+          people: group.people.map((person) =>
+            person.userId === profile.userId ? { ...person, name: clean } : person,
+          ),
+        };
+        await db.groups.put(next);
+        await db.revisions.add({
+          groupId: next.id,
+          version: next.version,
+          userId: profile.userId,
+          date: new Date().toISOString(),
+          group: next,
+        });
+        changed.push(next);
       }
-    }
+    });
+    changed.forEach((group) => this.replaceGroup(group));
+  }
+
+  async importBackup(text: string): Promise<{ imported: number; skipped: number }> {
+    const groups = parseBackup(text);
+    await this.ready;
+    const db = this.db;
+    const profile = this.profile();
+    if (!db || !profile) throw Error('Os dados locais ainda não estão prontos.');
+    let imported = 0;
+    let skipped = 0;
+    const changed: Group[] = [];
+    await db.transaction('rw', db.groups, db.revisions, async () => {
+      for (const income of groups) {
+        const adopted = adoptImportedGroup(income, profile.userId);
+        const existing = await db.groups.get(adopted.id);
+        let next: Group;
+        if (existing && same(existing, adopted)) {
+          skipped++;
+          continue;
+        } else if (existing && adopted.version <= existing.version) {
+          next = adoptImportedGroup(
+            { ...adopted, id: uuid(), name: (adopted.name + ' (importado)').slice(0, 80) },
+            profile.userId,
+          );
+        } else {
+          next = adopted;
+        }
+        await db.groups.put(next);
+        await db.revisions.add({
+          groupId: next.id,
+          version: next.version,
+          userId: profile.userId,
+          date: new Date().toISOString(),
+          group: next,
+        });
+        changed.push(next);
+        imported++;
+      }
+    });
+    changed.forEach((group) => this.replaceGroup(group));
+    return { imported, skipped };
+  }
+
+  async clear(): Promise<void> {
+    await this.ready;
     const db = this.db;
     this.db = undefined;
-    localStorage.removeItem('session');
-    this.session.set(null);
-    this.groups.set([]);
-    await db?.delete();
-    location.assign('/');
-  }
-  async join(token: string) {
-    const group = await this.api<Group>('join', { token });
-    await this.db!.groups.put(group);
-    this.replaceGroup(group);
-    return group;
-  }
-  async save(group: Group, base?: Group) {
-    const db = this.db!;
-    let next = group;
-    await db.transaction('rw', db.groups, db.queue, async () => {
-      const current = await db.groups.get(group.id);
-      if (current && base && !same(base, current)) next = reconcile(base, group, current);
-      await db.queue.add({ id: next.id, group: next, base: current ?? next, operationId: uuid() });
-      await db.groups.put(next);
-    });
-    this.replaceGroup(next);
-    this.pending.set(await db.queue.count());
-    void this.sync(true);
-  }
-  async discard(id: string) {
-    const db = this.db!;
-    if (this.busy()) return;
-    const remote = await this.api<Group[]>('groups');
-    const group = remote.find((g) => g.id === id);
-    await db.transaction('rw', db.groups, db.queue, async () => {
-      await db.queue.where('id').equals(id).delete();
-      if (group) await db.groups.put(group);
-      else await db.groups.delete(id);
-    });
-    if (group) this.replaceGroup(group);
-    else this.removeGroup(id);
-    this.pending.set(await db.queue.count());
-    await this.sync(true);
-  }
-  failedId = signal('');
-  async sync(force = false) {
-    const db = this.db;
-    if (!db || this.busy() || !navigator.onLine || (!force && this.failedId())) return;
-    this.busy.set(true);
-    this.failedId.set('');
-    let id = '';
-    try {
-      const previous = new Map(this.groups().map((group) => [group.id, group]));
-      const jobs = await db.queue.toArray();
-      const pendingAtStart = new Set(jobs.map((job) => job.id));
-      const remote = new Map<string, Group>();
-      for (const incoming of await this.api<Group[]>('groups')) {
-        const prev = previous.get(incoming.id);
-        // Versão igual e sem alteração local pendente => snapshot imutável: preserva a referência.
-        remote.set(
-          incoming.id,
-          prev && !pendingAtStart.has(incoming.id) && prev.version === incoming.version
-            ? prev
-            : incoming,
-        );
-      }
-      this.offline.set(false);
-      const persisted = new Set<string>();
-      for (const job of jobs) {
-        id = job.id;
-        let current = remote.get(id);
-        const put = (group: Group, operationId: string) =>
-          this.api<Group>(
-            'groups/' + id,
-            { group, baseVersion: group.version, operationId },
-            'PUT',
-          );
-        let saved: Group;
-        try {
-          saved = await put(job.group, job.operationId);
-        } catch (e) {
-          if (!(e instanceof HttpError && e.code === 409)) throw e;
-          current = (await this.api<Group[]>('groups')).find((g) => g.id === id);
-          if (!current) throw e;
-          const merged = reconcile(job.base, job.group, current);
-          if (same(merged, current)) saved = current;
-          else {
-            const replacement = { ...job, base: current, group: merged, operationId: uuid() };
-            await db.queue.put(replacement);
-            saved = await put(merged, replacement.operationId);
-          }
-        }
-        remote.set(id, current && current.version > saved.version ? current : saved);
-        await db.transaction('rw', db.queue, db.groups, async () => {
-          await db.queue.delete(job.seq!);
-          if (!(await db.queue.where('id').equals(id).count())) {
-            await db.groups.put(remote.get(id)!);
-            persisted.add(id);
-          }
-        });
-      }
-      id = '';
-      const pendingJobs = await db.queue.toArray();
-      const pendingIds = new Set(pendingJobs.map((job) => job.id));
-      const latest = new Map(this.groups().map((group) => [group.id, group]));
-      const next: Group[] = [];
-      await db.transaction('rw', db.queue, db.groups, async () => {
-        for (const groupId of latest.keys()) {
-          if (!remote.has(groupId) && !pendingIds.has(groupId)) await db.groups.delete(groupId);
-        }
-        for (const [groupId, remoteGroup] of remote) {
-          if (pendingIds.has(groupId)) {
-            const local = latest.get(groupId);
-            if (local) next.push(local);
-            continue;
-          }
-          const old = latest.get(groupId);
-          if (!persisted.has(groupId) && (!old || old.version !== remoteGroup.version)) {
-            await db.groups.put(remoteGroup);
-          }
-          next.push(remoteGroup);
-        }
-        for (const [groupId, local] of latest) {
-          if (!remote.has(groupId) && pendingIds.has(groupId)) next.push(local);
-        }
-      });
-      this.setGroups(next);
-      this.pending.set(pendingJobs.length);
-      this.error.set('');
-      this.retry = this.next = 0;
-    } catch (e) {
-      if (
-        e instanceof TypeError ||
-        e instanceof DOMException ||
-        (e instanceof HttpError && e.code >= 500)
-      ) {
-        this.offline.set(true);
-        this.next = Date.now() + Math.min(60000, 2000 * 2 ** this.retry++);
-      } else {
-        this.failedId.set(id);
-        this.error.set(e instanceof Error ? e.message : 'Falha na sincronização');
-      }
-    } finally {
-      if (db === this.db) this.busy.set(false);
+    if (db) {
+      db.close();
+      await db.delete();
     }
+    if (browser) {
+      localStorage.removeItem(PROFILE_KEY);
+      localStorage.removeItem(LEGACY_SESSION_KEY);
+      localStorage.removeItem('lastGroup');
+      localStorage.removeItem('favorites');
+      sessionStorage.removeItem('racho-calc');
+      sessionStorage.removeItem('racho-handoff');
+    }
+    this.profile.set(null);
+    this.groups.set([]);
+    if (browser) location.assign('/');
   }
 }
