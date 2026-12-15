@@ -1,0 +1,94 @@
+@if (selected(); as view) {
+  @let g = view.group;
+  <div class="tools">
+    @if (!g.archived) {
+      <button class="btn" (click)="workspace.open('Acertos', g)">Acertar contas</button>
+    }
+    @if (g.ownerId === gv.uid()) {
+      <button class="outline" (click)="workspace.open('Grupo', g)">Gerenciar</button
+      ><button class="outline" (click)="workspace.open('Convites', g)">Convidar</button>
+    }
+    <button class="outline" (click)="report.set(!report())">
+      {{ report() ? 'Despesas' : 'Relatório' }}
+    </button>
+    <button class="outline" (click)="workspace.open('Arquivos', g)">Importar e exportar</button>
+    <button
+      class="outline"
+      (click)="workspace.open('Histórico', g); workspace.run(workspace.audit.bind(workspace))"
+    >
+      Histórico
+    </button>
+  </div>
+  @if (g.archived) {
+    <p>Grupo arquivado</p>
+  }
+  @if (g.description) {
+    <p>{{ g.description }}</p>
+  }
+  @if (report()) {
+    @defer (on immediate) {
+      <app-reports [group]="g" [me]="view.meId" />
+    }
+  } @else {
+    <div class="columns">
+      <section class="panel">
+        <h2>Despesas</h2>
+        <input
+          id="search"
+          type="search"
+          placeholder="Buscar despesa ou pessoa"
+          aria-label="Buscar despesa"
+          [ngModel]="search.query()"
+          (ngModelChange)="search.set($event)"
+        />
+        @for (row of activity(); track row.e.id) {
+          <button class="line entry row" (click)="openDetails(row.g, row.e)">
+            <div>
+              <b [class.void]="row.e.voided">{{ row.e.title }}</b><small
+                >{{ row.e.voided ? 'Anulada · ' : '' }}{{ row.e.category }} ·
+                {{ row.e.date | date: 'dd/MM/yy' }}</small
+              >
+            </div>
+            <b>{{ money(row.e.total) }}</b>
+          </button>
+        } @empty {
+          <p class="empty">
+            {{ search.query() ? 'Nenhuma despesa encontrada.' : 'As despesas aparecerão aqui.' }}
+          </p>
+        }
+      </section>
+      <section class="panel">
+        <h2>Saldos</h2>
+        @for (row of view.balanceRows; track row.id) {
+          <div class="line row">
+            <span>{{ row.name }}{{ row.isMe ? ' (você)' : '' }}</span
+            ><b [class.negative]="row.value < 0"
+              >{{ row.value < 0 ? 'Deve' : row.value > 0 ? 'Recebe' : 'Em dia' }}
+              {{ money(row.value < 0 ? -row.value : row.value) }}</b
+            >
+          </div>
+        }
+        <h3>Acertos sugeridos</h3>
+        @for (t of view.planRows; track $index) {
+          <p>{{ t.fromName }} → {{ t.toName }} · {{ money(t.amount) }}</p>
+        } @empty {
+          <p>Nenhum saldo pendente.</p>
+        }
+        <small
+          >Compensamos o que cada pessoa pagou e consumiu, incluindo acertos confirmados.</small
+        >
+        @for (t of g.settlements; track t.id) {
+          @if (t.status === 'pending') {
+            <p>A confirmar · {{ money(t.amount) }}</p>
+          }
+        }
+      </section>
+    </div>
+  }
+} @else {
+  <section class="panel stack">
+    <h2>Grupo não encontrado</h2>
+    <p>Ele pode ter sido removido ou você ainda não tem acesso.</p>
+    <button class="btn" (click)="back()">Voltar aos grupos</button>
+  </section>
+}

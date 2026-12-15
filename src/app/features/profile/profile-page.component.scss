@@ -1,0 +1,11 @@
+:host {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  :host {
+    gap: 16px;
+  }
+}

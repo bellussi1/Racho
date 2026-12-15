@@ -1,0 +1,49 @@
+<input
+  id="search"
+  type="search"
+  aria-label="Buscar"
+  placeholder="Buscar por nome, pessoa ou categoria"
+  [ngModel]="search.query()"
+  (ngModelChange)="search.set($event)"
+/>
+<section class="panel">
+  <div class="row">
+    <h2>Seus grupos</h2>
+    <button class="soft" (click)="newGroup()">+ Novo grupo</button>
+  </div>
+  @for (card of cards(); track card.g.id) {
+    @let g = card.g;
+    <div class="row line">
+      <button
+        class="favorite"
+        [class.liked]="card.favorite"
+        aria-label="Favoritar grupo"
+        [attr.aria-pressed]="card.favorite"
+        (click)="view.favorite(g.id)"
+      >
+        <lucide-icon [img]="icons.Star" [size]="18" />
+      </button>
+      <button class="row entry" (click)="openGroup(g)">
+        <div>
+          <b>{{ g.name }}</b><small
+            >{{ g.archived ? 'Arquivado · ' : '' }}{{ g.type }} ·
+            {{ g.people.length }} pessoas</small
+          >
+        </div>
+        <b [class.negative]="card.projection.myBalance < 0">{{
+          money(card.projection.myBalance)
+        }}</b>
+      </button>
+    </div>
+  }
+  @if (!hasGroups()) {
+    <div class="empty">
+      <lucide-icon [img]="icons.Wallet" [size]="36" />
+      <h3>Quem vai dividir com você?</h3>
+      <p>Comece com os nomes da turma. Os convites podem ficar pra depois.</p>
+      <button class="btn" (click)="newGroup()">Criar primeiro grupo</button>
+    </div>
+  } @else if (!cards().length) {
+    <p class="empty">Nenhum grupo encontrado.</p>
+  }
+</section>

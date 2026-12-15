@@ -6,7 +6,36 @@ export const routes: Routes = [
   {
     path: '',
     component: AppShellComponent,
-    data: { title: 'Rachô — Divida contas com amigos sem dor de cabeça' },
+    data: { title: 'Rachô - Divida contas com amigos sem dor de cabeça' },
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
+        path: 'groups',
+        loadComponent: () =>
+          import('./features/groups/groups-page.component').then((m) => m.GroupsPageComponent),
+      },
+      {
+        path: 'groups/:id',
+        loadComponent: () =>
+          import('./features/groups/group-page.component').then((m) => m.GroupPageComponent),
+      },
+      {
+        path: 'activity',
+        loadComponent: () =>
+          import('./features/activity/activity-page.component').then(
+            (m) => m.ActivityPageComponent,
+          ),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./features/profile/profile-page.component').then((m) => m.ProfilePageComponent),
+      },
+    ],
   },
   {
     path: 'dividir-conta',

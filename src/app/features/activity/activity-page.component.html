@@ -1,0 +1,26 @@
+<input
+  id="search"
+  type="search"
+  aria-label="Buscar"
+  placeholder="Buscar por nome, pessoa ou categoria"
+  [ngModel]="search.query()"
+  (ngModelChange)="search.set($event)"
+/>
+<section class="panel">
+  <h2>Todas as despesas</h2>
+  @for (row of rows(); track row.e.id) {
+    <button class="line entry row" (click)="openDetails(row.g, row.e)">
+      <div>
+        <b [class.void]="row.e.voided">{{ row.e.title }}</b><small
+          >{{ row.e.voided ? 'Anulada · ' : '' }}{{ row.e.category }} · {{ row.g.name }} ·
+          {{ row.e.date | date: 'dd/MM/yy' }}</small
+        >
+      </div>
+      <b>{{ money(row.e.total) }}</b>
+    </button>
+  } @empty {
+    <p class="empty">
+      {{ search.query() ? 'Nenhuma despesa encontrada.' : 'As despesas aparecerão aqui.' }}
+    </p>
+  }
+</section>

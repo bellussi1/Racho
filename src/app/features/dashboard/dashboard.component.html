@@ -1,0 +1,86 @@
+@let totals = summary();
+<section class="balance">
+  <div>
+    <span>Seu saldo</span><strong>{{ money(totals.incoming - totals.outgoing) }}</strong>
+    <div class="numbers">
+      <div>
+        <span>A receber</span><b>{{ money(totals.incoming) }}</b>
+      </div>
+      <div>
+        <span>A pagar</span><b>{{ money(totals.outgoing) }}</b>
+      </div>
+      <div>
+        <span>Consumo no mês</span><b>{{ money(totals.spent) }}</b>
+      </div>
+    </div>
+  </div>
+  <img src="/rio.svg" alt="" />
+</section>
+<div class="columns">
+  <section class="panel">
+    <div class="row">
+      <h2>Seus grupos</h2>
+      <button class="soft" (click)="newGroup()">+ Novo grupo</button>
+    </div>
+    @for (card of cards(); track card.g.id) {
+      @let g = card.g;
+      <div class="row line">
+        <button
+          class="favorite"
+          [class.liked]="card.favorite"
+          aria-label="Favoritar grupo"
+          [attr.aria-pressed]="card.favorite"
+          (click)="view.favorite(g.id)"
+        >
+          <lucide-icon [img]="icons.Star" [size]="18" />
+        </button>
+        <button class="row entry" (click)="openGroup(g)">
+          <div>
+            <b>{{ g.name }}</b><small
+              >{{ g.archived ? 'Arquivado · ' : '' }}{{ g.type }} ·
+              {{ g.people.length }} pessoas</small
+            >
+          </div>
+          <b [class.negative]="card.projection.myBalance < 0">{{
+            money(card.projection.myBalance)
+          }}</b>
+        </button>
+      </div>
+    }
+    @if (!hasGroups()) {
+      <div class="empty">
+        <lucide-icon [img]="icons.Wallet" [size]="36" />
+        <h3>Quem vai dividir com você?</h3>
+        <p>Comece com os nomes da turma. Os convites podem ficar pra depois.</p>
+        <button class="btn" (click)="newGroup()">Criar primeiro grupo</button>
+      </div>
+    }
+  </section>
+  <section class="panel">
+    <h2>Atividade recente</h2>
+    @for (row of recent(); track row.e.id) {
+      <button class="line entry row" (click)="openDetails(row)">
+        <div>
+          <b [class.void]="row.e.voided">{{ row.e.title }}</b><small
+            >{{ row.e.voided ? 'Anulada · ' : '' }}{{ row.e.category }} · {{ row.g.name }} ·
+            {{ row.e.date | date: 'dd/MM/yy' }}</small
+          >
+        </div>
+        <b>{{ money(row.e.total) }}</b>
+      </button>
+    } @empty {
+      <p class="empty">As despesas aparecerão aqui.</p>
+    }
+  </section>
+</div>
+@if (totals.debts.length) {
+  <section class="panel">
+    <h2>Quem deve pra quem</h2>
+    @for (d of totals.debts; track $index) {
+      <button class="line row entry" (click)="openDebt(d.g)">
+        {{ d.receive ? 'Receber de' : 'Pagar a' }} {{ d.name }} · {{ d.g.name
+        }}<b>{{ money(d.t.amount) }}</b>
+      </button>
+    }
+  </section>
+}

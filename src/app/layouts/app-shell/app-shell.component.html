@@ -5,11 +5,11 @@
       <nav>
         @for (n of nav; track n.name) {
           @if ($index === 2) {
-            <button class="create" (click)="add()" aria-label="Nova despesa">
+            <button class="create" (click)="workspace.add()" aria-label="Nova despesa">
               <lucide-icon [img]="icons.Plus" />
             </button>
           }
-          <button [class.current]="page() === n.name" (click)="go(n.name)">
+          <button [class.current]="active() === n.name" (click)="navigateTo(n.name)">
             <lucide-icon [img]="n.icon" [size]="21" />{{ n.name }}
           </button>
         }
@@ -21,19 +21,14 @@
     <main>
       <header class="row">
         <div>
-          @if (group()) {
-            <button class="back" (click)="go('Grupos')">
+          @if (showBack()) {
+            <button class="back" (click)="backToGroups()">
               <lucide-icon [img]="icons.ArrowLeft" [size]="18" /> Grupos
             </button>
           } @else {
             <span class="mobileBrand brand"><img src="/logo.svg" alt="" />rachô</span>
           }
-          <h1>
-            {{
-              group()?.name ||
-                (page() === 'Início' ? 'Olá, ' + user.name.split(' ')[0] + '!' : page())
-            }}
-          </h1>
+          <h1>{{ title() }}</h1>
         </div>
         <div class="actions">
           <app-theme-toggle />
@@ -47,7 +42,7 @@
               [size]="16"
             />{{ syncText() }}
           </button>
-          <button class="btn desktop" (click)="add()">
+          <button class="btn desktop" (click)="workspace.add()">
             <lucide-icon [img]="icons.Plus" [size]="19" />Nova despesa
           </button>
         </div>
@@ -56,455 +51,21 @@
         <div class="notice" role="alert">
           {{ s.error() }}
           @if (s.failedId()) {
-            <button (click)="discard()">Descartar alterações locais do grupo</button>
+            <button (click)="workspace.discard()">Descartar alterações locais do grupo</button>
           }
           <button (click)="s.sync(true)">Tentar novamente</button>
         </div>
       }
-      @if (!mode() && error()) {
-        <p role="alert">{{ error() }}</p>
+      @if (!workspace.mode() && workspace.error()) {
+        <p role="alert">{{ workspace.error() }}</p>
       }
-      @if (page() === 'Perfil') {
-        <section class="panel stack">
-          <h2>{{ user.name }}</h2>
-          <label
-            >Tema<select [ngModel]="theme.preference()" (ngModelChange)="theme.set($event)">
-              <option value="auto">Automático</option>
-              <option value="light">Claro</option>
-              <option value="dark">Escuro</option>
-            </select></label
-          >
-          <p>
-            Está usando uma sessão de convidado? Vincule um login antes de sair para recuperar o
-            acesso.
-          </p>
-          <button class="soft" (click)="open('Vincular')">Vincular login ao convidado</button
-          ><button class="soft" (click)="backup()">Exportar meus grupos em JSON</button>
-          <button class="outline" (click)="open('Sair')">Sair deste dispositivo</button>
-        </section>
-      } @else if (selectedView(); as view) {
-        @let g = view.group;
-        <div class="tools">
-          @if (!g.archived) {
-            <button class="btn" (click)="open('Acertos', g)">Acertar contas</button>
-          }
-          @if (g.ownerId === uid()) {
-            <button class="outline" (click)="open('Grupo', g)">Gerenciar</button
-            ><button class="outline" (click)="open('Convites', g)">Convidar</button>
-          }
-          <button class="outline" (click)="report = !report">
-            {{ report ? 'Despesas' : 'Relatório' }}
-          </button>
-          <button class="outline" (click)="open('Arquivos', g)">Importar e exportar</button>
-          <button class="outline" (click)="open('Histórico', g); run(audit.bind(this))">
-            Histórico
-          </button>
-        </div>
-        @if (g.archived) {
-          <p>Grupo arquivado</p>
-        }
-        @if (g.description) {
-          <p>{{ g.description }}</p>
-        }
-        @if (report) {
-          @defer (on immediate) {
-            <app-reports [group]="g" [me]="view.meId" />
-          }
-        } @else {
-          <div class="columns">
-            <section class="panel">
-              <h2>Despesas</h2>
-              <input
-                id="search"
-                type="search"
-                placeholder="Buscar despesa ou pessoa"
-                aria-label="Buscar despesa"
-                [ngModel]="query()"
-                (ngModelChange)="setQuery($event)"
-              /><ng-container [ngTemplateOutlet]="feed" />
-            </section>
-            <section class="panel">
-              <h2>Saldos</h2>
-              @for (row of view.balanceRows; track row.id) {
-                <div class="line row">
-                  <span>{{ row.name }}{{ row.isMe ? ' (você)' : '' }}</span
-                  ><b [class.negative]="row.value < 0"
-                    >{{ row.value < 0 ? 'Deve' : row.value > 0 ? 'Recebe' : 'Em dia' }}
-                    {{ money(row.value < 0 ? -row.value : row.value) }}</b
-                  >
-                </div>
-              }
-              <h3>Acertos sugeridos</h3>
-              @for (t of view.planRows; track $index) {
-                <p>{{ t.fromName }} → {{ t.toName }} · {{ money(t.amount) }}</p>
-              } @empty {
-                <p>Nenhum saldo pendente.</p>
-              }
-              <small
-                >Compensamos o que cada pessoa pagou e consumiu, incluindo acertos
-                confirmados.</small
-              >
-              @for (t of g.settlements; track t.id) {
-                @if (t.status === 'pending') {
-                  <p>A confirmar · {{ money(t.amount) }}</p>
-                }
-              }
-            </section>
-          </div>
-        }
-      } @else {
-        @if (page() === 'Início') {
-          @let totals = summary();
-          <section class="balance">
-            <div>
-              <span>Seu saldo</span><strong>{{ money(totals.incoming - totals.outgoing) }}</strong>
-              <div class="numbers">
-                <div>
-                  <span>↙ A receber</span><b>{{ money(totals.incoming) }}</b>
-                </div>
-                <div>
-                  <span>↗ A pagar</span><b>{{ money(totals.outgoing) }}</b>
-                </div>
-                <div>
-                  <span>Consumo no mês</span><b>{{ money(totals.spent) }}</b>
-                </div>
-              </div>
-            </div>
-            <img src="/rio.svg" alt="" />
-          </section>
-        }
-        @if (page() !== 'Início') {
-          <input
-            id="search"
-            type="search"
-            aria-label="Buscar"
-            placeholder="Buscar por nome, pessoa ou categoria"
-            [ngModel]="query()"
-            (ngModelChange)="setQuery($event)"
-          />
-        }
-        <div [class.columns]="page() === 'Início'">
-          @if (page() !== 'Atividade') {
-            <section class="panel">
-              <div class="row">
-                <h2>Seus grupos</h2>
-                <button class="soft" (click)="open('Grupo')">+ Novo grupo</button>
-              </div>
-              @for (card of groupCards(); track card.g.id) {
-                @let g = card.g;
-                <div class="row line">
-                  <button
-                    class="favorite"
-                    [class.liked]="card.favorite"
-                    aria-label="Favoritar grupo"
-                    [attr.aria-pressed]="card.favorite"
-                    (click)="favorite(g.id)"
-                  >
-                    <lucide-icon [img]="icons.Star" [size]="18" />
-                  </button>
-                  <button class="row entry" (click)="go('Grupos', g)">
-                    <div>
-                      <b>{{ g.name }}</b><small
-                        >{{ g.archived ? 'Arquivado · ' : '' }}{{ g.type }} ·
-                        {{ g.people.length }} pessoas</small
-                      >
-                    </div>
-                    <b [class.negative]="card.projection.myBalance < 0">{{
-                      money(card.projection.myBalance)
-                    }}</b>
-                  </button>
-                </div>
-              }
-              @if (!groups().length) {
-                <div class="empty">
-                  <lucide-icon [img]="icons.Wallet" [size]="36" />
-                  <h3>Quem vai dividir com você?</h3>
-                  <p>Comece com os nomes da turma. Os convites podem ficar pra depois.</p>
-                  <button class="btn" (click)="open('Grupo')">Criar primeiro grupo</button>
-                </div>
-              }
-            </section>
-          }
-          @if (page() !== 'Grupos') {
-            <section class="panel">
-              <h2>{{ page() === 'Início' ? 'Atividade recente' : 'Todas as despesas' }}</h2>
-              <ng-container [ngTemplateOutlet]="feed" />
-            </section>
-          }
-        </div>
-        @if (page() === 'Início' && summary().debts.length) {
-          <section class="panel">
-            <h2>Quem deve pra quem</h2>
-            @for (d of summary().debts; track $index) {
-              <button class="line row entry" (click)="open('Acertos', d.g)">
-                {{ d.receive ? 'Receber de' : 'Pagar a' }} {{ d.name }} · {{ d.g.name
-                }}<b>{{ money(d.t.amount) }}</b>
-              </button>
-            }
-          </section>
-        }
-      }
+      <router-outlet />
     </main>
   </div>
 } @else {
-  <app-welcome (startRequested)="open($event)" (calculate)="calc = $event; open('Começar')" />
+  <app-welcome
+    (startRequested)="workspace.open($event)"
+    (calculate)="workspace.startCalculation($event)"
+  />
 }
-<ng-template #feed>
-  @for (row of activityFeed(); track row.e.id) {
-    <button class="line entry row" (click)="open('Detalhes', row.g, row.e)">
-      <div>
-        <b [class.void]="row.e.voided">{{ row.e.title }}</b><small
-          >{{ row.e.voided ? 'Anulada · ' : '' }}{{ group() ? row.e.category : row.g.name }} ·
-          {{ row.e.date | date: 'dd/MM/yy' }}</small
-        >
-      </div>
-      <b>{{ money(row.e.total) }}</b>
-    </button>
-  } @empty {
-    <p class="empty">
-      {{ query() ? 'Nenhuma despesa encontrada.' : 'As despesas aparecerão aqui.' }}
-    </p>
-  }
-</ng-template>
-<dialog #modal [attr.aria-label]="mode()" (cancel)="$event.preventDefault(); close()">
-  @if (mode()) {
-    @if (!['Despesa', 'Acertos', 'Arquivos'].includes(mode())) {
-      <div class="row heading">
-        <h2>{{ mode() === 'Grupo' ? (base ? 'Gerenciar grupo' : 'Novo grupo') : mode() }}</h2>
-        <button aria-label="Fechar" (click)="close()"><lucide-icon [img]="icons.X" /></button>
-      </div>
-    }
-    @if (['Começar', 'Entrar', 'Criar conta', 'Vincular'].includes(mode())) {
-      <form class="stack" (ngSubmit)="run(authenticate.bind(this))">
-        @if (mode() !== 'Entrar' && mode() !== 'Vincular') {
-          <label
-            >Seu nome<input
-              required
-              maxlength="80"
-              name="name"
-              [(ngModel)]="name"
-              autocomplete="nickname"
-          /></label>
-        }
-        @if (mode() !== 'Começar') {
-          <label
-            >Login<input
-              name="login"
-              required
-              minlength="3"
-              maxlength="80"
-              autocomplete="username"
-              [(ngModel)]="login" /></label
-          ><label
-            >Senha (mínimo 12 caracteres)<input
-              name="pass"
-              type="password"
-              minlength="12"
-              maxlength="128"
-              required
-              [autocomplete]="mode() === 'Entrar' ? 'current-password' : 'new-password'"
-              [(ngModel)]="password"
-          /></label>
-        } @else {
-          <small
-            >Como convidado, o acesso fica neste dispositivo. Você pode vincular um login
-            depois.</small
-          >
-        }
-        <button class="btn" [disabled]="waiting()">
-          {{ mode() === 'Começar' ? 'Continuar como convidado' : mode() }}
-        </button>
-        @if (mode() !== 'Vincular') {
-          @for (m of ['Começar', 'Entrar', 'Criar conta']; track m) {
-            @if (m !== mode()) {
-              <button type="button" (click)="open(m)">
-                {{ m === 'Começar' ? 'Usar como convidado' : m }}
-              </button>
-            }
-          }
-        }
-      </form>
-    }
-    @switch (mode()) {
-      @case ('Grupo') {
-        <form class="stack" (ngSubmit)="run(saveGroup.bind(this))">
-          <label
-            >Nome do grupo<input
-              name="title"
-              required
-              maxlength="80"
-              placeholder="Fim de semana no Rio"
-              [(ngModel)]="title"
-          /></label>
-          <label
-            >Tipo<select name="type" [(ngModel)]="type">
-              @for (t of types; track t) {
-                <option>{{ t }}</option>
-              }
-            </select></label
-          >
-          @if (base) {
-            <small>
-              @for (p of base.people; track p.id) {
-                {{ p.name }} ·
-              }
-            </small>
-          }
-          <label
-            >{{ base ? 'Adicionar pessoas' : 'Outras pessoas'
-            }}<input name="people" placeholder="Ana, João, Bia" [(ngModel)]="people" /></label
-          ><small>Separe os nomes por vírgula. Você já está no grupo.</small>
-          @if (calc) {
-            <p>
-              Será registrada uma conta de {{ money(calc.total) }} paga por você, dividida
-              igualmente entre {{ calc.count }} pessoas.
-            </p>
-          }
-          <label
-            >Orçamento opcional (R$)<input inputmode="decimal" name="budget" [(ngModel)]="budget"
-          /></label>
-          <label
-            >Descrição opcional<input maxlength="2000" name="description" [(ngModel)]="description"
-          /></label>
-          <button class="btn" [disabled]="waiting()">
-            {{ base ? 'Salvar alterações' : 'Criar grupo' }}
-          </button>
-          @if (base) {
-            <button type="button" class="soft" (click)="run(toggleArchive.bind(this))">
-              {{ base.archived ? 'Reabrir' : 'Arquivar' }} grupo
-            </button>
-          }
-        </form>
-      }
-      @case ('Escolher') {
-        @for (g of groups(); track g.id) {
-          @if (!g.archived) {
-            <button class="entry line" (click)="open('Despesa', g)">{{ g.name }}</button>
-          }
-        }
-      }
-      @case ('Despesa') {
-        @defer (on immediate) {
-          <app-expense
-            [group]="base!"
-            [me]="me(base!)"
-            [expense]="expense"
-            (saved)="saveExpense($event)"
-            (dismiss)="close()"
-          />
-        } @placeholder {
-          Carregando…
-        }
-      }
-      @case ('Acertos') {
-        @defer (on immediate) {
-          <app-settle
-            [group]="base!"
-            [me]="me(base!)"
-            (saved)="saveSettlement($event)"
-            (dismiss)="close()"
-          />
-        } @placeholder {
-          Carregando…
-        }
-      }
-      @case ('Arquivos') {
-        @defer (on immediate) {
-          <app-transfer
-            [group]="base!"
-            [userId]="uid()"
-            (imported)="imported($event)"
-            (dismiss)="close()"
-          />
-        } @placeholder {
-          Carregando…
-        }
-      }
-      @case ('Detalhes') {
-        @if (expense; as e) {
-          <div class="stack">
-            <h2>{{ e.title }} · {{ money(e.total) }}</h2>
-            <small>{{ e.category }} · {{ e.date | date: 'dd/MM/yyyy HH:mm' }}</small>
-            @for (p of base!.people; track p.id) {
-              <div>
-                {{ p.name }} · pagou {{ money(e.paid[p.id] || 0) }} · consumiu
-                {{ money(e.shares[p.id] || 0) }}
-              </div>
-            }
-            @if (e.notes) {
-              <p>{{ e.notes }}</p>
-            }
-            @if (!base!.archived) {
-              @if (e.authorId === uid() || base!.ownerId === uid()) {
-                @if (!e.voided) {
-                  <button class="btn" (click)="open('Despesa', base, e)">Editar despesa</button>
-                }
-                <button class="outline" (click)="toggleExpense(e)">
-                  {{ e.voided ? 'Restaurar' : 'Anular' }} despesa
-                </button>
-              }
-              <button class="soft" (click)="duplicate(e)">Duplicar</button>
-            }
-          </div>
-        }
-      }
-      @case ('Convites') {
-        <div class="stack">
-          <p>
-            Escolha quem receberá o link individual. Quem abrir o link poderá assumir essa
-            identidade.
-          </p>
-          @for (p of base!.people; track p.id) {
-            @if (!p.userId) {
-              <button class="soft" (click)="run(invitePerson.bind(this, p.id))">
-                Convidar {{ p.name }}
-              </button>
-            }
-          }
-          @if (link) {
-            <img [src]="qr" alt="QR Code de convite" /><input
-              readonly
-              aria-label="Link de convite"
-              [value]="link"
-            /><button class="btn" (click)="run(copy.bind(this))">
-              {{ copied ? 'Copiado' : 'Copiar link' }}</button
-            ><a [href]="whatsapp()" target="_blank" rel="noopener noreferrer"
-              >Compartilhar no WhatsApp</a
-            >
-          }
-          <button (click)="run(revoke.bind(this))">
-            {{ copied && !link ? 'Convites revogados' : 'Revogar convites' }}
-          </button>
-        </div>
-      }
-      @case ('Convite') {
-        <button class="btn" (click)="run(join.bind(this))">Aceitar convite</button>
-      }
-      @case ('Histórico') {
-        @for (h of history; track h.group.version) {
-          <details class="line">
-            <summary>
-              Versão {{ h.group.version }} · {{ h.date | date: 'dd/MM HH:mm' }} · {{ actor(h) }}
-            </summary>
-            @for (e of h.group.expenses; track e.id) {
-              <p>{{ e.title }} · {{ money(e.total) }} {{ e.voided ? '· Anulada' : '' }}</p>
-            }
-            @for (t of h.group.settlements; track t.id) {
-              <p>Acerto · {{ money(t.amount) }} · {{ t.status }}</p>
-            }
-          </details>
-        }
-      }
-      @case ('Sair') {
-        <p>Se você não vinculou um login, perderá o acesso de convidado.</p>
-        <button class="btn" (click)="run(s.logout.bind(s))">Confirmar saída</button>
-      }
-    }
-    @if (waiting()) {
-      <p role="status">Aguarde…</p>
-    }
-    @if (error()) {
-      <p role="alert">{{ error() }}</p>
-    }
-  }
-</dialog>
+<app-workspace-dialogs />

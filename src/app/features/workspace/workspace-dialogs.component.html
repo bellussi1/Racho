@@ -1,0 +1,289 @@
+<dialog
+  #modal
+  [attr.aria-label]="workspace.mode()"
+  (cancel)="$event.preventDefault(); workspace.close()"
+>
+  @if (workspace.mode()) {
+    @if (!['Despesa', 'Acertos', 'Arquivos'].includes(workspace.mode())) {
+      <div class="row heading">
+        <h2>
+          {{
+            workspace.mode() === 'Grupo'
+              ? workspace.base
+                ? 'Gerenciar grupo'
+                : 'Novo grupo'
+              : workspace.mode()
+          }}
+        </h2>
+        <button aria-label="Fechar" (click)="workspace.close()">
+          <lucide-icon [img]="icons.X" />
+        </button>
+      </div>
+    }
+    @if (['Começar', 'Entrar', 'Criar conta', 'Vincular'].includes(workspace.mode())) {
+      <form class="stack" (ngSubmit)="workspace.run(workspace.authenticate.bind(workspace))">
+        @if (workspace.mode() !== 'Entrar' && workspace.mode() !== 'Vincular') {
+          <label
+            >Seu nome<input
+              required
+              maxlength="80"
+              name="name"
+              [(ngModel)]="workspace.name"
+              autocomplete="nickname"
+          /></label>
+        }
+        @if (workspace.mode() !== 'Começar') {
+          <label
+            >Login<input
+              name="login"
+              required
+              minlength="3"
+              maxlength="80"
+              autocomplete="username"
+              [(ngModel)]="workspace.login" /></label
+          ><label
+            >Senha (mínimo 12 caracteres)<input
+              name="pass"
+              type="password"
+              minlength="12"
+              maxlength="128"
+              required
+              [autocomplete]="workspace.mode() === 'Entrar' ? 'current-password' : 'new-password'"
+              [(ngModel)]="workspace.password"
+          /></label>
+        } @else {
+          <small
+            >Como convidado, o acesso fica neste dispositivo. Você pode vincular um login
+            depois.</small
+          >
+        }
+        <button class="btn" [disabled]="workspace.waiting()">
+          {{ workspace.mode() === 'Começar' ? 'Continuar como convidado' : workspace.mode() }}
+        </button>
+        @if (workspace.mode() !== 'Vincular') {
+          @for (m of ['Começar', 'Entrar', 'Criar conta']; track m) {
+            @if (m !== workspace.mode()) {
+              <button type="button" (click)="workspace.open(m)">
+                {{ m === 'Começar' ? 'Usar como convidado' : m }}
+              </button>
+            }
+          }
+        }
+      </form>
+    }
+    @switch (workspace.mode()) {
+      @case ('Grupo') {
+        <form class="stack" (ngSubmit)="workspace.run(workspace.saveGroup.bind(workspace))">
+          <label
+            >Nome do grupo<input
+              name="title"
+              required
+              maxlength="80"
+              placeholder="Fim de semana no Rio"
+              [(ngModel)]="workspace.title"
+          /></label>
+          <label
+            >Tipo<select name="type" [(ngModel)]="workspace.type">
+              @for (t of workspace.types; track t) {
+                <option>{{ t }}</option>
+              }
+            </select></label
+          >
+          @if (workspace.base; as base) {
+            <small>
+              @for (p of base.people; track p.id) {
+                {{ p.name }} ·
+              }
+            </small>
+          }
+          <label
+            >{{ workspace.base ? 'Adicionar pessoas' : 'Outras pessoas'
+            }}<input
+              name="people"
+              placeholder="Ana, João, Bia"
+              [(ngModel)]="workspace.people" /></label
+          ><small>Separe os nomes por vírgula. Você já está no grupo.</small>
+          @if (workspace.calc; as calc) {
+            <p>
+              Será registrada uma conta de {{ money(calc.total) }} paga por você, dividida
+              igualmente entre {{ calc.count }} pessoas.
+            </p>
+          }
+          <label
+            >Orçamento opcional (R$)<input
+              inputmode="decimal"
+              name="budget"
+              [(ngModel)]="workspace.budget"
+          /></label>
+          <label
+            >Descrição opcional<input
+              maxlength="2000"
+              name="description"
+              [(ngModel)]="workspace.description"
+          /></label>
+          <button class="btn" [disabled]="workspace.waiting()">
+            {{ workspace.base ? 'Salvar alterações' : 'Criar grupo' }}
+          </button>
+          @if (workspace.base) {
+            <button
+              type="button"
+              class="soft"
+              (click)="workspace.run(workspace.toggleArchive.bind(workspace))"
+            >
+              {{ workspace.base.archived ? 'Reabrir' : 'Arquivar' }} grupo
+            </button>
+          }
+        </form>
+      }
+      @case ('Escolher') {
+        @for (g of workspace.view.groups(); track g.id) {
+          @if (!g.archived) {
+            <button class="entry line" (click)="workspace.open('Despesa', g)">{{ g.name }}</button>
+          }
+        }
+      }
+      @case ('Despesa') {
+        @if (workspace.base; as base) {
+          @defer (on immediate) {
+            <app-expense
+              [group]="base"
+              [me]="workspace.me(base)"
+              [expense]="workspace.expense"
+              (saved)="workspace.saveExpense($event)"
+              (dismiss)="workspace.close()"
+            />
+          } @placeholder {
+            Carregando.
+          }
+        }
+      }
+      @case ('Acertos') {
+        @if (workspace.base; as base) {
+          @defer (on immediate) {
+            <app-settle
+              [group]="base"
+              [me]="workspace.me(base)"
+              (saved)="workspace.saveSettlement($event)"
+              (dismiss)="workspace.close()"
+            />
+          } @placeholder {
+            Carregando.
+          }
+        }
+      }
+      @case ('Arquivos') {
+        @if (workspace.base; as base) {
+          @defer (on immediate) {
+            <app-transfer
+              [group]="base"
+              [userId]="workspace.uid()"
+              (imported)="workspace.imported($event)"
+              (dismiss)="workspace.close()"
+            />
+          } @placeholder {
+            Carregando.
+          }
+        }
+      }
+      @case ('Detalhes') {
+        @if (workspace.base; as base) {
+          @if (workspace.expense; as e) {
+            <div class="stack">
+              <h2>{{ e.title }} · {{ money(e.total) }}</h2>
+              <small>{{ e.category }} · {{ e.date | date: 'dd/MM/yyyy HH:mm' }}</small>
+              @for (p of base.people; track p.id) {
+                <div>
+                  {{ p.name }} · pagou {{ money(e.paid[p.id] || 0) }} · consumiu
+                  {{ money(e.shares[p.id] || 0) }}
+                </div>
+              }
+              @if (e.notes) {
+                <p>{{ e.notes }}</p>
+              }
+              @if (!base.archived) {
+                @if (e.authorId === workspace.uid() || base.ownerId === workspace.uid()) {
+                  @if (!e.voided) {
+                    <button class="btn" (click)="workspace.open('Despesa', base, e)">
+                      Editar despesa
+                    </button>
+                  }
+                  <button class="outline" (click)="workspace.toggleExpense(e)">
+                    {{ e.voided ? 'Restaurar' : 'Anular' }} despesa
+                  </button>
+                }
+                <button class="soft" (click)="workspace.duplicate(e)">Duplicar</button>
+              }
+            </div>
+          }
+        }
+      }
+      @case ('Convites') {
+        @if (workspace.base; as base) {
+          <div class="stack">
+            <p>
+              Escolha quem receberá o link individual. Quem abrir o link poderá assumir essa
+              identidade.
+            </p>
+            @for (p of base.people; track p.id) {
+              @if (!p.userId) {
+                <button
+                  class="soft"
+                  (click)="workspace.run(workspace.invitePerson.bind(workspace, p.id))"
+                >
+                  Convidar {{ p.name }}
+                </button>
+              }
+            }
+            @if (workspace.link) {
+              <img [src]="workspace.qr" alt="QR Code de convite" /><input
+                readonly
+                aria-label="Link de convite"
+                [value]="workspace.link"
+              /><button class="btn" (click)="workspace.run(workspace.copy.bind(workspace))">
+                {{ workspace.copied ? 'Copiado' : 'Copiar link' }}</button
+              ><a [href]="workspace.whatsapp()" target="_blank" rel="noopener noreferrer"
+                >Compartilhar no WhatsApp</a
+              >
+            }
+            <button (click)="workspace.run(workspace.revoke.bind(workspace))">
+              {{ workspace.copied && !workspace.link ? 'Convites revogados' : 'Revogar convites' }}
+            </button>
+          </div>
+        }
+      }
+      @case ('Convite') {
+        <button class="btn" (click)="workspace.run(workspace.join.bind(workspace))">
+          Aceitar convite
+        </button>
+      }
+      @case ('Histórico') {
+        @for (h of workspace.history; track h.group.version) {
+          <details class="line">
+            <summary>
+              Versão {{ h.group.version }} · {{ h.date | date: 'dd/MM HH:mm' }} ·
+              {{ actor(h) }}
+            </summary>
+            @for (e of h.group.expenses; track e.id) {
+              <p>{{ e.title }} · {{ money(e.total) }} {{ e.voided ? '— Anulada' : '' }}</p>
+            }
+            @for (t of h.group.settlements; track t.id) {
+              <p>Acerto · {{ money(t.amount) }} · {{ t.status }}</p>
+            }
+          </details>
+        }
+      }
+      @case ('Sair') {
+        <p>Se você não vinculou um login, perderá o acesso de convidado.</p>
+        <button class="btn" (click)="workspace.run(workspace.store.logout.bind(workspace.store))">
+          Confirmar saída
+        </button>
+      }
+    }
+    @if (workspace.waiting()) {
+      <p role="status">Aguarde.</p>
+    }
+    @if (workspace.error()) {
+      <p role="alert">{{ workspace.error() }}</p>
+    }
+  }
+</dialog>
