@@ -15,14 +15,20 @@ foi enviado ainda.
   - `schema_paths: ["./schemas/*.sql"]` (diretório pronto para o schema real).
 - **Hospedado:** `supabase config push` aplicado (Auth sem signup/e-mail, `site_url` de produção,
   redirects restritos); `supabase config diff` retorna `[]`.
-- **Migrations:** `20261215225609_revoke_rls_auto_enable_rpc.sql` — revoga `EXECUTE` de
-  `public.rls_auto_enable()` para `public`/`anon`/`authenticated`, mantendo o event trigger padrão
-  funcionando como `postgres`. Aplicada local e no hospedado via `db push --dry-run` + `--yes`.
-  `supabase db advisors --remote` → **No issues found**.
+- **Migrations:** `20261215225609_revoke_rls_auto_enable_rpc.sql` (revoga `EXECUTE` de
+  `public.rls_auto_enable()` para `public`/`anon`/`authenticated`) e
+  `20261215230431_app_schema.sql` (schema real: `users`, `sessions`, `groups`, `revisions`,
+  `invites`, `oauth_states`, `auth_codes`, `rate_limits`). Ambas aplicadas local e no hospedado via
+  `db push --dry-run` + `--yes`. Todas as tabelas têm RLS habilitado, policies zero e nenhum grant
+  para `anon`/`authenticated` (acesso apenas pelo servidor). `supabase db advisors --remote` →
+  **No issues found**.
 - **Teste de conexão:** tabela temporária `todos` + card no Perfil foram usados só para validar a
-  leitura via app (linha lida com publishable key + RLS) e removidos depois, junto com o schema de
-  teste, para não deixar superfície pública no produto. O banco local ficou vazio após
-  `supabase db reset`.
+  leitura via app e removidos depois. O app foi validado contra o Postgres local do Supabase com o
+  adaptador `server/postgres.ts` (E2E Chromium 22/22).
+- **Backend:** `server/core.ts` fala SQL compactível com SQLite/D1 e Postgres (`db.dialect`);
+  `server/api.ts` usa `SUPABASE_DB_URL` quando presente no `.env.local` (o `pnpm dev` detecta o stack
+  local automaticamente) ou SQLite como fallback. `server/worker.ts` aceita `HYPERDRIVE` (ou
+  `SUPABASE_DB_URL` secret) e mantém D1 como fallback até configurar a conexão de produção.
 - **Segredos:** `.env.local` (gitignored) nunca é lido nem versionado; contém apenas variáveis
   públicas (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_JWKS_URL`) e campos vazios para o
   usuário preencher (`SUPABASE_SECRET_KEY`, `SUPABASE_DB_PASSWORD`) pelos links do dashboard.
@@ -48,8 +54,11 @@ pnpm.cmd exec supabase db advisors --remote=bafotkzlvrdojmckdlyq
   login é Google/visitante próprio (sem Supabase Auth), tabelas de dados do app não devem ser
   expostas a `anon`/`authenticated`: o acesso será pelo Worker com credencial de servidor.
 
-## Próxima integração (requer decisão/segredos)
+## Próxima integração (requer segredo/OK)
 
-Para migrar dados reais para o Supabase Postgres/Storage/Realtime/Functions: definir as features,
-preencher `SUPABASE_DB_PASSWORD` (ou `SUPABASE_SECRET_KEY`) no `.env.local`/secrets do Cloudflare
-Worker pelos links do dashboard e aplicar schema/migrations com aprovação explícita.
+O schema hospedado está criado e vazio com RLS fechado. Para o Worker de produção passar a usar
+esse Postgres (e depois migrar os dados atuais do D1), falta configurar a credencial de servidor:
+adicione `SUPABASE_DB_URL` no `.env.local` com a connection string do projeto (senha em
+https://supabase.com/dashboard/project/bafotkzlvrdojmckdlyq/database/settings) ou o secret
+correspondente no Worker; então criamos o Hyperdrive/secret e fazemos a migração de dados com OK
+explícito. `SUPABASE_SECRET_KEY`/`SUPABASE_DB_PASSWORD` nunca vão para o frontend/git.

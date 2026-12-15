@@ -9,6 +9,7 @@ export interface DbBatchResult {
 }
 
 export interface Db {
+  readonly dialect: 'sqlite' | 'postgres';
   all<T>(sql: string, params?: unknown[]): Promise<T[]>;
   first<T>(sql: string, params?: unknown[]): Promise<T | null>;
   run(sql: string, params?: unknown[]): Promise<{ changes: number }>;
@@ -34,6 +35,7 @@ export interface D1Like {
 
 export function createD1Adapter(db: D1Like): Db {
   return {
+    dialect: 'sqlite',
     async all<T>(sql: string, params: unknown[] = []) {
       const result = await db
         .prepare(sql)

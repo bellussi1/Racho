@@ -20,11 +20,14 @@ autenticação visitante + Google OAuth direto sem Supabase Auth, API `/api/*` a
   - `styles/{index,app-ui,public}.scss`.
 - **Backend compartilhado:** `server/core.ts` implementa o contrato REST com Web Request/Response,
   Zod (`writeSchema`/`checkChanges`), idempotência (`operationId`/`replay`), concorrência
-  (`baseVersion`/409), convites, histórico e autorização por participante. Dois adaptadores finos:
-  - `server/worker.ts` + `createD1Adapter` (`server/db.ts`) no Cloudflare Worker `racho`;
-  - `server/api.ts` + `node:sqlite` em `.racho-data/racho.sqlite` para dev/testes.
-  - Schema único em `server/schema.sql` (`users`, `sessions`, `groups`, `revisions`, `invites`,
-    `oauth_states`, `auth_codes`, `rate_limits`, `schema_meta`).
+  (`baseVersion`/409), convites, histórico e autorização por participante. Adaptadores:
+  - `server/worker.ts` aceita `HYPERDRIVE`/`SUPABASE_DB_URL` via `server/postgres.ts` (`pg`) ou
+    mantém `createD1Adapter` como fallback no Cloudflare Worker `racho`;
+  - `server/api.ts` usa Postgres (`SUPABASE_DB_URL`) quando configurado ou `node:sqlite` em
+    `.racho-data/racho.sqlite` como fallback local/testes; `pnpm dev` detecta o Supabase local.
+  - Schema SQLite em `server/schema.sql` e schema Postgres/Supabase em
+    `supabase/schemas/app.sql` (migrations aplicadas local e hospedado; RLS habilitado em todas as
+    tabelas, sem grants/policies para `anon`/`authenticated`; advisors sem problemas).
 - **Auth (ADR 0005):** apenas **visitante** (`POST /api/session`) ou **conta Google** via OAuth
   direto no Worker (`GET /api/auth/config`, `POST /api/auth/google/start`,
   `GET /api/auth/google/callback`, `POST /api/auth/exchange`). `POST /api/account` e
@@ -37,9 +40,11 @@ autenticação visitante + Google OAuth direto sem Supabase Auth, API `/api/*` a
   logout estão ativos. **Google em produção ainda não está ativo**: faltam criar OAuth Client no
   Google Cloud e rodar `wrangler secret put GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`; redirect URI
   `https://racho.bellussi.dev/api/auth/google/callback`.
-- **Supabase:** não é usado para auth nem produção (ADR 0006 substitui ADR 0004); `package.json` não
-  tem mais `@electric-sql/pglite` nem `supabase` CLI. A pasta `supabase/` e `.env.local` antigas
-  permanecem apenas como histórico local, sem papel no runtime.
+- **Supabase:** projeto `Racho` (`bafotkzlvrdojmckdlyq`) linkado; stack local ativo; Auth hospedado
+  endurecido (site_url/redirects de produção, signup/e-mail desligados); schema de aplicação
+  aplicado local e hospedado com RLS fechado e advisors limpos; adaptador Postgres validado no app
+  local (E2E 22/22). Produção ainda usa D1 até configurar `SUPABASE_DB_URL`/Hyperdrive e migrar os
+  dados atuais do D1. Supabase Auth não é usado (login Google/visitante próprio permanece).
 - **Performance/memoização:** `Store` preserva referência de grupos inalterados, salva só o grupo
   alterado e evita `toArray()` completo; projeções incrementais (100 grupos: 1 recalculado/99
   reutilizados); dashboard usa `recentActivity`; busca com debounce.

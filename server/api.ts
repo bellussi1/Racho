@@ -7,10 +7,12 @@ import { fileURLToPath } from 'node:url';
 
 import { type ApiEnv, handleApi } from './core';
 import type { Db, DbBatchResult, DbStatement } from './db';
+import { createPgPoolDb } from './postgres';
 
 type SqlValue = string | number | bigint | null | Uint8Array;
 
 class NodeDb implements Db {
+  readonly dialect = 'sqlite' as const;
   private readonly raw: DatabaseSync;
 
   constructor(directory: string | undefined, schema: string) {
@@ -61,7 +63,7 @@ class NodeDb implements Db {
     }
   }
 
-  close(): void {
+  async close(): Promise<void> {
     this.raw.close();
   }
 }
@@ -78,8 +80,13 @@ export interface CreateApiOptions {
 }
 
 export async function createApi(directory?: string, options: CreateApiOptions = {}) {
-  const schema = await readFile(fileURLToPath(new URL('./schema.sql', import.meta.url)), 'utf8');
-  const db = new NodeDb(directory, schema);
+  const databaseUrl = options.env?.SUPABASE_DB_URL ?? process.env['SUPABASE_DB_URL'];
+  const schema = databaseUrl
+    ? ''
+    : await readFile(fileURLToPath(new URL('./schema.sql', import.meta.url)), 'utf8');
+  const db: Db & { close(): Promise<void> } = databaseUrl
+    ? createPgPoolDb(databaseUrl)
+    : new NodeDb(directory, schema);
   const env: ApiEnv = {};
   const googleId = options.env?.GOOGLE_CLIENT_ID ?? process.env['GOOGLE_CLIENT_ID'];
   const googleSecret = options.env?.GOOGLE_CLIENT_SECRET ?? process.env['GOOGLE_CLIENT_SECRET'];

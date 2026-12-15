@@ -2,6 +2,7 @@
   "name": "racho",
   "main": "server/worker.ts",
   "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
   "observability": {
     "enabled": true,
     "logs": {

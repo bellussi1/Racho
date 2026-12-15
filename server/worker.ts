@@ -1,8 +1,13 @@
+import { Client } from 'pg';
+
 import { type ApiEnv, handleApi } from './core';
 import { createD1Adapter, type D1Like } from './db';
+import { createPgClientDb } from './postgres';
 
 interface WorkerEnv extends ApiEnv {
-  DB: D1Like;
+  DB?: D1Like;
+  HYPERDRIVE?: { connectionString: string };
+  SUPABASE_DB_URL?: string;
 }
 
 export default {
@@ -19,6 +24,21 @@ export default {
     if (env.SUPABASE_PUBLISHABLE_KEY)
       apiEnv.SUPABASE_PUBLISHABLE_KEY = env.SUPABASE_PUBLISHABLE_KEY;
     if (env.SUPABASE_JWKS_URL) apiEnv.SUPABASE_JWKS_URL = env.SUPABASE_JWKS_URL;
-    return handleApi(request, createD1Adapter(env.DB), apiEnv);
+
+    const connectionString = env.HYPERDRIVE?.connectionString ?? env.SUPABASE_DB_URL;
+    if (connectionString) {
+      const client = new Client({ connectionString });
+      await client.connect();
+      try {
+        return await handleApi(request, createPgClientDb(client), apiEnv);
+      } finally {
+        await client.end();
+      }
+    }
+    if (env.DB) return handleApi(request, createD1Adapter(env.DB), apiEnv);
+    return new Response(JSON.stringify({ error: 'Banco de dados não configurado.' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    });
   },
 };

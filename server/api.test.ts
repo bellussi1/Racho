@@ -55,7 +55,7 @@ void test('Visitante, grupos, idempotência, concorrência, convites e acertos',
   const { server, db, call: api } = await startApi({ env: { APP_ORIGIN: 'https://racho.test' } });
   t.after(async () => {
     server.close();
-    db.close();
+    await db.close();
   });
 
   const alice = (await api('session', '', { name: 'Ana' })) as unknown as Session;
@@ -215,7 +215,7 @@ void test('Google OAuth cria conta ou vincula visitante sem Supabase Auth', asyn
   });
   t.after(async () => {
     server.close();
-    db.close();
+    await db.close();
   });
 
   const config = (await api('auth/config')) as { google: boolean };
@@ -319,7 +319,7 @@ void test('Google OAuth cria conta ou vincula visitante sem Supabase Auth', asyn
     await unconfigured.call('auth/google/start', '', {}, 503);
   } finally {
     unconfigured.server.close();
-    unconfigured.db.close();
+    await unconfigured.db.close();
   }
 });
 
@@ -332,12 +332,12 @@ void test('Reabertura do banco preserva dados sem repetir a migração', async (
     'Teste',
     new Date().toISOString(),
   ]);
-  original.db.close();
+  await original.db.close();
   const reopened = await createApi(path);
   try {
     assert.equal((await reopened.db.all('select id from users')).length, 1);
     assert.equal((await reopened.db.all('select version from schema_meta')).length, 1);
   } finally {
-    reopened.db.close();
+    await reopened.db.close();
   }
 });

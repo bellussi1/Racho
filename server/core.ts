@@ -12,6 +12,7 @@ export interface ApiEnv {
   SUPABASE_URL?: string;
   SUPABASE_PUBLISHABLE_KEY?: string;
   SUPABASE_JWKS_URL?: string;
+  SUPABASE_DB_URL?: string;
   googleFetch?: typeof fetch;
 }
 
@@ -516,13 +517,18 @@ async function route(
 
   if (method === 'GET' && path === '/api/groups') {
     const rows = await db.all<{ data: string }>(
-      `select data from groups
-       where owner_id = ?
-          or exists(
-            select 1 from json_each(groups.data, '$.people') people
-            where json_extract(people.value, '$.userId') = ?
-          )
-       order by id`,
+      db.dialect === 'postgres'
+        ? `select data from groups
+           where owner_id = ?
+              or (data::jsonb -> 'people') @> jsonb_build_array(jsonb_build_object('userId', ?::text))
+           order by id`
+        : `select data from groups
+           where owner_id = ?
+              or exists(
+                select 1 from json_each(groups.data, '$.people') people
+                where json_extract(people.value, '$.userId') = ?
+              )
+           order by id`,
       [actor, actor],
     );
     return rows.map((row) => JSON.parse(row.data) as Snapshot);
