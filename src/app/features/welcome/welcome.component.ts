@@ -1,4 +1,14 @@
-import { Component, computed, inject, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  NgZone,
+  output,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -34,6 +44,9 @@ export class WelcomeComponent {
   calculate = output<{ total: number; count: number }>();
   count = signal(4);
   amount = signal('180,00');
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly zone = inject(NgZone);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     inject(SeoService).apply({
@@ -43,6 +56,45 @@ export class WelcomeComponent {
       path: '/',
       jsonLd: [webApplicationJsonLd(), websiteJsonLd(), organizationJsonLd()],
     });
+    afterNextRender(() => this.zone.runOutsideAngular(() => this.setupSceneParallax()));
+  }
+
+  private setupSceneParallax(): void {
+    const scene = (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>('.scene');
+    if (!scene) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (reducedMotion.matches || !scene.isConnected) {
+        scene.style.removeProperty('--scene-progress');
+        return;
+      }
+      const rect = scene.getBoundingClientRect();
+      const viewport = window.innerHeight || 1;
+      const center = rect.top + rect.height / 2;
+      const range = viewport / 2 + rect.height / 2;
+      const progress = Math.max(-1, Math.min(1, (viewport / 2 - center) / range));
+      scene.style.setProperty('--scene-progress', progress.toFixed(3));
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    const motionChange = () => schedule();
+    reducedMotion.addEventListener('change', motionChange);
+    this.destroyRef.onDestroy(() => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      reducedMotion.removeEventListener('change', motionChange);
+    });
+    update();
   }
 
   result = computed(() => {
@@ -59,9 +111,8 @@ export class WelcomeComponent {
         total,
         count,
         label: money(low),
-        extra: extra
-          ? extra + ' × ' + money(low + 1) + ' e ' + (count - extra) + ' × ' + money(low)
-          : '',
+        extra,
+        parts: extra ? [`${extra} × ${money(low + 1)}`, `e ${count - extra} × ${money(low)}`] : [],
       };
     } catch {
       return null;

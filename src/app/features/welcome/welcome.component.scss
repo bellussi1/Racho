@@ -61,40 +61,65 @@ em {
   position: relative;
   font-style: normal;
 }
-svg {
+em > svg {
   position: absolute;
   bottom: -10px;
   left: 0;
   width: 100%;
   overflow: visible;
+  pointer-events: none;
 }
-p {
-  color: var(--muted);
-  line-height: 1.65;
+em path.underline {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1.04;
+  animation: draw-underline 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.55s forwards;
+}
+.copy > * {
+  animation: rise-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.copy h1 {
+  animation-delay: 0.04s;
 }
 .copy p {
   max-width: 430px;
   font-size: clamp(17px, 1.42vw, 20px);
   margin-bottom: 32px;
+  animation-delay: 0.15s;
 }
 .copy .btn {
   font-size: 17px;
   padding: 0 27px;
   height: 60px;
   gap: 22px;
+  animation-delay: 0.23s;
+  lucide-icon {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &:hover:not(:disabled) lucide-icon {
+    transform: translateX(4px);
+  }
 }
 .copy small {
   margin-top: 16px;
   gap: 6px;
   color: var(--muted);
+  animation-delay: 0.31s;
+}
+p {
+  color: var(--muted);
+  line-height: 1.65;
 }
 .scene {
   position: relative;
+  --scene-progress: 0;
+  animation: scene-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 .scene img {
   width: 100%;
   height: auto;
   display: block;
+  transform: translate3d(0, calc(var(--scene-progress, 0) * 22px), 0);
+  will-change: transform;
 }
 .ticket {
   position: absolute;
@@ -105,11 +130,13 @@ p {
   color: #14382d;
   border-radius: 21px;
   padding: 5%;
-  transform: rotate(-6deg);
+  transform: translate3d(0, calc(var(--scene-progress, 0) * -28px), 0)
+    rotate(calc(-6deg + var(--scene-progress, 0) * 1.2deg));
   box-shadow:
     0 15px 38px #122d2630,
     0 2px 4px #122d2615;
   font-size: clamp(13px, 1.2vw, 17px);
+  will-change: transform;
 }
 strong {
   display: block;
@@ -154,7 +181,7 @@ strong {
   justify-content: space-between;
   font-size: 14px;
 }
-#calcular span {
+#calcular > div:first-child > span {
   color: var(--muted);
 }
 #calcular h2 {
@@ -176,6 +203,28 @@ strong {
 #calcular .field-label {
   color: var(--ink);
 }
+#calcular .calc-out {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  strong {
+    line-height: 1.25;
+  }
+}
+#calcular .long {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3em;
+  font-size: 15px;
+  line-height: 1.35;
+  span {
+    white-space: nowrap;
+  }
+}
+.calc-error {
+  color: var(--muted);
+}
 .step {
   justify-content: space-between;
   border: 1px solid var(--line);
@@ -185,9 +234,14 @@ strong {
 }
 .step button {
   padding: 12px;
-}
-.long {
-  font-size: 15px;
+  border-radius: 10px;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+  &:hover:not(:disabled) {
+    background: var(--soft);
+    filter: none;
+  }
 }
 #como {
   padding: 90px 0;
@@ -234,12 +288,65 @@ footer nav a {
   min-height: 28px;
   display: inline-flex;
   align-items: center;
+  transition: color 0.18s ease;
+  &:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+header nav a {
+  transition: color 0.18s ease;
+  &:hover {
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes draw-underline {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  em path.underline {
+    stroke-dashoffset: 0;
+  }
+  .scene img {
+    transform: none;
+  }
+  .ticket {
+    transform: rotate(-6deg);
+  }
+  .copy .btn lucide-icon {
+    transform: none;
+  }
 }
 .foot-note {
   margin-top: 36px;
   font-size: 12px;
 }
-@media (max-width: 950px) {
+@media (max-width: 1080px) {
   #calcular {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -253,6 +360,8 @@ footer nav a {
     width: 100%;
     min-width: 0;
   }
+}
+@media (max-width: 950px) {
   .ticket {
     width: 66%;
   }

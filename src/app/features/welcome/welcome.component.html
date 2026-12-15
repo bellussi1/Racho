@@ -16,7 +16,9 @@
         <em
           >conta.<svg viewBox="0 0 280 20" aria-hidden="true">
             <path
+              class="underline"
               d="M3 16 Q104 -4 276 11"
+              pathLength="1"
               fill="none"
               stroke="#a6dc55"
               stroke-width="9"
@@ -75,14 +77,20 @@
         </button>
       </div>
     </div>
-    <div aria-live="polite">
+    <div class="calc-out" aria-live="polite">
       @if (result(); as r) {
-        <small>{{ r.extra ? 'Divisão exata' : 'Por pessoa' }}</small><strong
-          [class.long]="r.extra"
-          >{{ r.extra || r.label }}</strong
-        >
+        <small>{{ r.extra ? 'Divisão exata' : 'Por pessoa' }}</small>
+        @if (r.extra) {
+          <strong class="long">
+            @for (part of r.parts; track $index) {
+              <span>{{ part }}</span>
+            }
+          </strong>
+        } @else {
+          <strong>{{ r.label }}</strong>
+        }
       } @else {
-        Confira o valor
+        <span class="calc-error">Confira o valor</span>
       }
     </div>
     <button

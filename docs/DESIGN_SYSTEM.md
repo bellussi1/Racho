@@ -102,7 +102,14 @@ seletor com as três opções fica no Perfil. `color-scheme` acompanha para cont
 ## 7. Movimento
 
 - Transições curtas (0.15 s) em botões; hover de brilho leve; sem animações decorativas longas.
-- `@media (prefers-reduced-motion: reduce)` desliga transições, animações e smooth scroll.
+- Landing: o sublinhado de “conta.” é desenhado com `stroke-dashoffset` (`pathLength="1"`), o copy e a
+  cena entram com `rise-in` escalonado e CTA/links têm hover sutil. O `.scene` usa parallax suave em
+  `requestAnimationFrame` fora do `NgZone`, atualizando `--scene-progress` para imagem e ticket com
+  amplitudes e rotação diferentes; listeners e frames são limpos no destroy.
+- Valores de rateio são renderizados em partes `white-space: nowrap` para nunca quebrar “R$ 25,72”
+  no meio em colunas estreitas.
+- `@media (prefers-reduced-motion: reduce)` desliga transições, animações e smooth scroll, mantendo
+  o sublinhado visível e a cena estática.
 
 ## 8. Acessibilidade (WCAG 2.2 AA)
 

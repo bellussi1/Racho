@@ -46,6 +46,20 @@ test('dividir conta: centavos determinísticos e conversão em grupo real', asyn
   await expect(page.getByText('Conta compartilhada')).toBeVisible();
 });
 
+test('landing: cálculo com sobra mantém cada parte do rateio inteira', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const more = button(page, 'Mais pessoas');
+  await more.click();
+  await more.click();
+  await more.click();
+  const parts = page.locator('#calcular .long span');
+  await expect(parts).toHaveText(['3 × R$ 25,72', 'e 4 × R$ 25,71']);
+  expect(
+    await parts.evaluateAll((items) => items.every((item) => item.getClientRects().length === 1)),
+  ).toBe(true);
+});
+
 test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ page }) => {
   await page.goto('/dividir-conta-restaurante');
   await expect(page).toHaveTitle(/restaurante/);
