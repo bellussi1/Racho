@@ -27,11 +27,13 @@ reorganização feature-first do frontend; fundação de engenharia, MCPs, Skill
   para revisores/auditores. Plugin `supabase-community/supabase-plugin` não adotado (não suporta
   OpenCode e duplicaria MCP/Skills já instalados); guia oficial da CLI v3.6 salvo em
   `.agents/skills/supabase/references/cli-v3.6-guidance.md`. MCP hospedado `supabase` e
-  `personal_supabase` seguem `AUTH_REQUIRED`.
-- **Supabase hospedado (`bafotkzlvrdojmckdlyq`):** **intocado**. Qualquer login/link/push/migration
-  remota exige `supabase login`/OAuth e OK explícito do usuário. CLI v3 remoto usa
-  `--remote=<ref|branch|url>` (não `--project-ref`/`--linked`). `supabase projects list` local
-  retorna `AccessTokenRequiredError` (token ausente); MCP `supabase` segue `AUTH_REQUIRED`.
+  `personal_supabase` conectados em 2026-12-15; este último é redundante com o do projeto (decidir).
+- **Supabase hospedado (`bafotkzlvrdojmckdlyq`):** MCP autenticado e validado com leitura real:
+  `get_project_url` → `https://bafotkzlvrdojmckdlyq.supabase.co`, `list_tables(public)` vazio,
+  `list_migrations` 0, `list_branches` vazio. Projeto **intocado**; qualquer migration/RLS/deploy
+  remoto exige OK explícito do usuário. A CLI ainda não tem login (`AccessTokenRequiredError`;
+  `~/.supabase/access-token` ausente); usar `supabase login` para operações CLI. CLI v3 remoto usa
+  `--remote=<ref|branch|url>` (não `--project-ref`/`--linked`).
 - **Domínio e arquitetura de produção:** `SITE_URL` = `https://racho.bellussi.dev` em código,
   `index.html`, `sitemap.xml`, `robots.txt`, `_headers` e testes de SEO. Zona `bellussi.dev`
   ativa no Cloudflare (conta `Enzobellussi3@gmail.com's Account`), sem registro `racho` ainda;
@@ -75,9 +77,10 @@ reorganização feature-first do frontend; fundação de engenharia, MCPs, Skill
 
 1. **Usuário decidir:** manter ou remover a tabela `public.todos` (e o componente de status no
    Perfil) após a validação de conexão.
-2. **Fase 1 do ADR 0004 (manual/bloqueada):** rodar `supabase login` no próprio terminal, conectar
-   OAuth no `/mcps` para `supabase` (decidir sobre `personal_supabase`) e autorizar explicitamente
-   mudanças remotas; então linkar/revisar migrations/RLS no projeto hospedado com dry-run + OK.
+2. **Fase 1 do ADR 0004:** MCP `supabase` hospedado já conectado e projeto vazio; falta o usuário
+   autorizar explicitamente mudanças remotas (schema/RLS) e, se quiser usar a CLI, rodar
+   `supabase login` no terminal. Depois revisar/aplicar migrations/RLS no projeto hospedado com
+   dry-run + OK.
 3. **Fases 2-4 do ADR 0004:** Worker Hono + Postgres (Hyperdrive/pooler), Supabase Auth
    (Google/magic link), Storage/Realtime e publicação em `racho.bellussi.dev` com DNS/CNAME na
    zona `bellussi.dev` (Wrangler já autenticado; autorização explícita ainda necessária).
