@@ -1,35 +1,212 @@
 @use '@fontsource-variable/plus-jakarta-sans/index.css';
-@mixin dark{
- color-scheme:dark;--bg:#11241f;--paper:#1a332c;--line:#38544b;--ink:#effbf3;--green:#bff588;--muted:#b5c8c0;--soft:#28463a;--negative:#ffa38e;--button:#c3f58a;--button-text:#133a2f;--mark:#2f5c49
+@mixin dark {
+  color-scheme: dark;
+  --bg: #11241f;
+  --paper: #1a332c;
+  --line: #38544b;
+  --ink: #effbf3;
+  --green: #bff588;
+  --muted: #b5c8c0;
+  --soft: #28463a;
+  --negative: #ffa38e;
+  --button: #c3f58a;
+  --button-text: #133a2f;
+  --mark: #2f5c49;
 }
-:root{
- --bg:#f8f9f3;--paper:#fff;--ink:#133b30;--green:#194636;--line:#dfe6dd;--lime:#c1f377;--muted:#50655c;--soft:#e9f2df;--negative:#ad3d29;--button:#143e31;--button-text:#fff;--mark:#c1f377;
- font-family:'Plus Jakarta Sans Variable',sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);
- &[data-theme=dark]{@include dark}
- @media(prefers-color-scheme:dark){&:not([data-theme=light]){@include dark}}
+:root {
+  --bg: #f8f9f3;
+  --paper: #fff;
+  --ink: #133b30;
+  --green: #194636;
+  --line: #dfe6dd;
+  --lime: #c1f377;
+  --muted: #50655c;
+  --soft: #e9f2df;
+  --negative: #ad3d29;
+  --button: #143e31;
+  --button-text: #fff;
+  --mark: #c1f377;
+  font-family: 'Plus Jakarta Sans Variable', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+  &[data-theme='dark'] {
+    @include dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not([data-theme='light']) {
+      @include dark;
+    }
+  }
 }
-*{box-sizing:border-box}
-body{margin:0;overflow-wrap:anywhere}
-button,a,input,select,textarea{font:inherit;color:inherit}
-a{text-decoration:none}button{border:0;background:none;cursor:pointer;padding:0;font-weight:650;&:disabled{opacity:.53;cursor:default}}
-button:not(:disabled):hover,a:hover{filter:brightness(.93)}
-lucide-icon{display:inline-flex;flex-shrink:0}
-h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.045em}h2{font-size:22px}
-p{line-height:1.55;color:var(--muted);margin:12px 0}
-small{display:block;color:var(--muted);line-height:1.55}
-label{display:grid;gap:8px;font-size:14px;font-weight:650;min-width:0}
-input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;min-height:48px;font-size:16px;padding:10px 13px}
-:focus-visible{outline:3px solid #4088cc;outline-offset:2px}
-.btn,.soft,.outline,.brand{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700}
-.btn,.soft,.outline{border-radius:14px;padding:0 19px;min-height:48px;font-size:15px;transition:transform .15s;&:active{transform:scale(.98)}}
-.btn{background:var(--button);color:var(--button-text)}.soft{background:var(--soft)}.outline{border:1px solid var(--line);background:var(--paper)}
-.brand{letter-spacing:-.07em;font-size:34px;font-weight:850;img{width:41px;height:41px}}
-.stack{display:grid;gap:16px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
-dialog{width:min(600px,100%);max-width:100%;max-height:90dvh;border-radius:24px;background:var(--paper);color:var(--ink);padding:24px;border:1px solid var(--line);overscroll-behavior:contain;
- &::backdrop{background:#09261ec2;backdrop-filter:blur(4px)}
- @media(max-width:620px){margin:auto auto 0;border-radius:24px 24px 0 0;padding:20px 16px calc(22px + env(safe-area-inset-bottom))}
+* {
+  box-sizing: border-box;
 }
-body:has(dialog[open]){overflow:hidden}
-[role=alert],.negative{color:var(--negative)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  text-decoration: none;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  font-weight: 650;
+  &:disabled {
+    opacity: 0.53;
+    cursor: default;
+  }
+}
+button:not(:disabled):hover,
+a:hover {
+  filter: brightness(0.93);
+}
+lucide-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 22px;
+}
+p {
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 12px 0;
+}
+small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.55;
+}
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  min-width: 0;
+}
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 48px;
+  font-size: 16px;
+  padding: 10px 13px;
+}
+:focus-visible {
+  outline: 3px solid #4088cc;
+  outline-offset: 2px;
+}
+.btn,
+.soft,
+.outline,
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 700;
+}
+.btn,
+.soft,
+.outline {
+  border-radius: 14px;
+  padding: 0 19px;
+  min-height: 48px;
+  font-size: 15px;
+  transition: transform 0.15s;
+  &:active {
+    transform: scale(0.98);
+  }
+}
+.btn {
+  background: var(--button);
+  color: var(--button-text);
+}
+.soft {
+  background: var(--soft);
+}
+.outline {
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.brand {
+  letter-spacing: -0.07em;
+  font-size: 34px;
+  font-weight: 850;
+  img {
+    width: 41px;
+    height: 41px;
+  }
+}
+.stack {
+  display: grid;
+  gap: 16px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+dialog {
+  width: min(600px, 100%);
+  max-width: 100%;
+  max-height: 90dvh;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 24px;
+  border: 1px solid var(--line);
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: #09261ec2;
+    backdrop-filter: blur(4px);
+  }
+  @media (max-width: 620px) {
+    margin: auto auto 0;
+    border-radius: 24px 24px 0 0;
+    padding: 20px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+[role='alert'],
+.negative {
+  color: var(--negative);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

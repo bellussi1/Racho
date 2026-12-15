@@ -1,27 +1,128 @@
-<header><a class="brand" href="/"><img src="/logo.svg" alt="">rachô</a>
-<nav><a href="#como">Como funciona</a><a href="#calcular">Calculadora</a></nav>
-<button class="outline" (click)="start.emit('Entrar')">Entrar <lucide-icon [img]="icons.ArrowUpRight" [size]="18"/></button></header>
+<header>
+  <a class="brand" href="/"><img src="/logo.svg" alt="" />rachô</a>
+  <nav><a href="#como">Como funciona</a><a href="#calcular">Calculadora</a></nav>
+  <button class="outline" (click)="startRequested.emit('Entrar')">
+    Entrar <lucide-icon [img]="icons.ArrowUpRight" [size]="18" />
+  </button>
+</header>
 <main>
-<section class="hero">
-<div class="copy"><span class="eyebrow"><i></i> DIVISÃO DE DESPESAS</span>
-<h1>Mais rolê,<br>menos <em>conta.<svg viewBox="0 0 280 20" aria-hidden="true"><path d="M3 16 Q104 -4 276 11" fill="none" stroke="#a6dc55" stroke-width="9" stroke-linecap="round"/></svg></em></h1>
-<p>Divida gastos com amigos, veja quem deve pra quem e acerte por Pix. Tudo em um só lugar.</p>
-<button class="btn" (click)="start.emit('Começar')">Começar grátis <lucide-icon [img]="icons.ArrowRight"/></button>
-<small><lucide-icon [img]="icons.Check" [size]="17"/> Sem cadastro obrigatório</small></div>
-<div class="scene"><img src="/rio.svg" alt="Ilustração de uma praia carioca com bondinho e guarda-sol" fetchpriority="high" width="600" height="530">
-<div class="ticket"><div class="row"><b>Dia de praia</b><lucide-icon [img]="icons.Receipt" [size]="21"/></div><strong>R$ 180,00</strong><div class="row cut"><div class="friends"><span>L</span><span>B</span><span>M</span><span>J</span></div><b>R$ 45 por pessoa</b></div></div></div>
-</section>
-<section id="calcular"><div><h2>Divida a conta</h2><span>Faça uma conta rápida ou crie um grupo.</span></div>
-<label>Total da conta (R$)<input inputmode="decimal" [(ngModel)]="amount"></label>
-<label>Pessoas<div class="step"><button aria-label="Menos pessoas" [disabled]="count()<=2" (click)="count.set(count()-1)"><lucide-icon [img]="icons.Minus" [size]="18"/></button>{{count()}}<button aria-label="Mais pessoas" [disabled]="count()>=50" (click)="count.set(count()+1)"><lucide-icon [img]="icons.Plus" [size]="18"/></button></div></label>
-<div aria-live="polite">@if(result();as r){<small>{{r.extra?'Divisão exata':'Por pessoa'}}</small><strong [class.long]="r.extra">{{r.extra||r.label}}</strong>}@else{Confira o valor}</div>
-<button class="btn" aria-label="Criar grupo com este cálculo" [disabled]="!result()" (click)="calculate.emit(result()!)"><lucide-icon [img]="icons.ArrowRight"/></button></section>
-<section id="como"><h2>Como funciona</h2><div class="steps"><article><b>01 &nbsp; Junte a turma</b><p>Crie um grupo com os nomes das pessoas. Compartilhe um convite individual com quem quiser participar.</p></article><article><b>02 &nbsp; Anote o que rolou</b><p>Registre quem pagou e divida igualmente, por valor ou por item. Pode lançar até sem sinal depois de entrar.</p></article><article><b>03 &nbsp; Acerte por Pix</b><p>Confira os saldos, gere o código e pague no seu banco. Quem recebeu confirma o acerto no Rachô.</p></article></div></section>
+  <section class="hero">
+    <div class="copy">
+      <span class="eyebrow"><i></i> DIVISÃO DE DESPESAS</span>
+      <h1>
+        Mais rolê,<br />menos
+        <em
+          >conta.<svg viewBox="0 0 280 20" aria-hidden="true">
+            <path
+              d="M3 16 Q104 -4 276 11"
+              fill="none"
+              stroke="#a6dc55"
+              stroke-width="9"
+              stroke-linecap="round"
+            /></svg
+        ></em>
+      </h1>
+      <p>
+        Divida gastos com amigos, veja quem deve pra quem e acerte por Pix. Tudo em um só lugar.
+      </p>
+      <button class="btn" (click)="startRequested.emit('Começar')">
+        Começar grátis <lucide-icon [img]="icons.ArrowRight" />
+      </button>
+      <small><lucide-icon [img]="icons.Check" [size]="17" /> Sem cadastro obrigatório</small>
+    </div>
+    <div class="scene">
+      <img
+        src="/rio.svg"
+        alt="Ilustração de uma praia carioca com bondinho e guarda-sol"
+        fetchpriority="high"
+        width="600"
+        height="530"
+      />
+      <div class="ticket">
+        <div class="row"><b>Dia de praia</b><lucide-icon [img]="icons.Receipt" [size]="21" /></div>
+        <strong>R$ 180,00</strong>
+        <div class="row cut">
+          <div class="friends"><span>L</span><span>B</span><span>M</span><span>J</span></div>
+          <b>R$ 45 por pessoa</b>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="calcular">
+    <div>
+      <h2>Divida a conta</h2>
+      <span>Faça uma conta rápida ou crie um grupo.</span>
+    </div>
+    <label>Total da conta (R$)<input inputmode="decimal" [(ngModel)]="amount" /></label>
+    <div class="field">
+      <span class="field-label">Pessoas</span>
+      <div class="step">
+        <button
+          aria-label="Menos pessoas"
+          [disabled]="count() <= 2"
+          (click)="count.set(count() - 1)"
+        >
+          <lucide-icon [img]="icons.Minus" [size]="18" /></button
+        >{{ count()
+        }}<button
+          aria-label="Mais pessoas"
+          [disabled]="count() >= 50"
+          (click)="count.set(count() + 1)"
+        >
+          <lucide-icon [img]="icons.Plus" [size]="18" />
+        </button>
+      </div>
+    </div>
+    <div aria-live="polite">
+      @if (result(); as r) {
+        <small>{{ r.extra ? 'Divisão exata' : 'Por pessoa' }}</small><strong
+          [class.long]="r.extra"
+          >{{ r.extra || r.label }}</strong
+        >
+      } @else {
+        Confira o valor
+      }
+    </div>
+    <button
+      class="btn"
+      aria-label="Criar grupo com este cálculo"
+      [disabled]="!result()"
+      (click)="calculate.emit(result()!)"
+    >
+      <lucide-icon [img]="icons.ArrowRight" />
+    </button>
+  </section>
+  <section id="como">
+    <h2>Como funciona</h2>
+    <div class="steps">
+      <article>
+        <b>01 &nbsp; Junte a turma</b>
+        <p>
+          Crie um grupo com os nomes das pessoas. Compartilhe um convite individual com quem quiser
+          participar.
+        </p>
+      </article>
+      <article>
+        <b>02 &nbsp; Anote o que rolou</b>
+        <p>
+          Registre quem pagou e divida igualmente, por valor ou por item. Pode lançar até sem sinal
+          depois de entrar.
+        </p>
+      </article>
+      <article>
+        <b>03 &nbsp; Acerte por Pix</b>
+        <p>
+          Confira os saldos, gere o código e pague no seu banco. Quem recebeu confirma o acerto no
+          Rachô.
+        </p>
+      </article>
+    </div>
+  </section>
 </main>
 <footer>
   <div class="foot-grid">
     <div class="foot-brand">
-      <a class="brand" routerLink="/"><img src="/logo.svg" alt="" width="41" height="41">rachô</a>
+      <a class="brand" routerLink="/"><img src="/logo.svg" alt="" width="41" height="41" />rachô</a>
       <p>Rachou a conta. Resolveu.</p>
     </div>
     <nav aria-label="Calculadoras de contas">

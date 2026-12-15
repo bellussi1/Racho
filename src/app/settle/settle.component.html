@@ -1,7 +1,7 @@
 <div class="stack">
   <header class="row">
     <h2>Acertar contas</h2>
-    <button class="soft close" type="button" aria-label="Fechar" (click)="cancel.emit()">×</button>
+    <button class="soft close" type="button" aria-label="Fechar" (click)="dismiss.emit()">×</button>
   </header>
   @if (choice(); as transfer) {
     <label
@@ -95,9 +95,7 @@
     @for (s of history(); track s.id) {
       <article>
         <strong>{{ name(s.from) }} → {{ name(s.to) }} · {{ money(s.amount) }}</strong>
-        <small
-          >{{ status[s.status] }} · {{ displayDate(s.date) }}</small
-        >
+        <small>{{ status[s.status] }} · {{ displayDate(s.date) }}</small>
         <div class="actions">
           @if (s.status === 'pending' && represents(s.to)) {
             <button type="button" class="btn" (click)="change(s, 'confirmed')">

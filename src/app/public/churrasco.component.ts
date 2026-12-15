@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ArrowRight, LucideAngularModule } from 'lucide-angular';
+
 import { money, parseMoney, proportional, split } from '../../domain';
 import { HandoffService } from './handoff';
 import { PublicShellComponent } from './public-shell.component';
-import { Faq, SeoService, breadcrumbJsonLd, faqJsonLd } from './seo';
+import { breadcrumbJsonLd, type Faq, faqJsonLd,SeoService } from './seo';
 
 const FAQ: Faq[] = [
   {

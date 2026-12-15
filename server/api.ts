@@ -1,10 +1,12 @@
-import { createServer, type IncomingMessage } from 'node:http';
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
+
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { z } from 'zod';
-import { checkChanges, Failure, requireThat, writeSchema, type Snapshot } from './validation';
+
+import { checkChanges, Failure, requireThat, type Snapshot, writeSchema } from './validation';
 
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const secret = () => randomBytes(32).toString('base64url');
@@ -221,14 +223,16 @@ export async function createApi(directory?: string) {
   await db.transaction(async (tx) => {
     await tx.exec('create table if not exists migrations(version int primary key)');
     if (!(await tx.query('select 1 from migrations where version=1')).rows.length) {
-      await tx.exec(await readFile(fileURLToPath(new URL('./migrations/001.sql', import.meta.url)), 'utf8'));
+      await tx.exec(
+        await readFile(fileURLToPath(new URL('./migrations/001.sql', import.meta.url)), 'utf8'),
+      );
       await tx.exec('insert into migrations values(1)');
     }
   });
   let window = Date.now(),
     requests = 0,
     attempts = 0;
-  const server = createServer(async (req, res) => {
+  async function handle(req: IncomingMessage, res: ServerResponse) {
     const origin = req.headers.origin;
     if (
       process.env['RACHO_NATIVE'] === '1' &&
@@ -287,6 +291,9 @@ export async function createApi(directory?: string) {
         }),
       );
     }
+  }
+  const server = createServer((req, res) => {
+    void handle(req, res);
   });
   return { server, db };
 }

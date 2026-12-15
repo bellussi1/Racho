@@ -20,7 +20,9 @@ function stop(code = 0) {
 for (const child of children) {
   child.on('exit', (code) => {
     if (!stopping) {
-      console.error(`Processo encerrado (código ${code ?? 'desconhecido'}). Encerrando o ambiente.`);
+      console.error(
+        `Processo encerrado (código ${code ?? 'desconhecido'}). Encerrando o ambiente.`,
+      );
       stop(code ?? 1);
     }
   });

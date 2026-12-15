@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+
+import { expect, type Page, test } from '@playwright/test';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const result = (page: Page) => page.locator('.calc-result');
@@ -35,7 +36,9 @@ test('dividir conta: centavos determinísticos e conversão em grupo real', asyn
   await page.getByLabel('Número de pessoas').fill('3');
   await expect(result(page)).toContainText('R$ 33,34');
   await expect(result(page)).toContainText('2 pessoas pagam R$ 33,33');
-  await result(page).getByRole('button', { name: /Criar grupo no Rachô/ }).click();
+  await result(page)
+    .getByRole('button', { name: /Criar grupo no Rachô/ })
+    .click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await becomeGuestAndCreateGroup(page, 'Calculadora ' + randomUUID().slice(0, 6));
   await expect(page.getByLabel('Outras pessoas')).toHaveCount(0);
@@ -58,7 +61,9 @@ test('conta de restaurante: consumo individual, taxa de 10% e grupo', async ({ p
   await expect(result(page)).toContainText('R$ 79,20');
   await expect(result(page)).toContainText('R$ 35,20');
   await expect(result(page)).toContainText('R$ 22,00');
-  await result(page).getByRole('button', { name: /Criar grupo no Rachô/ }).click();
+  await result(page)
+    .getByRole('button', { name: /Criar grupo no Rachô/ })
+    .click();
   await continueAsGuest(page, 'Restaurante ' + randomUUID().slice(0, 6));
   await expect(page.getByLabel('Outras pessoas')).toHaveValue('Pessoa 2, Pessoa 3');
   await button(page, 'Criar grupo').click();
@@ -75,7 +80,9 @@ test('calculadora de churrasco: lista de compras e custo por pessoa', async ({ p
   await expect(result(page)).toContainText('R$ 549,60');
   await page.getByLabel('Pessoas').fill('12');
   await expect(result(page)).toContainText('4,8 kg');
-  await result(page).getByRole('button', { name: /Criar grupo no Rachô/ }).click();
+  await result(page)
+    .getByRole('button', { name: /Criar grupo no Rachô/ })
+    .click();
   await continueAsGuest(page, 'Churras ' + randomUUID().slice(0, 6));
   await expect(page.getByLabel('Nome do grupo')).toHaveValue('Churrasco');
   await expect(page.getByLabel('Tipo')).toHaveValue('Churrasco');

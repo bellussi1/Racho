@@ -1,4 +1,5 @@
 import { randomUUID as uuid } from 'node:crypto';
+
 import type { Group } from '../src/model';
 
 export function demo(ownerId: string): Group {

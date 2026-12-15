@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
-import type { Group } from '../../model';
+
 import { money, sum } from '../../domain';
+import type { Group } from '../../model';
 
 function localMonth(iso: string) {
   if (iso.length === 10) return iso.slice(0, 7);
@@ -25,16 +26,22 @@ export class ReportsComponent {
       .sort()
       .reverse(),
   );
-  filtered = computed(() => this.period() ? this.active().filter((e) => localMonth(e.date) === this.period()) : this.active());
+  filtered = computed(() =>
+    this.period()
+      ? this.active().filter((e) => localMonth(e.date) === this.period())
+      : this.active(),
+  );
   total = computed(() => sum(this.filtered().map((e) => e.total)));
   allTime = computed(() => sum(this.active().map((e) => e.total)));
   budgetLeft = computed(() => (this.group().budget ?? 0) - this.allTime());
   people = computed(() => {
-    const payments = new Map<string,number>();
-    const shares = new Map<string,number>();
-    for(const expense of this.filtered()){
-      for(const [id,value] of Object.entries(expense.paid)) payments.set(id, (payments.get(id)??0)+value);
-      for(const [id,value] of Object.entries(expense.shares)) shares.set(id, (shares.get(id)??0)+value);
+    const payments = new Map<string, number>();
+    const shares = new Map<string, number>();
+    for (const expense of this.filtered()) {
+      for (const [id, value] of Object.entries(expense.paid))
+        payments.set(id, (payments.get(id) ?? 0) + value);
+      for (const [id, value] of Object.entries(expense.shares))
+        shares.set(id, (shares.get(id) ?? 0) + value);
     }
     return this.group()
       .people.map((p) => {

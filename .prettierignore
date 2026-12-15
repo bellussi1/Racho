@@ -1,0 +1,21 @@
+# Build e caches
+dist
+coverage
+node_modules
+.angular
+.racho-data
+test-results
+playwright-report
+screenshots
+
+# Lockfile e artefatos gerados
+pnpm-lock.yaml
+*.log
+
+# Plataformas nativas geradas pelo Capacitor
+android
+ios
+
+# Assets estáticos e arquivos não suportados pelo Prettier
+public
+.gitleaks.toml

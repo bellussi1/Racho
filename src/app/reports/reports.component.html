@@ -38,8 +38,7 @@
       <h3>Por categoria</h3>
       @for (category of categories(); track category[0]) {
         <div class="pair">
-          <span>{{ category[0] }}</span
-          ><strong>{{ money(category[1]) }}</strong>
+          <span>{{ category[0] }}</span><strong>{{ money(category[1]) }}</strong>
         </div>
         <progress [attr.aria-label]="category[0]" [value]="category[1]" [max]="total()"></progress>
       }

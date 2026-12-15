@@ -35,17 +35,17 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 
 ## 2. Responsabilidades
 
-| Módulo | Responsabilidade | Não faz |
-| --- | --- | --- |
-| `src/domain` | Aritmética monetária, rateios, ledger, saldos, simplificação, Pix estático | Não acessa Angular, rede, storage nem relógio |
-| `src/app/store.ts` | Sessão, cache Dexie, fila offline, sync, merge/conflito | Não calcula dinheiro |
-| `src/app/home` | Orquestra telas autenticadas, modais e criação de grupo | Não valida regras financeiras |
-| `src/app/expense` | Formulário reativo + prévia de rateio (`allocation.ts`) | Não persiste nem decide autoria |
-| `src/app/settle` | Sugestões de acerto, estados, geração de Pix/QR | Não confirma pagamento bancário |
-| `src/app/public` | Calculadoras, conteúdo, SEO, handoff de cálculo | Não acessa API autenticada |
-| `server/validation.ts` | Schema Zod do snapshot e regras de mudança por ator | Não acessa banco diretamente |
-| `server/api.ts` | HTTP, autenticação, transações, RLS, histórico | Não contém regra de UI |
-| `server/migrations` | DDL versionado, funções, policies RLS | — |
+| Módulo                 | Responsabilidade                                                           | Não faz                                       |
+| ---------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
+| `src/domain`           | Aritmética monetária, rateios, ledger, saldos, simplificação, Pix estático | Não acessa Angular, rede, storage nem relógio |
+| `src/app/store.ts`     | Sessão, cache Dexie, fila offline, sync, merge/conflito                    | Não calcula dinheiro                          |
+| `src/app/home`         | Orquestra telas autenticadas, modais e criação de grupo                    | Não valida regras financeiras                 |
+| `src/app/expense`      | Formulário reativo + prévia de rateio (`allocation.ts`)                    | Não persiste nem decide autoria               |
+| `src/app/settle`       | Sugestões de acerto, estados, geração de Pix/QR                            | Não confirma pagamento bancário               |
+| `src/app/public`       | Calculadoras, conteúdo, SEO, handoff de cálculo                            | Não acessa API autenticada                    |
+| `server/validation.ts` | Schema Zod do snapshot e regras de mudança por ator                        | Não acessa banco diretamente                  |
+| `server/api.ts`        | HTTP, autenticação, transações, RLS, histórico                             | Não contém regra de UI                        |
+| `server/migrations`    | DDL versionado, funções, policies RLS                                      | —                                             |
 
 ## 3. Fronteira de dados e persistência
 
@@ -65,6 +65,7 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 ## 4. Fluxos críticos
 
 ### 4.1 Salvar grupo/despesa/acerto
+
 1. UI monta novo snapshot (`ExpenseComponent` valida rateio localmente antes de emitir).
 2. `Store.save(group, base)` reconcilia com o cache se necessário, grava `groups` + job na fila
    (transação Dexie) e dispara `sync()`.
@@ -74,6 +75,7 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
    erro e `failedId` (UI oferece descartar locais). Outro erro → job permanece com backoff.
 
 ### 4.2 Convidado assume vaga
+
 1. Dono chama `POST /api/groups/:id/invite {personId}`; token aleatório de 256 bits, só hash no banco,
    expira em 7 dias; substitui convite anterior da mesma vaga.
 2. Convidado abre `/#convite=<token>` → `HomeComponent` abre modal “Convite” (ou “Começar” e depois
@@ -82,11 +84,13 @@ Build: `@angular/build` gera `dist/racho/browser` com **prerender estático** da
 3. Nova versão do grupo é gravada e devolvida; token nunca mais funciona.
 
 ### 4.3 Geração de Pix
+
 `pix(key, name, city, amount?)` em `src/domain/pix.ts` monta TLV EMV com CRC16-CCITT; tela gera QR
 via `qrDataUrl` (`src/app/shared/qr.ts`, interop CJS/ESM do pacote `qrcode`). Chave e cidade ficam
 apenas no estado do componente; nada é enviado à API.
 
 ### 4.4 Calculadora pública → grupo real
+
 Calculadora grava `Handoff` (nomes, total, parcelas, título, categoria) em `HandoffService`
 (signal + `sessionStorage`) e navega para `/`. `HomeComponent` consome o handoff na inicialização,
 abre login/“Começar” se necessário e depois o modal de grupo pré-preenchido; `saveGroup` valida

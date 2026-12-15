@@ -77,10 +77,11 @@ export function balances(group: Group): Amounts {
 export function simplify(values: Amounts): Transfer[] {
   const positions = Object.keys(values)
     .sort()
-    .map((id) => ({
-      id,
-      amount: integer(values[id], Number.MIN_SAFE_INTEGER),
-    }));
+    .map((id) => {
+      const value = values[id];
+      if (value === undefined) throw new Error('Saldo ausente.');
+      return { id, amount: integer(value, Number.MIN_SAFE_INTEGER) };
+    });
   if (positions.reduce((total, p) => total + BigInt(p.amount), 0n))
     throw new Error('A soma dos saldos deve ser zero.');
   const payers = positions.filter((p) => p.amount < 0).sort((a, b) => a.amount - b.amount);
@@ -90,6 +91,7 @@ export function simplify(values: Amounts): Transfer[] {
   for (const payer of payers) {
     while (payer.amount < 0) {
       const receiver = receivers[i];
+      if (!receiver) throw new Error('Saldos inconsistentes.');
       const amount = Math.min(-payer.amount, receiver.amount);
       result.push({ from: payer.id, to: receiver.id, amount });
       payer.amount += amount;

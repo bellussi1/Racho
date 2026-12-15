@@ -1,0 +1,21 @@
+# Hooks locais (rápidos). O CI é a fonte definitiva de validação.
+pre-commit:
+  commands:
+    lint-staged:
+      run: pnpm exec lint-staged
+    secrets:
+      run: node scripts/check-secrets.mjs --staged
+
+commit-msg:
+  commands:
+    commitlint:
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  commands:
+    typecheck:
+      run: pnpm run typecheck
+    property-tests:
+      run: pnpm run test:property
+    architecture:
+      run: pnpm run check:architecture

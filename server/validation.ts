@@ -1,7 +1,9 @@
 import { isDeepStrictEqual as equal } from 'node:util';
+
 import { z } from 'zod';
-import type { Group } from '../src/model';
+
 import { restaurant, split, validateExpense } from '../src/domain';
+import type { Group } from '../src/model';
 
 export class Failure extends Error {
   constructor(

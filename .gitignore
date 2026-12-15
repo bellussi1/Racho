@@ -50,3 +50,5 @@ Thumbs.db
 /playwright-report/
 /screenshots/
 *.log
+# Playwright CLI output (may contain credentials)
+.playwright-cli/

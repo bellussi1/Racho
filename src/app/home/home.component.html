@@ -15,8 +15,7 @@
         }
       </nav>
       <div class="user">
-        <b>{{ user.name.slice(0, 1) }}</b
-        >{{ user.name }}
+        <b>{{ user.name.slice(0, 1) }}</b>{{ user.name }}
       </div>
     </aside>
     <main>
@@ -37,7 +36,11 @@
           </h1>
         </div>
         <div class="actions">
-          <button class="sync" (click)="s.sync(true)" [attr.aria-label]="'Sincronizar: ' + syncText()">
+          <button
+            class="sync"
+            (click)="s.sync(true)"
+            [attr.aria-label]="'Sincronizar: ' + syncText()"
+          >
             <lucide-icon
               [img]="s.pending() || s.offline() || s.busy() ? icons.RefreshCw : icons.Check"
               [size]="16"
@@ -120,7 +123,7 @@
             <section class="panel">
               <h2>Saldos</h2>
               @for (p of g.people; track p.id) {
-                @let value = balances(g)[p.id];
+                @let value = balances(g)[p.id] ?? 0;
                 <div class="line row">
                   <span>{{ p.name }}{{ p.id === me(g) ? ' (você)' : '' }}</span
                   ><b [class.negative]="value < 0"
@@ -201,15 +204,12 @@
                     </button>
                     <button class="row entry" (click)="go('Grupos', g)">
                       <div>
-                        <b>{{ g.name }}</b
-                        ><small
+                        <b>{{ g.name }}</b><small
                           >{{ g.archived ? 'Arquivado · ' : '' }}{{ g.type }} ·
                           {{ g.people.length }} pessoas</small
                         >
                       </div>
-                      <b [class.negative]="balances(g)[me(g)] < 0">{{
-                        money(balances(g)[me(g)])
-                      }}</b>
+                      <b [class.negative]="myBalance(g) < 0">{{ money(myBalance(g)) }}</b>
                     </button>
                   </div>
                 }
@@ -246,14 +246,13 @@
     </main>
   </div>
 } @else {
-  <app-welcome (start)="open($event)" (calculate)="calc = $event; open('Começar')" />
+  <app-welcome (startRequested)="open($event)" (calculate)="calc = $event; open('Começar')" />
 }
 <ng-template #feed>
   @for (row of activity().slice(0, page() === 'Início' ? 5 : undefined); track row.e.id) {
     <button class="line entry row" (click)="open('Detalhes', row.g, row.e)">
       <div>
-        <b [class.void]="row.e.voided">{{ row.e.title }}</b
-        ><small
+        <b [class.void]="row.e.voided">{{ row.e.title }}</b><small
           >{{ row.e.voided ? 'Anulada · ' : '' }}{{ group() ? row.e.category : row.g.name }} ·
           {{ row.e.date | date: 'dd/MM/yy' }}</small
         >
@@ -390,7 +389,7 @@
             [me]="me(base!)"
             [expense]="expense"
             (saved)="saveExpense($event)"
-            (cancel)="close()"
+            (dismiss)="close()"
           />
         } @placeholder {
           Carregando…
@@ -402,7 +401,7 @@
             [group]="base!"
             [me]="me(base!)"
             (saved)="saveSettlement($event)"
-            (cancel)="close()"
+            (dismiss)="close()"
           />
         } @placeholder {
           Carregando…
@@ -414,7 +413,7 @@
             [group]="base!"
             [userId]="uid()"
             (imported)="imported($event)"
-            (cancel)="close()"
+            (dismiss)="close()"
           />
         } @placeholder {
           Carregando…

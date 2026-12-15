@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { type Routes } from '@angular/router';
+
 import { HomeComponent } from './home/home.component';
 
 export const routes: Routes = [
@@ -28,17 +29,20 @@ export const routes: Routes = [
   },
   {
     path: 'dividir-aluguel',
-    loadComponent: () => import('./public/house-split.component').then((m) => m.HouseSplitComponent),
+    loadComponent: () =>
+      import('./public/house-split.component').then((m) => m.HouseSplitComponent),
     data: { variant: 'aluguel' },
   },
   {
     path: 'dividir-gastos-casal',
-    loadComponent: () => import('./public/house-split.component').then((m) => m.HouseSplitComponent),
+    loadComponent: () =>
+      import('./public/house-split.component').then((m) => m.HouseSplitComponent),
     data: { variant: 'casal' },
   },
   {
     path: 'dividir-gastos-republica',
-    loadComponent: () => import('./public/house-split.component').then((m) => m.HouseSplitComponent),
+    loadComponent: () =>
+      import('./public/house-split.component').then((m) => m.HouseSplitComponent),
     data: { variant: 'republica' },
   },
   {

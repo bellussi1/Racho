@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { allocate, payments, decimal } from './allocation';
+import { describe, expect, it } from 'vitest';
+
+import { allocate, decimal, payments } from './allocation';
 
 const rows = [
   { id: 'a', included: true, weight: '2', exact: '6,50', percent: '75', paid: '4' },
@@ -32,6 +33,7 @@ describe('Formulário de despesa', () => {
   });
   it('comanda exige atribuição por item e quantidade válida', () => {
     const item = input.items[0];
+    if (!item) throw new Error('Fixture de item ausente.');
     for (const invalid of [
       { people: [] },
       { quantity: '1.5' },

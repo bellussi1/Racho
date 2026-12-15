@@ -1,13 +1,13 @@
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   Component,
-  ElementRef,
-  HostListener,
   computed,
+  type ElementRef,
+  HostListener,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -35,19 +35,22 @@ import {
   Wallet,
   X,
 } from 'lucide-angular';
-import { Store, uuid } from '../store';
-import { Expense, Group, Person, Settlement } from '../../model';
+
 import { balances, money, parseMoney, simplify, split, sum } from '../../domain';
-import { WelcomeComponent } from '../welcome.component';
+import { type Expense, type Group, type Person, type Settlement } from '../../model';
 import { ExpenseComponent } from '../expense/expense.component';
-import { SettleComponent } from '../settle/settle.component';
-import { TransferComponent } from '../transfer/transfer.component';
+import { type Handoff, HandoffService } from '../public/handoff';
 import { ReportsComponent } from '../reports/reports.component';
-import { Handoff, HandoffService } from '../public/handoff';
+import { SettleComponent } from '../settle/settle.component';
 import { qrDataUrl } from '../shared/qr';
+import { Store, uuid } from '../store';
+import { TransferComponent } from '../transfer/transfer.component';
+import { WelcomeComponent } from '../welcome.component';
 
 const upsert = <T extends { id: string }>(rows: T[], item: T) =>
-  rows.some((r) => r.id === item.id) ? rows.map((r) => (r.id === item.id ? item : r)) : [...rows, item];
+  rows.some((r) => r.id === item.id)
+    ? rows.map((r) => (r.id === item.id ? item : r))
+    : [...rows, item];
 const browser = typeof window !== 'undefined';
 
 @Component({
@@ -123,6 +126,7 @@ export class HomeComponent {
   group = computed(() => this.s.groups().find((g) => g.id === this.selected()));
   uid = computed(() => this.s.session()?.userId ?? '');
   me = (g: Group) => g.people.find((p) => p.userId === this.uid())!.id;
+  myBalance = (g: Group) => balances(g)[this.me(g)] ?? 0;
   person = (g: Group, id: string) => g.people.find((p) => p.id === id)?.name ?? '';
   readonly personName = (p: Person) => p.name;
   actor(h: { userId: string; group: Group }) {
@@ -145,7 +149,7 @@ export class HomeComponent {
     for (const g of this.groups()) {
       const id = this.me(g),
         b = balances(g),
-        n = b[id];
+        n = b[id] ?? 0;
       incoming += Math.max(n, 0);
       outgoing += Math.max(-n, 0);
       for (const e of g.expenses) {
@@ -176,9 +180,7 @@ export class HomeComponent {
             e.date,
             money(e.total),
             e.notes,
-            ...g.people
-              .filter((p) => e.paid[p.id] || e.shares[p.id])
-              .map((p) => p.name),
+            ...g.people.filter((p) => e.paid[p.id] || e.shares[p.id]).map((p) => p.name),
           ].join(' '),
         ),
       )
@@ -199,9 +201,9 @@ export class HomeComponent {
   qr = '';
   copied = false;
   report = false;
-  base?: Group;
-  expense?: Expense;
-  calc?: { total: number; count: number };
+  base: Group | undefined;
+  expense: Expense | undefined;
+  calc: { total: number; count: number } | undefined;
   handoff: Handoff | null = null;
   history: { date: string; userId: string; group: Group }[] = [];
   invite: string | null = null;
@@ -257,7 +259,12 @@ export class HomeComponent {
   }
 
   @HostListener('window:keydown', ['$event']) key(ev: KeyboardEvent) {
-    if (!this.uid() || this.mode() || ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement)
+    if (
+      !this.uid() ||
+      this.mode() ||
+      ev.target instanceof HTMLInputElement ||
+      ev.target instanceof HTMLTextAreaElement
+    )
       return;
     if (ev.key === 'n') this.add();
     if (ev.key === '/') {
@@ -297,7 +304,9 @@ export class HomeComponent {
           : this.calc
             ? Array.from({ length: this.calc.count - 1 }, (_, i) => 'Pessoa ' + (i + 2)).join(', ')
             : '';
-      this.budget = g?.budget ? (BigInt(g.budget) / 100n).toString() + ',' + String(g.budget % 100).padStart(2, '0') : '';
+      this.budget = g?.budget
+        ? (BigInt(g.budget) / 100n).toString() + ',' + String(g.budget % 100).padStart(2, '0')
+        : '';
       this.description = g?.description ?? h?.description ?? '';
     }
     this.mode.set(mode);
@@ -320,13 +329,10 @@ export class HomeComponent {
   async authenticate() {
     const mode = this.mode(),
       convert = mode === 'Vincular';
-    await this.s.auth(
-      mode === 'Entrar' ? 'login' : mode === 'Começar' ? 'session' : 'account',
-      {
-        ...(mode !== 'Entrar' && !convert ? { name: this.name.trim() } : {}),
-        ...(mode !== 'Começar' ? { login: this.login.trim(), password: this.password } : {}),
-      },
-    );
+    await this.s.auth(mode === 'Entrar' ? 'login' : mode === 'Começar' ? 'session' : 'account', {
+      ...(mode !== 'Entrar' && !convert ? { name: this.name.trim() } : {}),
+      ...(mode !== 'Começar' ? { login: this.login.trim(), password: this.password } : {}),
+    });
     this.password = '';
     if (this.invite) this.open('Convite');
     else if (this.calc || this.handoff) this.open('Grupo');
@@ -349,10 +355,14 @@ export class HomeComponent {
       .filter(Boolean)
       .map((name) => ({ id: uuid(), name }));
     const people = [
-      ...(g?.people ?? [{ id: uuid(), name: this.s.session()!.name, userId: this.uid() }]),
+      ...(g?.people ?? [
+        { id: uuid(), name: this.s.session()?.name ?? 'Você', userId: this.uid() },
+      ]),
       ...additions,
     ];
+    const first = people[0];
     if (
+      !first ||
       !this.title.trim() ||
       people.length < 2 ||
       people.some((p) => p.name.length > 80) ||
@@ -384,8 +394,8 @@ export class HomeComponent {
           date: new Date().toISOString(),
           authorId: this.uid(),
           voided: false,
-          paid: { [people[0].id]: handoff.total },
-          shares: Object.fromEntries(people.map((p, i) => [p.id, handoff.shares[i]])),
+          paid: { [first.id]: handoff.total },
+          shares: Object.fromEntries(people.map((p, i) => [p.id, handoff.shares[i] ?? 0])),
         },
       ];
     } else if (this.calc) {
@@ -401,7 +411,7 @@ export class HomeComponent {
           date: new Date().toISOString(),
           authorId: this.uid(),
           voided: false,
-          paid: { [people[0].id]: total },
+          paid: { [first.id]: total },
           shares: split(total, Object.fromEntries(people.map((p) => [p.id, 1]))),
         },
       ];
@@ -450,7 +460,9 @@ export class HomeComponent {
 
   toggleExpense(e: Expense) {
     const g = this.base!;
-    void this.run(() => this.update({ ...g, expenses: upsert(g.expenses, { ...e, voided: !e.voided }) }));
+    void this.run(() =>
+      this.update({ ...g, expenses: upsert(g.expenses, { ...e, voided: !e.voided }) }),
+    );
   }
 
   toggleArchive() {

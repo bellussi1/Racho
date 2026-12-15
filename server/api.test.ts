@@ -1,16 +1,17 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID as uuid } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtempDisposable } from 'node:fs/promises';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+
+import type { Group } from '../src/model';
 import { createApi } from './api';
 import { demo } from './demo';
-import type { Group } from '../src/model';
 
-test('Contas, isolamento, snapshots, concorrência e acertos', async (t) => {
+void test('Contas, isolamento, snapshots, concorrência e acertos', async (t) => {
   const { server, db } = await createApi();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -64,23 +65,72 @@ test('Contas, isolamento, snapshots, concorrência e acertos', async (t) => {
     assert.equal((await tx.query('select * from revisions')).rows.length, 0);
     assert.equal((await tx.query('update groups set version=version returning id')).rows.length, 0);
   });
-  const invite = () => api(path + '/invite', a, { personId: first.people[1].id });
+  const secondPerson = first.people[1];
+  assert.ok(secondPerson);
+  const invite = () => api(path + '/invite', a, { personId: secondPerson.id });
   const revoked = await invite();
   await api(path + '/invite', a, undefined, 200, 'DELETE');
   await api('join', b, revoked, 404);
   const fresh = await invite();
   const joined: Group = await api('join', b, fresh);
   await api('join', b, fresh, 404);
-  assert.equal(joined.people[1].userId, guest.userId);
+  const joinedSecond = joined.people[1];
+  const joinedFirst = joined.people[0];
+  assert.ok(joinedSecond && joinedFirst);
+  assert.equal(joinedSecond.userId, guest.userId);
+  const thirdPerson = joined.people[2];
+  assert.ok(thirdPerson);
+  // Membro comum não gerencia convites; vaga já vinculada não pode ser convidada.
+  await api(path + '/invite', b, { personId: thirdPerson.id }, 403);
+  await api(path + '/invite', a, { personId: joinedSecond.id }, 409);
+  // Dono não pode desvincular um membro já vinculado.
+  const unlinked = structuredClone(joined);
+  const unlinkedSecond = unlinked.people[1];
+  assert.ok(unlinkedSecond);
+  delete unlinkedSecond.userId;
+  await save(a, unlinked, 403);
+  // Convite expirado não pode ser consumido.
+  const expiring: { token: string } = await api(path + '/invite', a, {
+    personId: thirdPerson.id,
+  });
+  await db.query(
+    "update invites set expires = now() - interval '1 day' where group_id=$1 and person_id=$2",
+    [joined.id, thirdPerson.id],
+  );
+  await api('join', b, expiring, 404);
+  // Membro do grupo A não enxerga grupos nem revisões do grupo B pela RLS.
+  const otherGroup = demo(alice.userId);
+  await api(
+    'groups/' + otherGroup.id,
+    a,
+    { group: otherGroup, baseVersion: 0, operationId: uuid() },
+    200,
+    'PUT',
+  );
+  await db.transaction(async (tx) => {
+    await tx.exec('set local role racho_member');
+    await tx.query("select set_config('racho.actor',$1,true)", [guest.userId]);
+    assert.equal(
+      (await tx.query('select 1 from groups where id=$1', [otherGroup.id])).rows.length,
+      0,
+    );
+    assert.equal(
+      (await tx.query('select 1 from revisions where group_id=$1', [otherGroup.id])).rows.length,
+      0,
+    );
+    assert.equal((await tx.query('select 1 from groups where id=$1', [joined.id])).rows.length, 1);
+  });
   await save(b, { ...joined, name: 'Mudou' }, 403);
   const edit = structuredClone(joined);
-  edit.expenses[0].total++;
+  const firstExpense = edit.expenses[0];
+  assert.ok(firstExpense);
+  firstExpense.total++;
   await save(a, edit, 400);
   await save(b, edit, 403);
   await save(a, { ...joined, expenses: [] }, 403);
   const pending = {
-    from: joined.people[1].id,
-    to: joined.people[0].id,
+    from: joinedSecond.id,
+    to: joinedFirst.id,
     amount: 500,
     id: uuid(),
     date: '2026-01-01',
@@ -102,7 +152,7 @@ test('Contas, isolamento, snapshots, concorrência e acertos', async (t) => {
   await api('groups', a, undefined, 401);
 });
 
-test('Reabertura do banco preserva dados sem repetir a migração', async (t) => {
+void test('Reabertura do banco preserva dados sem repetir a migração', async (t) => {
   const { path, remove } = await mkdtempDisposable(join(tmpdir(), 'racho-db-'));
   t.after(() => remove());
   const original = await createApi(path);

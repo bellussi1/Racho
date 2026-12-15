@@ -1,0 +1,15 @@
+title = "Rachô gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Arquivos gerados, documentação e fixtures sem segredos reais"
+paths = [
+  '''^pnpm-lock\.yaml$''',
+  '''^\.env\.example$''',
+  '''^docs/''',
+  '''^screenshots/''',
+  '''^tests/''',
+  '''^server/demo\.ts$''',
+]

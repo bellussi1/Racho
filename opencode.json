@@ -1,0 +1,63 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "racho-orchestrator",
+  "mcp": {
+    "servers": {
+      "angular-cli": {
+        "type": "local",
+        "command": ["node", "node_modules/@angular/cli/bin/ng.js", "mcp", "--read-only"],
+        "timeout": { "startup": 45000 }
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "deepwiki": {
+        "type": "remote",
+        "url": "https://mcp.deepwiki.com/mcp"
+      },
+      "supabase": {
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp?project_ref=bafotkzlvrdojmckdlyq"
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "cmd.exe",
+          "/c",
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@1.16.0",
+          "--headless",
+          "--isolated",
+          "--no-usage-statistics",
+          "--no-performance-crux"
+        ],
+        "timeout": { "startup": 120000 }
+      }
+    }
+  },
+  "permissions": [
+    { "action": "edit", "resource": ".git/**", "effect": "deny" },
+    { "action": "edit", "resource": "node_modules/**", "effect": "deny" },
+    { "action": "edit", "resource": "dist/**", "effect": "deny" },
+    { "action": "read", "resource": "**/.env", "effect": "deny" },
+    { "action": "read", "resource": "**/.env.*", "effect": "deny" },
+    { "action": "read", "resource": "**/.env.example", "effect": "allow" },
+    { "action": "read", "resource": "**/*.pem", "effect": "deny" },
+    { "action": "read", "resource": "**/*.key", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git push", "effect": "ask" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "npm publish *", "effect": "ask" },
+    { "action": "shell", "resource": "pnpm publish *", "effect": "ask" },
+    { "action": "shell", "resource": "npx supabase db push*", "effect": "ask" },
+    { "action": "shell", "resource": "pnpm exec supabase db push*", "effect": "ask" },
+    { "action": "shell", "resource": "npx supabase db reset*", "effect": "ask" },
+    { "action": "shell", "resource": "npx supabase functions deploy*", "effect": "ask" },
+    { "action": "shell", "resource": "npx supabase config push*", "effect": "ask" },
+    { "action": "shell", "resource": "wrangler deploy*", "effect": "ask" },
+    { "action": "shell", "resource": "npx wrangler deploy*", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf /*", "effect": "deny" }
+  ]
+}

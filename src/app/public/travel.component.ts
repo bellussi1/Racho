@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ArrowRight, LucideAngularModule } from 'lucide-angular';
+
 import { money, parseMoney, proportional, split } from '../../domain';
 import { HandoffService } from './handoff';
 import { PublicShellComponent } from './public-shell.component';
-import { Faq, SeoService, breadcrumbJsonLd, faqJsonLd } from './seo';
+import { breadcrumbJsonLd, type Faq, faqJsonLd,SeoService } from './seo';
 
 const FAQ: Faq[] = [
   {
@@ -64,7 +65,7 @@ export class TravelComponent {
       const high = Math.max(...shares);
       const highCount = shares.filter((value) => value === high).length;
       const splitPerPerson = (value: number) =>
-        value ? Object.values(split(value, weights))[0] : 0;
+        value ? (Object.values(split(value, weights))[0] ?? 0) : 0;
       const averagePerPerson = proportional(total, 1, count);
       return {
         ok: true as const,

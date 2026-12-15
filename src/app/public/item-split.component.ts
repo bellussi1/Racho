@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ArrowRight, Check, LucideAngularModule, Plus, Trash2 } from 'lucide-angular';
+
 import { money, parseMoney, proportional, restaurant } from '../../domain';
 import { HandoffService } from './handoff';
 import { PublicShellComponent } from './public-shell.component';
-import { Faq, SeoService, breadcrumbJsonLd, faqJsonLd } from './seo';
+import { breadcrumbJsonLd, type Faq, faqJsonLd,SeoService } from './seo';
 
 interface Person {
   id: string;

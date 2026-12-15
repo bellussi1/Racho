@@ -21,15 +21,15 @@ npm run dev        # API 127.0.0.1:8787 + app http://localhost:4200
 
 ### Solução de problemas
 
-| Sintoma | Causa provável / solução |
-| --- | --- |
-| `npm` bloqueado no PowerShell | ExecutionPolicy: use `npm.cmd`/`npx.cmd` ou `cmd /c "npm ..."`. |
-| `/api` retorna 502 no preview | API local não está rodando (`npm run api`) ou `RACHO_API_URL` errado. |
-| Porta 4200/8787 ocupada | Encerre o processo anterior ou use `npx ng serve --port <porta>` / `RACHO_PORT`. |
-| `EADDRINUSE` no preview | `RACHO_PREVIEW_PORT=4301 npm run preview`. |
-| Convite inválido | Token expirou (7 dias), já foi usado, foi substituído/revogado ou o link foi truncado. |
-| Banco local corrompido | Pare a API, faça cópia de `.racho-data` e recomece com um diretório vazio (perde dados locais). |
-| Build falha por memória | Feche processos pesados; o prerender de 13 rotas usa Angular SSR em Node. |
+| Sintoma                       | Causa provável / solução                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm` bloqueado no PowerShell | ExecutionPolicy: use `npm.cmd`/`npx.cmd` ou `cmd /c "npm ..."`.                                 |
+| `/api` retorna 502 no preview | API local não está rodando (`npm run api`) ou `RACHO_API_URL` errado.                           |
+| Porta 4200/8787 ocupada       | Encerre o processo anterior ou use `npx ng serve --port <porta>` / `RACHO_PORT`.                |
+| `EADDRINUSE` no preview       | `RACHO_PREVIEW_PORT=4301 npm run preview`.                                                      |
+| Convite inválido              | Token expirou (7 dias), já foi usado, foi substituído/revogado ou o link foi truncado.          |
+| Banco local corrompido        | Pare a API, faça cópia de `.racho-data` e recomece com um diretório vazio (perde dados locais). |
+| Build falha por memória       | Feche processos pesados; o prerender de 13 rotas usa Angular SSR em Node.                       |
 
 ## 2. Build e pré-visualização
 
@@ -45,17 +45,17 @@ O workflow `.github/workflows/ci.yml` roda unitários, API, build e Playwright/a
 
 ## 3. Variáveis de ambiente
 
-| Variável | Onde | Padrão | Função |
-| --- | --- | --- | --- |
-| `RACHO_PORT` | API | `8787` | Porta local (escuta em 127.0.0.1). |
-| `RACHO_DATA_DIR` | API | `.racho-data` | Diretório do PGlite. |
-| `RACHO_NATIVE` | API | — | `1` habilita CORS para `https://localhost` e `capacitor://localhost`. |
-| `DEMO_LOGIN` / `DEMO_PASSWORD` | seed | — | Credenciais da conta de demonstração (conta nova). |
-| `RACHO_PREVIEW_PORT` | preview | `4300` | Porta do servidor estático. |
-| `RACHO_API_URL` | preview | `http://127.0.0.1:8787` | Destino do proxy `/api`. |
-| `E2E_BASE_URL` | Playwright | `http://localhost:4200` | Alvo dos testes E2E (aceita preview). |
-| `E2E_BROWSERS` | Playwright | `chromium,firefox,webkit` | Projetos habilitados. |
-| `AUDIT_BASE_URL` | audits | `http://localhost:4200` | Alvo de `visual-audit.mjs`/`perf-audit.mjs`. |
+| Variável                       | Onde       | Padrão                    | Função                                                                |
+| ------------------------------ | ---------- | ------------------------- | --------------------------------------------------------------------- |
+| `RACHO_PORT`                   | API        | `8787`                    | Porta local (escuta em 127.0.0.1).                                    |
+| `RACHO_DATA_DIR`               | API        | `.racho-data`             | Diretório do PGlite.                                                  |
+| `RACHO_NATIVE`                 | API        | —                         | `1` habilita CORS para `https://localhost` e `capacitor://localhost`. |
+| `DEMO_LOGIN` / `DEMO_PASSWORD` | seed       | —                         | Credenciais da conta de demonstração (conta nova).                    |
+| `RACHO_PREVIEW_PORT`           | preview    | `4300`                    | Porta do servidor estático.                                           |
+| `RACHO_API_URL`                | preview    | `http://127.0.0.1:8787`   | Destino do proxy `/api`.                                              |
+| `E2E_BASE_URL`                 | Playwright | `http://localhost:4200`   | Alvo dos testes E2E (aceita preview).                                 |
+| `E2E_BROWSERS`                 | Playwright | `chromium,firefox,webkit` | Projetos habilitados.                                                 |
+| `AUDIT_BASE_URL`               | audits     | `http://localhost:4200`   | Alvo de `visual-audit.mjs`/`perf-audit.mjs`.                          |
 
 Frontend: nenhuma variável de build; `SITE_URL` é constante em `src/app/public/site.ts`.
 
@@ -97,6 +97,7 @@ Opções, em ordem de menor esforço:
    os schemas Zod continuam reutilizáveis.
 
 Checklist mínimo antes de expor a API publicamente (ver `docs/SECURITY.md`):
+
 - HTTPS obrigatório, origem permitida explícita, rate limit por IP e por conta, proteção contra
   abuso/credential stuffing, recuperação de senha e verificação de e-mail se houver login próprio.
 - Limpeza periódica de sessões expiradas e convites expirados.
@@ -150,15 +151,15 @@ Rachô quando o pipeline existir.
 
 ## 9. Custos estimados de infraestrutura (referências; conferir valores atuais)
 
-| Item | Estimativa | Observação |
-| --- | --- | --- |
-| Cloudflare Pages (frontend estático) | US$ 0 no plano Free | Suficiente para o tráfego inicial; domínio próprio incluso. |
-| Supabase (Postgres/Auth/Storage/Realtime) | US$ 0 no Free; ~US$ 25/mês no Pro | Free pausa projetos inativos e tem limites; Pro recomendado para produção. |
-| Cloudflare Workers | US$ 0 até a cota diária; ~US$ 5/mês no plano pago | API intermediária se adotada. |
-| Domínio `.com.br` | ~R$ 40–60/ano | Verificar registro.br. |
-| VPS pequena (alternativa à API) | ~US$ 5–10/mês | Precisaria de TLS, backup e monitoramento. |
-| Apple Developer Program | ~US$ 99/ano | Necessário para App Store. |
-| Google Play Console | ~US$ 25 único | Verificar valor atual. |
+| Item                                      | Estimativa                                        | Observação                                                                 |
+| ----------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
+| Cloudflare Pages (frontend estático)      | US$ 0 no plano Free                               | Suficiente para o tráfego inicial; domínio próprio incluso.                |
+| Supabase (Postgres/Auth/Storage/Realtime) | US$ 0 no Free; ~US$ 25/mês no Pro                 | Free pausa projetos inativos e tem limites; Pro recomendado para produção. |
+| Cloudflare Workers                        | US$ 0 até a cota diária; ~US$ 5/mês no plano pago | API intermediária se adotada.                                              |
+| Domínio `.com.br`                         | ~R$ 40–60/ano                                     | Verificar registro.br.                                                     |
+| VPS pequena (alternativa à API)           | ~US$ 5–10/mês                                     | Precisaria de TLS, backup e monitoramento.                                 |
+| Apple Developer Program                   | ~US$ 99/ano                                       | Necessário para App Store.                                                 |
+| Google Play Console                       | ~US$ 25 único                                     | Verificar valor atual.                                                     |
 
 Meta comercial inicial: ~R$ 300/mês de lucro operacional com custo fixo mínimo. Isso exige manter
 infra no plano gratuito ou muito barato e validar disposição a pagar antes de contratar Pro.

@@ -1,24 +1,335 @@
-:host{display:block;max-width:1320px;padding:0 5%;margin:auto}
-header,nav,.step,#calcular,.friends,small,.eyebrow{display:flex;align-items:center}header{height:100px;justify-content:space-between}nav{gap:42px;font-weight:650;font-size:14px}a:hover{text-decoration:underline}
-.hero{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:3%;padding:48px 0 80px}
-.eyebrow{gap:10px;font-size:12px;font-weight:800;letter-spacing:1.9px}.eyebrow i{background:#98ca4a;width:10px;height:10px;border-radius:50%}
-h1{font-size:clamp(54px,6.35vw,89px);font-weight:800;line-height:1.065;letter-spacing:-.073em;margin:26px 0 32px}em{position:relative;font-style:normal}svg{position:absolute;bottom:-10px;left:0;width:100%;overflow:visible}
-p{color:var(--muted);line-height:1.65}.copy p{max-width:430px;font-size:clamp(17px,1.42vw,20px);margin-bottom:32px}.copy .btn{font-size:17px;padding:0 27px;height:60px;gap:22px}.copy small{margin-top:16px;gap:6px;color:var(--muted)}
-.scene{position:relative}.scene img{width:100%;height:auto;display:block}.ticket{position:absolute;bottom:5%;right:1%;width:57%;background:white;color:#14382d;border-radius:21px;padding:5%;transform:rotate(-6deg);box-shadow:0 15px 38px #122d2630,0 2px 4px #122d2615;font-size:clamp(13px,1.2vw,17px)}
-strong{display:block;letter-spacing:-.045em;font-size:25px}.ticket strong{font-size:clamp(25px,3vw,44px);margin:3% 0 7%}.cut{padding-top:7%;border-top:2px dashed #dce6dd;font-size:clamp(10px,.94vw,14px)}
-.friends span{display:grid;place-items:center;width:2.45em;aspect-ratio:1;border:2px solid white;border-radius:50%;margin-right:-.6em;background:#d3befc;font-weight:800}.friends span:nth-child(2){background:#ffa67f}.friends span:nth-child(3){background:#8bdcd9}.friends span:last-child{background:#c7f686}
-#calcular{padding:32px 3%;gap:3%;border:1px solid var(--line);border-radius:26px;background:var(--paper);justify-content:space-between;font-size:14px}
-#calcular span{color:var(--muted)}#calcular h2{margin:0 0 8px;font-size:24px}#calcular label{width:18%;min-width:140px}.step{justify-content:space-between;border:1px solid var(--line);border-radius:13px;height:48px;font-size:17px}.step button{padding:12px}.long{font-size:15px}
-#como{padding:90px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%}article{padding-top:24px;border-top:1px solid var(--line)}
-footer{padding:56px 0 40px;border-top:1px solid var(--line);margin-top:24px}
-.foot-grid{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:32px}
-.foot-brand p{margin:10px 0 0;font-size:14px}
-footer nav{display:grid;gap:10px;align-items:start;font-size:14px;font-weight:500;color:var(--muted)}
-footer nav b{color:var(--ink);font-weight:750;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
-footer nav a{min-height:28px;display:inline-flex;align-items:center}
-.foot-note{margin-top:36px;font-size:12px}
-@media(max-width:950px){#calcular{display:grid;grid-template-columns:1fr 1fr;gap:18px}#calcular>div:first-child{grid-column:1/-1}#calcular label{width:100%;min-width:0}.ticket{width:66%}}
-@media(max-width:760px){header{height:76px}.foot-grid{grid-template-columns:1fr 1fr;gap:26px}.foot-brand{grid-column:1/-1}header nav{display:none}
-header .brand{white-space:nowrap;flex-shrink:0}
-@media(max-width:360px){header .brand{font-size:29px;gap:7px}header .brand img{width:34px;height:34px}header .outline{padding:0 13px;font-size:14px;gap:5px}}
-.hero{grid-template-columns:1fr;gap:22px;padding:36px 0}.copy{text-align:center}h1{font-size:clamp(43px,11.6vw,74px);margin:18px 0 24px}.copy p{margin:0 auto 22px;font-size:16px}.copy small,.eyebrow{justify-content:center}.scene{max-width:470px;margin:auto}.ticket{right:4%;width:60%}.steps{display:block}#calcular{padding:22px 14px;gap:14px}.step button{padding:9px}.friends span{width:2.1em}.cut{gap:6px}#como{padding:48px 0}}
+:host {
+  display: block;
+  max-width: 1320px;
+  padding: 0 5%;
+  margin: auto;
+}
+header,
+nav,
+.step,
+#calcular,
+.friends,
+small,
+.eyebrow {
+  display: flex;
+  align-items: center;
+}
+header {
+  height: 100px;
+  justify-content: space-between;
+}
+nav {
+  gap: 42px;
+  font-weight: 650;
+  font-size: 14px;
+}
+a:hover {
+  text-decoration: underline;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+  align-items: center;
+  gap: 3%;
+  padding: 48px 0 80px;
+}
+.eyebrow {
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.9px;
+}
+.eyebrow i {
+  background: #98ca4a;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+h1 {
+  font-size: clamp(54px, 6.35vw, 89px);
+  font-weight: 800;
+  line-height: 1.065;
+  letter-spacing: -0.073em;
+  margin: 26px 0 32px;
+}
+em {
+  position: relative;
+  font-style: normal;
+}
+svg {
+  position: absolute;
+  bottom: -10px;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+p {
+  color: var(--muted);
+  line-height: 1.65;
+}
+.copy p {
+  max-width: 430px;
+  font-size: clamp(17px, 1.42vw, 20px);
+  margin-bottom: 32px;
+}
+.copy .btn {
+  font-size: 17px;
+  padding: 0 27px;
+  height: 60px;
+  gap: 22px;
+}
+.copy small {
+  margin-top: 16px;
+  gap: 6px;
+  color: var(--muted);
+}
+.scene {
+  position: relative;
+}
+.scene img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ticket {
+  position: absolute;
+  bottom: 5%;
+  right: 1%;
+  width: 57%;
+  background: white;
+  color: #14382d;
+  border-radius: 21px;
+  padding: 5%;
+  transform: rotate(-6deg);
+  box-shadow:
+    0 15px 38px #122d2630,
+    0 2px 4px #122d2615;
+  font-size: clamp(13px, 1.2vw, 17px);
+}
+strong {
+  display: block;
+  letter-spacing: -0.045em;
+  font-size: 25px;
+}
+.ticket strong {
+  font-size: clamp(25px, 3vw, 44px);
+  margin: 3% 0 7%;
+}
+.cut {
+  padding-top: 7%;
+  border-top: 2px dashed #dce6dd;
+  font-size: clamp(10px, 0.94vw, 14px);
+}
+.friends span {
+  display: grid;
+  place-items: center;
+  width: 2.45em;
+  aspect-ratio: 1;
+  border: 2px solid white;
+  border-radius: 50%;
+  margin-right: -0.6em;
+  background: #d3befc;
+  font-weight: 800;
+}
+.friends span:nth-child(2) {
+  background: #ffa67f;
+}
+.friends span:nth-child(3) {
+  background: #8bdcd9;
+}
+.friends span:last-child {
+  background: #c7f686;
+}
+#calcular {
+  padding: 32px 3%;
+  gap: 3%;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--paper);
+  justify-content: space-between;
+  font-size: 14px;
+}
+#calcular span {
+  color: var(--muted);
+}
+#calcular h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+#calcular label {
+  width: 18%;
+  min-width: 140px;
+}
+#calcular .field {
+  display: grid;
+  gap: 8px;
+  width: 18%;
+  min-width: 140px;
+  font-size: 14px;
+  font-weight: 650;
+}
+#calcular .field-label {
+  color: var(--ink);
+}
+.step {
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  height: 48px;
+  font-size: 17px;
+}
+.step button {
+  padding: 12px;
+}
+.long {
+  font-size: 15px;
+}
+#como {
+  padding: 90px 0;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+}
+article {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+footer {
+  padding: 56px 0 40px;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, 1fr);
+  gap: 32px;
+}
+.foot-brand p {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+footer nav {
+  display: grid;
+  gap: 10px;
+  align-items: start;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+footer nav b {
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+footer nav a {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+}
+.foot-note {
+  margin-top: 36px;
+  font-size: 12px;
+}
+@media (max-width: 950px) {
+  #calcular {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  #calcular > div:first-child {
+    grid-column: 1/-1;
+  }
+  #calcular label,
+  #calcular .field {
+    width: 100%;
+    min-width: 0;
+  }
+  .ticket {
+    width: 66%;
+  }
+}
+@media (max-width: 760px) {
+  header {
+    height: 76px;
+  }
+  .foot-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+  }
+  .foot-brand {
+    grid-column: 1/-1;
+  }
+  header nav {
+    display: none;
+  }
+  header .brand {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  @media (max-width: 360px) {
+    header .brand {
+      font-size: 29px;
+      gap: 7px;
+    }
+    header .brand img {
+      width: 34px;
+      height: 34px;
+    }
+    header .outline {
+      padding: 0 13px;
+      font-size: 14px;
+      gap: 5px;
+    }
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 36px 0;
+  }
+  .copy {
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(43px, 11.6vw, 74px);
+    margin: 18px 0 24px;
+  }
+  .copy p {
+    margin: 0 auto 22px;
+    font-size: 16px;
+  }
+  .copy small,
+  .eyebrow {
+    justify-content: center;
+  }
+  .scene {
+    max-width: 470px;
+    margin: auto;
+  }
+  .ticket {
+    right: 4%;
+    width: 60%;
+  }
+  .steps {
+    display: block;
+  }
+  #calcular {
+    padding: 22px 14px;
+    gap: 14px;
+  }
+  .step button {
+    padding: 9px;
+  }
+  .friends span {
+    width: 2.1em;
+  }
+  .cut {
+    gap: 6px;
+  }
+  #como {
+    padding: 48px 0;
+  }
+}

@@ -5,7 +5,7 @@
     <small>{{ group().name }}</small>
     <h2>{{ expense() ? 'Editar despesa' : 'Nova despesa' }}</h2>
   </div>
-  <button type="button" (click)="cancel.emit()" aria-label="Fechar">
+  <button type="button" (click)="dismiss.emit()" aria-label="Fechar">
     <lucide-icon [img]="icons.X" [size]="20" />
   </button>
 </div>
@@ -18,7 +18,6 @@
         inputmode="decimal"
         placeholder="0,00"
         aria-label="Valor em reais"
-        autofocus
       />
     </label>
   }
@@ -52,7 +51,7 @@
     <div class="block">
       @for (row of rows.controls; track row; let i = $index) {
         <label class="line"
-          >{{ group().people[i].name }} pagou
+          >{{ group().people[i]?.name }} pagou
           <input inputmode="decimal" [formControl]="row.controls.paid" placeholder="R$ 0,00" />
         </label>
       }
@@ -124,14 +123,14 @@
       <div class="line">
         @if (method === 'equal') {
           <label class="check"
-            ><input type="checkbox" [formControl]="row.controls.included" />{{ p.name }}</label
+            ><input type="checkbox" [formControl]="row.controls.included" />{{ p?.name }}</label
           >
         } @else {
-          <span>{{ p.name }}</span>
+          <span>{{ p?.name }}</span>
           @if (method !== 'items') {
             <input
               [attr.aria-label]="
-                p.name +
+                (p?.name ?? '') +
                 ' · ' +
                 (method === 'exact' ? 'Valor' : method === 'percent' ? 'Porcentagem' : 'Peso')
               "
@@ -148,7 +147,7 @@
           }
         }
         @if (method !== 'exact') {
-          <b>{{ result ? money(result.shares[p.id] || 0) : '—' }}</b>
+          <b>{{ result ? money(result.shares[p?.id ?? ''] ?? 0) : '—' }}</b>
         }
       </div>
     }

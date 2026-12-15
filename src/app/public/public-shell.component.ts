@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ArrowLeft, ChevronRight, LucideAngularModule } from 'lucide-angular';
+
 import { COMPANY_LINKS, HOUSE_TRAVEL_LINKS, TOOL_LINKS } from './site';
 
 @Component({

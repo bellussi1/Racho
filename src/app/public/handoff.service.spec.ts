@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { Handoff, HandoffService } from './handoff';
+
+import { type Handoff, HandoffService } from './handoff';
 
 const sample: Handoff = {
   groupName: 'Churrasco',

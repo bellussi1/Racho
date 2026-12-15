@@ -1,8 +1,8 @@
 // Auditoria visual: captura screenshots das páginas públicas e do app autenticado.
 // Requer dev server em http://localhost:4200 e API em http://127.0.0.1:8787.
-import { chromium } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+
+import { chromium } from '@playwright/test';
 
 const base = process.env['AUDIT_BASE_URL'] ?? 'http://localhost:4200';
 const out = 'screenshots';
@@ -51,7 +51,6 @@ try {
   // Fluxo autenticado
   const context = await browser.newContext({ viewport: mobile, colorScheme: 'light' });
   const page = await context.newPage();
-  const suffix = randomUUID().slice(0, 5);
   await page.goto(base + '/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /Começar grátis/ }).click();
   await page.screenshot({ path: `${out}/app-login-390.png` });

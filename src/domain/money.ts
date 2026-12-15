@@ -13,8 +13,9 @@ export function parseMoney(text: string): number {
   const raw = text.trim().replace(/^R\$\s*/, '');
   const match =
     /^(\d+|\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/.exec(raw) ?? /^(\d+)\.(\d{1,2})$/.exec(raw);
-  if (!match) throw new Error('Informe um valor como 12,50.');
-  return integer(Number(match[1].replaceAll('.', '') + (match[2] ?? '').padEnd(2, '0')));
+  const whole = match?.[1];
+  if (!whole) throw new Error('Informe um valor como 12,50.');
+  return integer(Number(whole.replaceAll('.', '') + (match?.[2] ?? '').padEnd(2, '0')));
 }
 
 const br = new Intl.NumberFormat('pt-BR');
@@ -39,11 +40,11 @@ export function split(total: number, weights: Amounts, fixed: Amounts = {}): Amo
   const order = Object.keys(weights).sort();
   let left = rest;
   const ranked = order.map((id) => {
-    const product = rest * BigInt(weights[id]);
+    const product = rest * BigInt(weights[id] ?? 0);
     const share = product / (denominator || 1n);
     left -= share;
     Object.defineProperty(result, id, {
-      value: Number(share) + (Object.hasOwn(fixed, id) ? fixed[id] : 0),
+      value: Number(share) + (Object.hasOwn(fixed, id) ? (fixed[id] ?? 0) : 0),
       writable: true,
       enumerable: true,
       configurable: true,
@@ -51,7 +52,7 @@ export function split(total: number, weights: Amounts, fixed: Amounts = {}): Amo
     return { id, remainder: product % (denominator || 1n) };
   });
   ranked.sort((a, b) => Number(b.remainder - a.remainder));
-  for (const { id } of ranked.slice(0, Number(left))) result[id]++;
+  for (const { id } of ranked.slice(0, Number(left))) result[id] = (result[id] ?? 0) + 1;
   return result;
 }
 

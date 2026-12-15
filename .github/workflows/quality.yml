@@ -1,0 +1,43 @@
+name: Quality Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Format · Lint · Types · Tests · Architecture · Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Formatação (Prettier)
+        run: pnpm format:check
+      - name: Lint (ESLint + Angular ESLint)
+        run: pnpm lint
+      - name: Type checking (TypeScript strict)
+        run: pnpm typecheck
+      - name: Testes unitários + property-based + cobertura
+        run: pnpm test:coverage
+      - name: Limites arquiteturais (dependency-cruiser)
+        run: pnpm check:architecture
+      - name: Código/dependências não utilizados (Knip)
+        run: pnpm check:unused
+      - name: Build de produção (prerender + PWA + budgets)
+        run: pnpm build

@@ -1,11 +1,13 @@
-import { expect, it } from 'vitest';
 import fc from 'fast-check';
+import { expect, it } from 'vitest';
+
 import type { Group, Settlement } from '../model';
 import {
   balances,
   convert,
   dueDate,
   installments,
+  ledger,
   money,
   normalizePixKey,
   parseMoney,
@@ -41,6 +43,9 @@ const group: Group = {
   settlements: [],
 };
 
+const baseExpense = group.expenses[0];
+if (!baseExpense) throw new Error('Fixture de despesa ausente.');
+
 it('preserves every cent with arbitrary shares and deterministic ties', () => {
   const weights = fc.array(fc.integer({ min: 1, max: 999999 }), { minLength: 1, maxLength: 25 });
   fc.assert(
@@ -70,7 +75,7 @@ it('keeps every participant whole after greedy simplification', () => {
       weights,
       (total, payers, shares) => {
         const e = {
-          ...group.expenses[0],
+          ...baseExpense,
           total,
           paid: split(total, payers),
           shares: split(total, shares),
@@ -93,7 +98,7 @@ it('keeps every participant whole after greedy simplification', () => {
 it('rejects imbalanced or foreign shares and invalid amounts', () => {
   fc.assert(
     fc.property(fc.integer({ min: 1, max: 200000 }), (n) => {
-      const e = { ...group.expenses[0], shares: { a: 3000 + n } };
+      const e = { ...baseExpense, shares: { a: 3000 + n } };
       try {
         validateExpense(e, group.people);
         return false;
@@ -103,9 +108,7 @@ it('rejects imbalanced or foreign shares and invalid amounts', () => {
     }),
     { numRuns: 1500 },
   );
-  expect(() =>
-    validateExpense({ ...group.expenses[0], paid: { other: 3000 } }, group.people),
-  ).toThrow();
+  expect(() => validateExpense({ ...baseExpense, paid: { other: 3000 } }, group.people)).toThrow();
   for (const n of [0.1, -1, Number.MAX_SAFE_INTEGER + 1, NaN, Infinity])
     expect(() => split(n, { a: 1 })).toThrow();
   expect(() => split(100, { a: 0 })).toThrow();
@@ -146,7 +149,7 @@ it('recognizes confirmed payments once and excludes reversed entries', () => {
       balances(group),
     );
   expect(() => balances({ ...group, settlements: [settlement, settlement] })).toThrow();
-  expect(balances({ ...group, expenses: [{ ...group.expenses[0], voided: true }] })).toEqual({
+  expect(balances({ ...group, expenses: [{ ...baseExpense, voided: true }] })).toEqual({
     a: 0,
     b: 0,
     c: 0,
@@ -182,4 +185,105 @@ it('matches the Banco Central static QR example in section 2.6.3', () => {
   expect(normalizePixKey('User@Example.com')).toBe('user@example.com');
   expect(() => normalizePixKey('11111111111')).toThrow();
   expect(() => pix(key, 'Jose', 'SP', 0)).toThrow();
+});
+
+it('covers Pix key formats, label sanitization and payload limits', () => {
+  expect(normalizePixKey('529.982.247-25')).toBe('52998224725');
+  expect(normalizePixKey('11.222.333/0001-81')).toBe('11222333000181');
+  expect(normalizePixKey('+55 (11) 99999-9999')).toBe('+5511999999999');
+  expect(normalizePixKey('123e4567-E12B-12D1-A456-426655440000')).toBe(
+    '123e4567-e12b-12d1-a456-426655440000',
+  );
+  for (const invalid of [
+    '',
+    '123',
+    'user@example',
+    '12345678901',
+    '11.222.333/0001-80',
+    'a'.repeat(70) + '@example.com',
+  ]) {
+    expect(() => normalizePixKey(invalid)).toThrow();
+  }
+  const uuid = '123e4567-e12b-12d1-a456-426655440000';
+  expect(() => pix(uuid, '   ', 'SP')).toThrow();
+  expect(() => pix(uuid, 'Ana', '   ')).toThrow();
+  expect(() => pix('11111111111', 'Ana', 'SP')).toThrow();
+  expect(() => pix(uuid, 'Ana', 'SP', 10_000_000_000_000)).toThrow(/limite do formato Pix/);
+  expect(pix(uuid, 'Ana & Cia.', 'São Paulo')).toContain('5908Ana  Cia6009Sao Paulo');
+});
+
+it('validates ledger entries, settlement states and malformed groups', () => {
+  expect(ledger(group).reduce((total, posting) => total + posting.delta, 0)).toBe(0);
+  expect(ledger({ ...group, expenses: [{ ...baseExpense, voided: true }] })).toEqual([]);
+  const settlement: Settlement = {
+    id: 's',
+    from: 'a',
+    to: 'b',
+    amount: 100,
+    date: '2026-01-01',
+    status: 'confirmed',
+  };
+  expect(() => balances({ ...group, settlements: [{ ...settlement, to: 'a' }] })).toThrow(
+    'Acerto inválido.',
+  );
+  expect(() => balances({ ...group, settlements: [{ ...settlement, to: 'x' }] })).toThrow(
+    'Acerto inválido.',
+  );
+  expect(() =>
+    balances({
+      ...group,
+      settlements: [{ ...settlement, status: 'paid' as Settlement['status'] }],
+    }),
+  ).toThrow('Acerto inválido.');
+  expect(() => balances({ ...group, settlements: [settlement, settlement] })).toThrow(
+    'Identificador ausente ou repetido.',
+  );
+  expect(() => balances({ ...group, settlements: [{ ...settlement, id: '' }] })).toThrow(
+    'Identificador ausente ou repetido.',
+  );
+  expect(() =>
+    balances({ ...group, people: [...group.people, { id: 'a', name: 'Outra' }] }),
+  ).toThrow('Participante duplicado.');
+  expect(() =>
+    validateExpense(
+      { ...baseExpense, paid: [] as unknown as Record<string, number> },
+      group.people,
+    ),
+  ).toThrow('Participante inválido.');
+  expect(() =>
+    validateExpense(
+      { ...baseExpense, shares: null as unknown as Record<string, number> },
+      group.people,
+    ),
+  ).toThrow('Participante inválido.');
+});
+
+it('rejects invalid conversion, scheduling, installments and split inputs', () => {
+  expect(convert(1000, '1,5')).toBe(1500);
+  for (const rate of ['', '0', 'abc', '1.2.3', '-1', '1,']) {
+    expect(() => convert(100, rate)).toThrow();
+  }
+  expect(installments(100, 1)).toEqual([100]);
+  expect(installments(100, 100)).toHaveLength(100);
+  expect(() => installments(100, 0)).toThrow();
+  expect(() => installments(1, 2)).toThrow();
+  expect(() => installments(1300, 1201)).toThrow();
+  expect(dueDate('2026-01-01', 0)).toBe('2026-01-01');
+  expect(dueDate('2026-01-01', 1)).toBe('2026-02-01');
+  for (const [start, index] of [
+    ['9999-12-31', 1],
+    ['2026-1-1', 0],
+    ['2026-02-30', 0],
+    ['2026-01-01', -1],
+  ] as const) {
+    expect(() => dueDate(start, index)).toThrow();
+  }
+  expect(money(123456)).toBe('R$ 1.234,56');
+  expect(money(-5)).toBe('-R$ 0,05');
+  expect(parseMoney('12.5')).toBe(1250);
+  expect(parseMoney('1.234,56')).toBe(123456);
+  for (const text of ['1,234', '12,', '1.2.3']) expect(() => parseMoney(text)).toThrow();
+  expect(() => split(10, { a: -1 })).toThrow();
+  expect(() => split(100, { a: 1 }, { b: 100 })).not.toThrow();
+  expect(() => restaurant([{ price: 100, quantity: 1, weights: { a: 1 } }], 0, 100)).toThrow();
 });

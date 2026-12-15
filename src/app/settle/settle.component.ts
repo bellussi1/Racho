@@ -1,7 +1,8 @@
 import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+
 import { balances, money, parseMoney, pix, simplify } from '../../domain';
-import { qrDataUrl } from '../shared/qr';
 import type { Group, Settlement } from '../../model';
+import { qrDataUrl } from '../shared/qr';
 
 @Component({
   selector: 'app-settle',
@@ -12,10 +13,10 @@ export class SettleComponent {
   group = input.required<Group>();
   me = input.required<string>();
   saved = output<Settlement>();
-  cancel = output<void>();
+  dismiss = output<void>();
   money = money;
   displayDate(value: string) {
-    if(value.length===10) return value.split('-').reverse().join('/');
+    if (value.length === 10) return value.split('-').reverse().join('/');
     return new Date(value).toLocaleDateString('pt-BR');
   }
   status = {
@@ -30,9 +31,11 @@ export class SettleComponent {
     // Reserve pending amounts for suggestions only. Never change the posted balance.
     for (const s of this.history()) {
       if (s.status !== 'pending') continue;
-      const reserved = Math.max(0, Math.min(s.amount, -net[s.from], net[s.to]));
-      net[s.from] += reserved;
-      net[s.to] -= reserved;
+      const fromBalance = net[s.from] ?? 0;
+      const toBalance = net[s.to] ?? 0;
+      const reserved = Math.max(0, Math.min(s.amount, -fromBalance, toBalance));
+      net[s.from] = fromBalance + reserved;
+      net[s.to] = toBalance - reserved;
     }
     return simplify(net).sort(
       (a, b) => Number(b.from === this.me()) - Number(a.from === this.me()),
@@ -69,8 +72,9 @@ export class SettleComponent {
     this.message.set('');
   }
   private read() {
+    const choice = this.choice();
     const amount = parseMoney(this.amount());
-    if (!amount || amount > this.choice().amount)
+    if (!choice || !amount || amount > choice.amount)
       throw Error('Informe um valor positivo até o saldo sugerido.');
     return amount;
   }
@@ -79,7 +83,9 @@ export class SettleComponent {
   }
   declare() {
     try {
-      const { from, to } = this.choice();
+      const choice = this.choice();
+      if (!choice) return;
+      const { from, to } = choice;
       if (!this.represents(from)) return;
       this.saved.emit({
         id: crypto.randomUUID(),
@@ -102,6 +108,7 @@ export class SettleComponent {
     this.reset();
     const revision = this.revision;
     const transfer = this.choice();
+    if (!transfer) return;
     try {
       const payload = pix(key, this.name(transfer.to), city, this.read());
       this.loading.set(true);
@@ -132,7 +139,9 @@ export class SettleComponent {
   }
   share() {
     try {
-      const { from, to } = this.choice();
+      const choice = this.choice();
+      if (!choice) return;
+      const { from, to } = choice;
       const text =
         'Oi, ' +
         this.name(from) +

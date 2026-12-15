@@ -19,19 +19,19 @@ Notion e personalidade moderada do Duolingo — sem copiar marcas.
 
 ## 2. Tokens (CSS custom properties em `src/styles.scss`)
 
-| Token | Claro | Escuro | Uso |
-| --- | --- | --- | --- |
-| `--bg` | `#f8f9f3` | `#11241f` | Fundo da página |
-| `--paper` | `#ffffff` | `#1a332c` | Cards, painéis, modais, inputs |
-| `--ink` | `#133b30` | `#effbf3` | Texto principal |
-| `--muted` | `#50655c` | `#b5c8c0` | Texto secundário |
-| `--line` | `#dfe6dd` | `#38544b` | Bordas e divisores |
-| `--soft` | `#e9f2df` | `#28463a` | Fundos suaves, hover, chips |
-| `--negative` | `#ad3d29` | `#ffa38e` | Débitos e erros (sempre com rótulo textual) |
-| `--button` / `--button-text` | `#143e31` / `#fff` | `#c3f58a` / `#133a2f` | Ação primária |
-| `--lime` | `#c1f377` | `#c1f377` | Marca, destaques, valores em cards escuros |
-| `--mark` | `#c1f377` | `#2f5c49` | Marca-texto em títulos (`<em>`) |
-| `--green` | `#194636` | `#bff588` | Suporte |
+| Token                        | Claro              | Escuro                | Uso                                         |
+| ---------------------------- | ------------------ | --------------------- | ------------------------------------------- |
+| `--bg`                       | `#f8f9f3`          | `#11241f`             | Fundo da página                             |
+| `--paper`                    | `#ffffff`          | `#1a332c`             | Cards, painéis, modais, inputs              |
+| `--ink`                      | `#133b30`          | `#effbf3`             | Texto principal                             |
+| `--muted`                    | `#50655c`          | `#b5c8c0`             | Texto secundário                            |
+| `--line`                     | `#dfe6dd`          | `#38544b`             | Bordas e divisores                          |
+| `--soft`                     | `#e9f2df`          | `#28463a`             | Fundos suaves, hover, chips                 |
+| `--negative`                 | `#ad3d29`          | `#ffa38e`             | Débitos e erros (sempre com rótulo textual) |
+| `--button` / `--button-text` | `#143e31` / `#fff` | `#c3f58a` / `#133a2f` | Ação primária                               |
+| `--lime`                     | `#c1f377`          | `#c1f377`             | Marca, destaques, valores em cards escuros  |
+| `--mark`                     | `#c1f377`          | `#2f5c49`             | Marca-texto em títulos (`<em>`)             |
+| `--green`                    | `#194636`          | `#bff588`             | Suporte                                     |
 
 Constantes da marca: verde profundo `#123d31`/`#163f33` (card de saldo e resultado das calculadoras),
 lima `#c1f377`, off-white `#f8f9f3`, grafite `#252A28` (referência). Cores de avatar na landing:

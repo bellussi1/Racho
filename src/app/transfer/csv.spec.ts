@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import type { Group } from '../../model';
-import { csvInput, preview, exportCsv } from './csv';
+import { csvInput, exportCsv, preview } from './csv';
 const group: Group = {
   id: 'g',
   name: 'Grupo',
@@ -19,7 +20,7 @@ describe('Importação e exportação', () => {
   it('reconstrói saldos líquidos de um pagador', () => {
     const data = csvInput(header + '2026-10-10,"Almoço, sábado",Food,40.25,BRL,12.25,-12.25');
     expect(data.splitwise).toBe(true);
-    expect(preview(data, group, 'u')[0].expense).toMatchObject({
+    expect(preview(data, group, 'u')[0]?.expense).toMatchObject({
       paid: { a: 4025 },
       shares: { a: 2800, b: 1225 },
     });
@@ -43,9 +44,12 @@ describe('Importação e exportação', () => {
     );
     data.mapping.title = 1;
     const [one, two, three] = preview(data, group, 'u');
+    if (!one || !two || !three) throw new Error('Fixtures de prévia ausentes.');
     expect(one.expense?.shares).toEqual({ a: 256, b: 255 });
     expect(two.error).toMatch(/duplicata/);
     expect(three.error).toMatch(/data válida/);
-    expect(exportCsv({ ...group, expenses: [one.expense!] })).toContain("'=1+1");
+    const expense = one.expense;
+    if (!expense) throw new Error('Despesa esperada.');
+    expect(exportCsv({ ...group, expenses: [expense] })).toContain("'=1+1");
   });
 });

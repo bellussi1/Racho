@@ -1,19 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  OnInit,
   computed,
   inject,
   input,
+  type OnInit,
   output,
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Check, LucideAngularModule, Plus, Trash2, X } from 'lucide-angular';
+
 import { money, validateExpense } from '../../domain';
 import type { Expense, Group } from '../../model';
-import { allocate, decimal, ItemInput, payments, PersonInput } from './allocation';
+import { allocate, decimal, type ItemInput, payments, type PersonInput } from './allocation';
 
 function localTime(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
@@ -31,7 +32,7 @@ export class ExpenseComponent implements OnInit {
   readonly me = input.required<string>();
   readonly expense = input<Expense>();
   readonly saved = output<Expense>();
-  readonly cancel = output<void>();
+  readonly dismiss = output<void>();
   readonly icons = { Check, Plus, Trash2, X };
   readonly money = money;
   readonly categories = [

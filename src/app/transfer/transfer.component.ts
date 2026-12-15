@@ -1,7 +1,8 @@
 import { Component, computed, input, output, signal } from '@angular/core';
+
 import { money } from '../../domain';
-import type { Group, Expense } from '../../model';
-import { csvInput, exportCsv, Field, preview, report } from './csv';
+import type { Expense, Group } from '../../model';
+import { csvInput, exportCsv, type Field, preview, report } from './csv';
 
 @Component({
   selector: 'app-transfer',
@@ -12,7 +13,7 @@ export class TransferComponent {
   readonly group = input.required<Group>();
   readonly userId = input.required<string>();
   readonly imported = output<Expense[]>();
-  readonly cancel = output<void>();
+  readonly dismiss = output<void>();
   readonly money = money;
   readonly data = signal<ReturnType<typeof csvInput> | null>(null);
   readonly error = signal('');
@@ -57,8 +58,8 @@ export class TransferComponent {
 
   describe(values: Record<string, number>) {
     return this.group()
-      .people.filter((p) => values[p.id])
-      .map((p) => p.name + ' ' + money(values[p.id]))
+      .people.filter((p) => (values[p.id] ?? 0) !== 0)
+      .map((p) => p.name + ' ' + money(values[p.id] ?? 0))
       .join(', ');
   }
 

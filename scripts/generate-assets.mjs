@@ -1,9 +1,10 @@
 // Gera ícones PWA, apple-touch-icon e imagem Open Graph a partir da marca do Rachô.
 // Uso: node scripts/generate-assets.mjs
-import { chromium } from '@playwright/test';
 import { mkdir, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { chromium } from '@playwright/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'public');
@@ -11,7 +12,6 @@ const icons = resolve(out, 'icons');
 await mkdir(icons, { recursive: true });
 
 const MARK = `<g fill="#123d31" transform="rotate(-12 28 28)"><circle cx="18" cy="16" r="6"/><circle cx="38" cy="40" r="6"/><rect x="7" y="24" width="42" height="8" rx="4" transform="rotate(-32 28 28)"/></g>`;
-const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" rx="17" fill="#c1f377"/>${MARK}</svg>`;
 
 function markSvg(size, bg, markScale = 1.22) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="${size}" height="${size}">
@@ -29,7 +29,10 @@ const font = (await readFile(fontPath)).toString('base64');
 const browser = await chromium.launch();
 try {
   async function renderSvg(svg, size, file) {
-    const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({
+      viewport: { width: size, height: size },
+      deviceScaleFactor: 1,
+    });
     await page.setContent(
       `<html><body style="margin:0;background:transparent">${svg}</body></html>`,
       { waitUntil: 'load' },
@@ -52,7 +55,10 @@ try {
   await renderSvg(maskable, 512, resolve(icons, 'icon-maskable-512.png'));
 
   // Open Graph 1200x630
-  const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const og = await browser.newPage({
+    viewport: { width: 1200, height: 630 },
+    deviceScaleFactor: 1,
+  });
   await og.setContent(`<!doctype html><html lang="pt-BR"><head><style>
     @font-face{font-family:'PJS';src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:200 800;font-display:block}
     *{box-sizing:border-box}

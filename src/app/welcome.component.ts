@@ -12,6 +12,7 @@ import {
   WifiOff,
 } from 'lucide-angular';
 import { LucideAngularModule } from 'lucide-angular';
+
 import { money, parseMoney, split } from '../domain';
 import { SeoService, webApplicationJsonLd } from './public/seo';
 
@@ -23,7 +24,7 @@ import { SeoService, webApplicationJsonLd } from './public/seo';
 })
 export class WelcomeComponent {
   readonly icons = { ArrowRight, Check, Minus, Plus, ArrowUpRight, Receipt, WifiOff, QrCode };
-  start = output<string>();
+  startRequested = output<string>();
   calculate = output<{ total: number; count: number }>();
   count = signal(4);
   amount = signal('180,00');
@@ -44,10 +45,7 @@ export class WelcomeComponent {
         count = this.count();
       if (total < count || !Number.isInteger(count) || count < 2 || count > 50) return null;
       const shares = Object.values(
-        split(
-          total,
-          Object.fromEntries(Array.from({ length: count }, (_, i) => ['p' + i, 1])),
-        ),
+        split(total, Object.fromEntries(Array.from({ length: count }, (_, i) => ['p' + i, 1]))),
       );
       const low = Math.min(...shares),
         extra = total - low * count;

@@ -11,8 +11,10 @@ e funciona offline. Inclui calculadoras públicas gratuitas e indexáveis que vi
 
 ## Estado atual (15/12/2026)
 
-Núcleo funcional real, testado e executável localmente. Ainda **não é um lançamento público**:
-veja [Limitações conhecidas](#limitações-conhecidas) e `docs/IMPLEMENTATION_STATUS.md`.
+Núcleo funcional real, testado e executável localmente, com fundação de engenharia automatizada
+(pnpm, TypeScript strict, ESLint, Prettier, hooks, arquitetura, cobertura, CI). Ainda **não é um
+lançamento público**: veja [Limitações conhecidas](#limitações-conhecidas) e
+`docs/IMPLEMENTATION_STATUS.md`.
 
 - **OK e verificado:** motor financeiro em centavos inteiros, contas/login/convidadas, grupos e
   convites individuais, despesas com 5 formas de rateio (incluindo comanda por item), acertos com
@@ -20,41 +22,50 @@ veja [Limitações conhecidas](#limitações-conhecidas) e `docs/IMPLEMENTATION_
   importação CSV (Splitwise e genérica), exportação CSV/JSON/impressão, relatórios por grupo,
   PWA instalável com service worker, 13 páginas públicas pré-renderizadas (calculadoras + conteúdo)
   com SEO/JSON-LD/sitemap, testes unitários, de API, E2E em Chromium/Firefox/WebKit e axe WCAG 2.2 AA.
+- **Fundação de engenharia:** pnpm + lockfile, TS strict ampliado, ESLint flat + Angular ESLint,
+  Prettier, Lefthook + lint-staged + commitlint, dependency-cruiser, Knip, coverage thresholds,
+  workflows GitHub Actions (quality/integration/security), Dependabot e PR template.
+- **Setup de agentes:** OpenCode Desktop 2.5.1 com MCPs (Angular CLI, Context7, DeepWiki,
+  Chrome DevTools, Cloudflare, GitHub; Supabase aguardando OAuth), 33 Skills (13 externas + 20 do
+  Rachô) e 18 subagentes especializados — ver `docs/MCP_SETUP.md`, `docs/SKILLS_REGISTRY.md`,
+  `docs/AGENT_REGISTRY.md`.
 - **Parcial / não implementado:** login Google e magic link, OCR/leitura de recibos, recorrências,
   multi-moeda, notificações, busca avançada, recursos sociais, monetização, builds nativos e deploy
-  público da API. Detalhes e motivos em `docs/IMPLEMENTATION_STATUS.md`.
+  público da API. Integração Supabase está planejada e aguardando aprovação do usuário.
 
 ## Stack
 
-| Camada | Tecnologia |
-| --- | --- |
-| Frontend | Angular 21 (standalone, signals, Reactive Forms), TypeScript strict, SCSS com design tokens, Lucide Icons |
-| Dados locais/offline | Dexie (IndexedDB) com fila persistente e reconciliação |
-| PWA / SSG | `@angular/service-worker`, Web App Manifest, prerender estático (`outputMode: static`) |
-| API local | Node 24 + HTTP nativo, Zod, PGlite (PostgreSQL embutido) com SQL versionado e Row Level Security |
-| Multiplataforma | Capacitor 8 (projetos `android/` e `ios/` gerados) |
-| Testes | Vitest + fast-check, `node:test`, Playwright, `@axe-core/playwright` |
-| Bibliotecas | `qrcode`, `papaparse`, `@fontsource-variable/plus-jakarta-sans` |
+| Camada               | Tecnologia                                                                                                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend             | Angular 21 (standalone, signals, Reactive Forms), TypeScript strict, SCSS com design tokens, Lucide Icons                                                                     |
+| Dados locais/offline | Dexie (IndexedDB) com fila persistente e reconciliação                                                                                                                        |
+| PWA / SSG            | `@angular/service-worker`, Web App Manifest, prerender estático (`outputMode: "static"`)                                                                                      |
+| API local            | Node 24 + HTTP nativo, Zod, PGlite (PostgreSQL embutido) com SQL versionado e Row Level Security                                                                              |
+| Multiplataforma      | Capacitor 8 (projetos `android/` e `ios/` gerados; sem plugins/builds)                                                                                                        |
+| Qualidade            | pnpm 10, ESLint 9 + angular-eslint 21 + typescript-eslint 8, Prettier 3, Lefthook, lint-staged, Commitlint, dependency-cruiser, Knip, Vitest 4 + fast-check, Playwright + axe |
+| CI/CD                | GitHub Actions (quality, integration, security), Dependabot, Gitleaks, CodeQL/Dependency Review                                                                               |
+| Bibliotecas          | `qrcode`, `papaparse`, `@fontsource-variable/plus-jakarta-sans`                                                                                                               |
 
 ## Começando
 
-Pré-requisitos: **Node 24** (testado com 24.13) e npm 11. No Windows, se `npm` for bloqueado por
-ExecutionPolicy, use `npm.cmd`/`npx.cmd` ou `cmd /c "npm ..."`.
+Pré-requisitos: **Node 24.13.0** (`.node-version`), **pnpm 10.28.1** (`packageManager`) e Git.
+No Windows, se `pnpm`/`npm` forem bloqueados por ExecutionPolicy, use `pnpm.cmd`/`npx.cmd` ou
+`cmd /c "pnpm ..."`.
 
 ```bash
-npm install
-npm run dev        # sobe API em http://127.0.0.1:8787 e app em http://localhost:4200
+pnpm install       # instala dependências e hooks (Lefthook via prepare)
+pnpm dev           # API em http://127.0.0.1:8787 + app em http://localhost:4200
 ```
 
 Abra `http://localhost:4200`. Sem credenciais externas, tudo funciona localmente. A API grava em
-`.racho-data/` (PGlite). Para rodar separado: `npm run api` e `npm start`.
+`.racho-data/` (PGlite). Para rodar separado: `pnpm api` e `pnpm start`.
 
 ### Build de produção e pré-visualização
 
 ```bash
-npm run build      # dist/racho/browser: 13 rotas pré-renderizadas, ngsw, manifest, ícones
-npm run api        # em outro terminal
-npm run preview    # http://127.0.0.1:4300 servindo o build com proxy /api
+pnpm build         # dist/racho/browser: 13 rotas pré-renderizadas, ngsw, manifest, ícones
+pnpm api           # em outro terminal
+pnpm preview       # http://127.0.0.1:4300 servindo o build com proxy /api
 ```
 
 O `preview` permite testar o service worker, o HTML pré-renderizado e o bundle de produção sem
@@ -66,28 +77,33 @@ Com a API rodando, crie uma conta nova e um grupo de viagem com 5 despesas:
 
 ```powershell
 $env:DEMO_LOGIN='demo'; $env:DEMO_PASSWORD='uma-senha-local-com-12+'
-npm run seed:demo
+pnpm run seed:demo
 Remove-Item Env:DEMO_LOGIN, Env:DEMO_PASSWORD
 ```
 
 ## Scripts
 
-| Script | Descrição |
-| --- | --- |
-| `npm run dev` | API + dev server Angular juntos. |
-| `npm run api` | API local (PGlite). |
-| `npm run build` | Build de produção com prerender e PWA. |
-| `npm run preview` | Servidor estático local do build com proxy `/api`. |
-| `npm run test:unit` | Testes Vitest (domínio, CSV, rotas/SEO, handoff). |
-| `npm run test:api` | Testes da API/RLS/concorrência com bancos descartáveis. |
-| `npm run test:e2e` | Playwright (fluxos, offline/convite, calculadoras, axe). |
-| `npm run test:e2e:chromium` | Só Chromium. `E2E_BROWSERS=firefox,webkit` seleciona browsers. |
-| `npm run assets` | Regera ícones PWA/OG a partir do logo. |
-| `npm run audit:visual` | Captura screenshots de auditoria em `screenshots/`. |
-| `node scripts/perf-audit.mjs` | Mede LCP/CLS/long tasks locais no preview. |
+| Script                                                                    | Descrição                                                                              |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm dev` / `pnpm api` / `pnpm start`                                    | API + dev server juntos / só API local / só `ng serve`.                                |
+| `pnpm build` / `pnpm preview`                                             | Build de produção com SSG+PWA / servidor estático local com proxy `/api`.              |
+| `pnpm lint` / `pnpm lint:fix`                                             | ESLint flat + Angular ESLint + a11y de template (0 warnings).                          |
+| `pnpm format` / `pnpm format:check`                                       | Prettier em todo o repositório / verificação.                                          |
+| `pnpm typecheck`                                                          | `tsc --noEmit` em app, specs e Node (servidor/testes/configs).                         |
+| `pnpm test` / `pnpm test:unit` / `pnpm test:property`                     | Vitest (todos) / unitários / fast-check do domínio.                                    |
+| `pnpm test:coverage`                                                      | Vitest + cobertura V8 com thresholds do domínio.                                       |
+| `pnpm test:api`                                                           | `node:test` da API/RLS/concorrência com PGlite descartável.                            |
+| `pnpm test:e2e` / `pnpm test:e2e:chromium` / `pnpm test:a11y`             | Playwright (fluxos, sync, público, axe).                                               |
+| `pnpm check:architecture` / `pnpm check:unused`                           | dependency-cruiser / Knip.                                                             |
+| `pnpm check:secrets` / `pnpm check:security` / `pnpm check:security:full` | Segredos no repo / audit prod (bloqueante) / audit completo (relatório).               |
+| `pnpm validate` / `pnpm validate:full`                                    | Gates rápidos (format+lint+typecheck+unit+arquitetura) / + API + build + E2E Chromium. |
+| `pnpm assets` / `pnpm audit:visual` / `pnpm perf:audit`                   | Ícones PWA/OG / screenshots de auditoria / LCP-CLS-long tasks no preview.              |
+| `pnpm seed:demo`                                                          | Conta/grupo de demonstração (requer `DEMO_LOGIN`/`DEMO_PASSWORD` e API ativa).         |
+| `pnpm mobile:sync` / `mobile:android` / `mobile:ios`                      | Capacitor sync / abrir projetos nativos (requer SDK/Xcode).                            |
 
 Os testes E2E sobem API e dev server automaticamente (ou reutilizam os que já estiverem rodando).
-Para rodar contra o build de produção: `E2E_BASE_URL=http://localhost:4300 npx playwright test`.
+Para rodar contra o build de produção: `E2E_BASE_URL=http://localhost:4300 pnpm test:e2e`.
+`E2E_BROWSERS=chromium,firefox,webkit` seleciona browsers.
 
 ## Funcionalidades
 
@@ -95,7 +111,7 @@ Para rodar contra o build de produção: `E2E_BASE_URL=http://localhost:4300 npx
   login ao convidado, sessão de 30 dias, sair com limpeza do cache local.
 - **Grupos:** tipos (Amigos, Viagem, Restaurante, Churrasco, Festa, Casa, República, Casal,
   Assinaturas, Personalizado), favoritos, descrição, orçamento, arquivar/reabrir, convites
-  individuais via link/QR/WhatsApp com expiração de 7 dias e revogação.
+  individuais via link/QR/WhatsApp com expiração de 7 dias e revocação.
 - **Despesas:** múltiplos pagadores, divisão igual, valores exatos, porcentagem, pesos/cotas e
   comanda por item (consumo individual + taxa/desconto proporcionais), categorias, notas, detecção
   de duplicata, editar, anular/restaurar, duplicar.
@@ -117,6 +133,21 @@ Para rodar contra o build de produção: `E2E_BASE_URL=http://localhost:4300 npx
 
 Capturas de auditoria ficam em `screenshots/` (geradas localmente, não versionadas).
 
+## Qualidade e engenharia
+
+- **Gates:** `pnpm validate` (rápido) e `pnpm validate:full`; detalhes em `docs/QUALITY_GATES.md`.
+- **Cobertura:** domínio com thresholds em `vitest.config.ts` (stmts ≥95%, branches ≥90%, funcs
+  100%, lines ≥95%; rápido atual ~98/93/100/100).
+- **Arquitetura:** `docs/ARCHITECTURE.md` + `.dependency-cruiser.cjs` (domínio puro, sem ciclos/
+  órfãos, app não importa server, server não importa UI). Knip sem issues.
+- **Hooks:** Lefthook (`lefthook.yml`): pre-commit lint-staged + segredos; commit-msg commitlint;
+  pre-push typecheck + property tests + arquitetura.
+- **CI:** `.github/workflows/{quality,integration,security}.yml` (configurados; não executados em
+  runner real ainda). Dependabot em `.github/dependabot.yml`.
+- **Dependências:** `pnpm audit --prod` limpo; 29 alertas `tar` em toolchain dev documentados em
+  `docs/DEPENDENCY_POLICY.md` (não usar `audit fix --force`).
+- **Setup de agentes:** `AGENTS.md`, `opencode.json`, `.opencode/agents/*`, `.agents/skills/*`.
+
 ## Estrutura
 
 ```
@@ -131,37 +162,46 @@ src/
   styles.scss        tokens e base; public.scss estilos públicos
 server/              API local, validação Zod, migração SQL/RLS, testes, seed
 tests/               Playwright: flows, sync, public, a11y
-scripts/             dev, preview, assets, visual-audit, perf-audit
+scripts/             dev, preview, assets, visual-audit, perf-audit, check-secrets
 public/              manifest, ícones, og-image, robots, sitemap, _headers
 android/ ios/        projetos Capacitor (não publicados)
-docs/                especificação, arquitetura, design, segurança, decisões, status, testes, deploy
+docs/                especificação, arquitetura, padrões, segurança, status, testes, deploy, agentes
+.opencode/agents/    18 subagentes racho-* (OpenCode)
+.agents/skills/      33 Skills (13 oficiais + 20 racho-*)
 ```
 
 ## Documentação
 
+- [AGENTS.md](AGENTS.md) — guia compacto para agentes (leia primeiro).
 - [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) — escopo e regras de produto.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — arquitetura, fluxos e estrutura.
 - [docs/FINANCIAL_ENGINE.md](docs/FINANCIAL_ENGINE.md) — contrato matemático do dinheiro.
 - [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — identidade, tokens e componentes.
-- [docs/SECURITY.md](docs/SECURITY.md) — modelo de ameaças, RLS, privacidade e limites.
-- [docs/DECISIONS.md](docs/DECISIONS.md) — decisões arquiteturais e trade-offs.
-- [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) — o que está OK, parcial ou bloqueado.
-- [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md) — testes executados, resultados e lacunas.
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — deploy, Android/iOS, backup, custos, monetização, roadmap.
-- [docs/ACTIVE_CONTEXT.md](docs/ACTIVE_CONTEXT.md) — handoff entre sessões.
-- [AGENTS.md](AGENTS.md) — guia para agentes que editam o repositório.
+- [docs/SECURITY.md](docs/SECURITY.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — segurança e ameaças.
+- [docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md) · [docs/CODE_CONVENTIONS.md](docs/CODE_CONVENTIONS.md) · [docs/QUALITY_GATES.md](docs/QUALITY_GATES.md)
+- [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) · [docs/TEST_MATRIX.md](docs/TEST_MATRIX.md)
+- [docs/OFFLINE_SYNC.md](docs/OFFLINE_SYNC.md) · [docs/PLATFORM.md](docs/PLATFORM.md)
+- [docs/DATABASE_STANDARDS.md](docs/DATABASE_STANDARDS.md) · [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md)
+- [docs/CI_CD.md](docs/CI_CD.md) · [docs/DEPENDENCY_POLICY.md](docs/DEPENDENCY_POLICY.md)
+- [docs/MCP_SETUP.md](docs/MCP_SETUP.md) · [docs/SKILLS_REGISTRY.md](docs/SKILLS_REGISTRY.md) · [docs/AGENT_REGISTRY.md](docs/AGENT_REGISTRY.md) · [docs/CONTEXT_ENGINEERING.md](docs/CONTEXT_ENGINEERING.md)
+- [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/decisions/](docs/decisions/README.md) — ADRs.
+- [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) · [docs/ACTIVE_CONTEXT.md](docs/ACTIVE_CONTEXT.md) — estado e handoff.
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Variáveis de ambiente
 
 Nenhuma é obrigatória para rodar localmente. Todas estão documentadas em `.env.example`:
 `RACHO_PORT`, `RACHO_DATA_DIR`, `RACHO_NATIVE`, `DEMO_LOGIN`, `DEMO_PASSWORD`,
 `RACHO_PREVIEW_PORT`, `RACHO_API_URL`, `E2E_BASE_URL`, `E2E_BROWSERS`, `AUDIT_BASE_URL`.
+Nunca leia/versione `.env` com segredos.
 
 ## Limitações conhecidas
 
 - A API é um processo Node local com PGlite; **não há deploy público da API** nem adapter para
   PostgreSQL/Supabase gerenciado ou Cloudflare Workers. O frontend estático pode ir para Cloudflare
   Pages, mas precisa de uma API pública para as funções de conta/grupos.
+- Integração Supabase (projeto Racho) está **pendente de aprovação** do usuário; MCP Supabase
+  aguarda login OAuth (ver `docs/MCP_SETUP.md`).
 - Login Google, magic link, OCR/recibos, recorrências, parcelamento na UI, multi-moeda, notificações
   push, anexos, comentários/reações, monetização e busca avançada **não estão implementados**.
 - Android/iOS: projetos Capacitor gerados, mas o build não foi compilado neste ambiente (JDK 1.8,

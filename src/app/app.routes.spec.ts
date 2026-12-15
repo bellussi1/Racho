@@ -1,5 +1,7 @@
 import '@angular/compiler';
+
 import { describe, expect, it } from 'vitest';
+
 import { routes } from './app.routes';
 import { PUBLIC_PAGES } from './app.routes.server';
 import { DOCS } from './public/content';
@@ -17,7 +19,7 @@ describe('rotas públicas e SEO', () => {
   it('páginas de conteúdo têm seções e FAQ quando aplicável', () => {
     for (const slug of ['privacidade', 'termos', 'ajuda', 'alternativa-splitwise']) {
       const doc = DOCS[slug];
-      expect(doc, slug).toBeDefined();
+      if (!doc) throw new Error('Documento ausente: ' + slug);
       expect(doc.sections.length).toBeGreaterThan(0);
       expect(doc.h1.length).toBeGreaterThan(0);
       expect(doc.description.length).toBeGreaterThan(40);
@@ -29,7 +31,7 @@ describe('rotas públicas e SEO', () => {
     expect(absoluteUrl('/dividir-conta/')).toBe('https://racho.app.br/dividir-conta');
     const jsonLd = faqJsonLd([{ q: 'Pergunta?', a: 'Resposta.' }]);
     expect(jsonLd['@type']).toBe('FAQPage');
-    expect(jsonLd.mainEntity[0].acceptedAnswer.text).toBe('Resposta.');
+    expect(jsonLd.mainEntity[0]?.acceptedAnswer.text).toBe('Resposta.');
     expect(JSON.stringify(jsonLd)).toContain('Pergunta?');
   });
 });

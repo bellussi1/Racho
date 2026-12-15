@@ -1,9 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const browsers = (process.env['E2E_BROWSERS'] ?? 'chromium,firefox,webkit').split(',') as (
-  | 'chromium'
-  | 'firefox'
-  | 'webkit'
+  'chromium' | 'firefox' | 'webkit'
 )[];
 const baseURL = process.env['E2E_BASE_URL'] ?? 'http://localhost:4200';
 const local = baseURL.startsWith('http://localhost:4200');
@@ -22,21 +20,23 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   // Sobe API local e dev server automaticamente quando o alvo é o ambiente local.
-  webServer: local
-    ? [
-        {
-          command: 'npx tsx server/index.ts',
-          url: 'http://127.0.0.1:8787/api/groups',
-          reuseExistingServer: true,
-          timeout: 60000,
-        },
-        {
-          command: 'npx ng serve --port 4200',
-          url: 'http://localhost:4200',
-          reuseExistingServer: true,
-          timeout: 180000,
-        },
-      ]
-    : undefined,
+  ...(local
+    ? {
+        webServer: [
+          {
+            command: 'pnpm exec tsx server/index.ts',
+            url: 'http://127.0.0.1:8787/api/groups',
+            reuseExistingServer: true,
+            timeout: 60000,
+          },
+          {
+            command: 'pnpm exec ng serve --port 4200',
+            url: 'http://localhost:4200',
+            reuseExistingServer: true,
+            timeout: 180000,
+          },
+        ],
+      }
+    : {}),
   projects: browsers.map((browserName) => ({ name: browserName, use: { browserName } })),
 });

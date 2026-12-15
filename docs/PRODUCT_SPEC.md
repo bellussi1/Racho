@@ -3,7 +3,7 @@
 ## 1. Missão e princípios
 
 Rachô existe para resolver o momento chato depois do rolê: **saber quem deve o quê e acertar as
-contas sem constrangimento**. Princípio: *mais rolê, menos conta*.
+contas sem constrangimento**. Princípio: _mais rolê, menos conta_.
 
 Princípios de produto, em ordem de prioridade:
 
@@ -44,11 +44,13 @@ de um grupo é sempre zero (ver `docs/FINANCIAL_ENGINE.md`).
 ## 4. Jornadas principais
 
 ### 4.1 Entrar e criar grupo
+
 1. Landing → “Começar grátis” → modal com opções “Continuar como convidado”, “Entrar” e “Criar conta”.
 2. Criar grupo: nome, tipo, outros participantes (texto separado por vírgula), orçamento e descrição opcionais.
 3. Grupo aparece em Início/Grupos com saldo consolidado.
 
 ### 4.2 Registrar despesa
+
 1. Botão “+ Nova despesa” (ou atalho `n` no desktop).
 2. Campos essenciais: valor, descrição, quem pagou, como dividir. Detalhes (categoria, data/hora,
    observações) ficam em “Data e detalhes”.
@@ -58,6 +60,7 @@ de um grupo é sempre zero (ver `docs/FINANCIAL_ENGINE.md`).
 6. Se já existir despesa ativa com mesmo título, total e dia, pede confirmação (“Salvar mesmo assim”).
 
 ### 4.3 Convidar sem cadastro
+
 1. Dono abre “Convidar” e escolhe um participante sem conta.
 2. Sistema gera link individual (`/#convite=<token>`), QR Code e texto para WhatsApp.
 3. Quem abre entra como convidado (se necessário), aceita o convite e assume a vaga; o grupo passa a
@@ -65,6 +68,7 @@ de um grupo é sempre zero (ver `docs/FINANCIAL_ENGINE.md`).
 4. Novo convite para a mesma vaga invalida o anterior; convites expiram em 7 dias; dono pode revogar todos.
 
 ### 4.4 Acertar contas
+
 1. “Acertar contas” sugere transferências a partir dos saldos, reservando valores de acertos pendentes
    apenas na sugestão (sem alterar saldo).
 2. Pagador escolhe valor parcial ou total, pode gerar Pix Copia e Cola/QR (chave e cidade digitadas
@@ -74,6 +78,7 @@ de um grupo é sempre zero (ver `docs/FINANCIAL_ENGINE.md`).
    porque o estado é único no registro.
 
 ### 4.5 Offline e conflitos
+
 - Alterações vão para o cache Dexie e para uma fila persistente com `operationId` (UUID).
 - Ao voltar online/focar, a fila é enviada em ordem. Servidor valida versão; repetição idempotente
   devolve a revisão original.
@@ -81,22 +86,23 @@ de um grupo é sempre zero (ver `docs/FINANCIAL_ENGINE.md`).
   pontas, mostra erro e oferece “Descartar alterações locais do grupo” — nunca sobrescreve em silêncio.
 
 ### 4.6 Páginas públicas e calculadoras
+
 Rotas indexáveis e pré-renderizadas, todas funcionais sem cadastro, com CTA que leva o cálculo para
 o app e cria um grupo real (via `HandoffService` + modal de criação):
 
-| Rota | Ferramenta | Regra |
-| --- | --- | --- |
-| `/` | Landing + calculadora rápida | Divisão igualitária e proposta de grupo. |
-| `/dividir-conta` | Divisão igualitária | `split` com pesos 1; explica sobra de centavos. |
-| `/dividir-conta-restaurante` | Comanda por consumo | Itens por pessoa, taxa % (padrão 10%), desconto, rateio proporcional. |
-| `/dividir-conta-por-item` | Rateio por item | Mesma calculadora com copy/valores padrão diferentes. |
-| `/calculadora-de-churrasco` | Churrasco | Pessoas, g/pessoa, R$/kg, bebida/pessoa, extras; lista de compras. |
-| `/dividir-aluguel` | Contas da casa | Igual ou proporcional à renda; contas editáveis. |
-| `/dividir-gastos-casal` | Casal | Igual ou proporcional à renda. |
-| `/dividir-gastos-republica` | República | Igual (padrão) ou renda; 3 moradores inicial. |
-| `/dividir-viagem` | Viagem | Hospedagem, transporte, alimentação/pessoa/dia, passeios; por pessoa e por dia. |
-| `/alternativa-splitwise` | Conteúdo comparativo | Comparação honesta, sem afirmações não verificadas. |
-| `/ajuda`, `/privacidade`, `/termos` | Conteúdo | Guia de uso, rascunhos legais. |
+| Rota                                | Ferramenta                   | Regra                                                                           |
+| ----------------------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| `/`                                 | Landing + calculadora rápida | Divisão igualitária e proposta de grupo.                                        |
+| `/dividir-conta`                    | Divisão igualitária          | `split` com pesos 1; explica sobra de centavos.                                 |
+| `/dividir-conta-restaurante`        | Comanda por consumo          | Itens por pessoa, taxa % (padrão 10%), desconto, rateio proporcional.           |
+| `/dividir-conta-por-item`           | Rateio por item              | Mesma calculadora com copy/valores padrão diferentes.                           |
+| `/calculadora-de-churrasco`         | Churrasco                    | Pessoas, g/pessoa, R$/kg, bebida/pessoa, extras; lista de compras.              |
+| `/dividir-aluguel`                  | Contas da casa               | Igual ou proporcional à renda; contas editáveis.                                |
+| `/dividir-gastos-casal`             | Casal                        | Igual ou proporcional à renda.                                                  |
+| `/dividir-gastos-republica`         | República                    | Igual (padrão) ou renda; 3 moradores inicial.                                   |
+| `/dividir-viagem`                   | Viagem                       | Hospedagem, transporte, alimentação/pessoa/dia, passeios; por pessoa e por dia. |
+| `/alternativa-splitwise`            | Conteúdo comparativo         | Comparação honesta, sem afirmações não verificadas.                             |
+| `/ajuda`, `/privacidade`, `/termos` | Conteúdo                     | Guia de uso, rascunhos legais.                                                  |
 
 O grupo criado a partir de calculadora registra uma despesa paga pela primeira pessoa (“Você”) com
 as parcelas calculadas; o usuário revisa nomes/valores antes de salvar.
