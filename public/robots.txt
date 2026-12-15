@@ -1,5 +1,75 @@
+# Rachô — https://racho.bellussi.dev
+# Conteúdo público (calculadoras, guias e páginas institucionais) aberto a buscadores e crawlers de IA.
+# Rotas privadas do app e API ficam fora da indexação.
+
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
+
+User-agent: CCBot
+Allow: /
+Disallow: /api/
+Disallow: /groups
+Disallow: /activity
+Disallow: /profile
 
 Sitemap: https://racho.bellussi.dev/sitemap.xml

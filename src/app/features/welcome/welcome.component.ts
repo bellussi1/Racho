@@ -14,7 +14,12 @@ import {
 import { LucideAngularModule } from 'lucide-angular';
 
 import { money, parseMoney, split } from '../../../domain';
-import { SeoService, webApplicationJsonLd } from '../../core/seo/seo';
+import {
+  organizationJsonLd,
+  SeoService,
+  webApplicationJsonLd,
+  websiteJsonLd,
+} from '../../core/seo/seo';
 import { ThemeToggleComponent } from '../../shared/theme-toggle/theme-toggle.component';
 
 @Component({
@@ -36,7 +41,7 @@ export class WelcomeComponent {
       description:
         'Divida despesas com amigos, casais e colegas, acerte por Pix e resolva as contas do rolê. Grátis, sem anúncios e sem cadastro obrigatório.',
       path: '/',
-      jsonLd: [webApplicationJsonLd()],
+      jsonLd: [webApplicationJsonLd(), websiteJsonLd(), organizationJsonLd()],
     });
   }
 

@@ -1,0 +1,39 @@
+# Rachô
+
+> Aplicativo brasileiro gratuito para dividir despesas entre amigos, casais, colegas e repúblicas. Calcula saldos em centavos exatos, sugere acertos, gera Pix Copia e Cola/QR Code localmente e funciona offline. O Rachô não movimenta dinheiro, não tem anúncios e não exige cadastro obrigatório.
+
+Site oficial: https://racho.bellussi.dev/
+Idioma: pt-BR
+Preço: gratuito (sem anúncios)
+Fonte: https://github.com/bellussi1/Racho
+
+## Calculadoras públicas
+
+- [Dividir conta](https://racho.bellussi.dev/dividir-conta): divide uma conta entre amigos por valor total e número de pessoas, mostrando centavos e permitindo transformar o cálculo em grupo.
+- [Conta de restaurante](https://racho.bellussi.dev/dividir-conta-restaurante): divide a conta por item consumido, com taxa de 10% opcional e rateio proporcional.
+- [Dividir conta por item](https://racho.bellussi.dev/dividir-conta-por-item): rateio por consumo individual em restaurantes, bares e comandas.
+- [Calculadora de churrasco](https://racho.bellussi.dev/calculadora-de-churrasco): estima quantidade de carne, bebidas e custo por pessoa para um churrasco.
+- [Dividir aluguel](https://racho.bellussi.dev/dividir-aluguel): divide aluguel e contas da casa por renda, pesos ou partes iguais.
+- [Gastos do casal](https://racho.bellussi.dev/dividir-gastos-casal): organiza despesas compartilhadas entre duas pessoas.
+- [Gastos da república](https://racho.bellussi.dev/dividir-gastos-republica): divide contas de moradia entre vários moradores.
+- [Dividir viagem](https://racho.bellussi.dev/dividir-viagem): calcula orçamento por pessoa e por dia para viagens.
+
+## Conteúdo e institucional
+
+- [Alternativa ao Splitwise](https://racho.bellussi.dev/alternativa-splitwise): apresenta o Rachô como alternativa brasileira para dividir contas, com Pix e funcionamento offline.
+- [Ajuda](https://racho.bellussi.dev/ajuda): guia de uso do Rachô, grupos, despesas, acertos e privacidade.
+- [Privacidade](https://racho.bellussi.dev/privacidade): informações sobre dados, armazenamento local e privacidade.
+- [Termos de uso](https://racho.bellussi.dev/termos): termos de uso do aplicativo.
+
+## Fatos importantes
+
+- O Rachô não movimenta dinheiro nem confirma pagamentos bancários; acertos acontecem direto entre as pessoas via Pix ou combinado entre elas.
+- Chaves Pix são digitadas no momento do acerto e não são armazenadas.
+- Saldos e rateios usam centavos inteiros e aritmética exata (BigInt), sem ponto flutuante.
+- O app é PWA instalável e mantém dados offline com sincronização posterior.
+- Rotas privadas do app (`/groups`, `/activity`, `/profile`) e a API (`/api/`) não são destinadas a indexação.
+
+## Sitemap e rastreamento
+
+- Sitemap: https://racho.bellussi.dev/sitemap.xml
+- Robots: https://racho.bellussi.dev/robots.txt

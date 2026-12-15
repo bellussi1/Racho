@@ -135,6 +135,33 @@ test('páginas de conteúdo e SEO básico por rota', async ({ page }) => {
   }
 });
 
+test('cards sociais, llms.txt, robots e sitemap estão coerentes', async ({ page, request }) => {
+  await page.goto('/dividir-conta');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'https://racho.bellussi.dev/og-calculadoras.png',
+  );
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    'content',
+    'https://racho.bellussi.dev/og-calculadoras.png',
+  );
+  const robots = await request.get('/robots.txt');
+  expect(robots.ok()).toBeTruthy();
+  const robotsText = await robots.text();
+  expect(robotsText).toContain('GPTBot');
+  expect(robotsText).toContain('Disallow: /groups');
+  const llms = await request.get('/llms.txt');
+  expect(llms.ok()).toBeTruthy();
+  expect(await llms.text()).toContain('https://racho.bellussi.dev/dividir-conta');
+  const sitemap = await request.get('/sitemap.xml');
+  expect(sitemap.ok()).toBeTruthy();
+  const sitemapText = await sitemap.text();
+  expect(sitemapText).toContain('https://racho.bellussi.dev/dividir-viagem');
+  expect(sitemapText).toContain('og-viagem.png');
+});
+
 test('rota desconhecida volta para a página inicial', async ({ page }) => {
   await page.goto('/rota-que-nao-existe');
   await expect.poll(() => new URL(page.url()).pathname).toBe('/');

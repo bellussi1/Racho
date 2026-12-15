@@ -1,7 +1,7 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
-import { OG_IMAGE, SITE_URL } from './site';
+import { OG_IMAGE, ogImageFor, SITE_URL } from './site';
 
 export interface SeoInput {
   title: string;
@@ -45,6 +45,8 @@ export function webApplicationJsonLd() {
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'Web',
     inLanguage: 'pt-BR',
+    image: SITE_URL + '/' + OG_IMAGE,
+    publisher: { '@type': 'Organization', name: 'Rachô', url: SITE_URL + '/' },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
     featureList: [
       'Divisão igual, por valores, porcentagem, pesos e por item',
@@ -69,6 +71,28 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   };
 }
 
+export function websiteJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Rachô',
+    url: SITE_URL + '/',
+    inLanguage: 'pt-BR',
+    description:
+      'Aplicativo brasileiro para dividir despesas entre amigos, casais e colegas, com calculadoras públicas, acertos por Pix e funcionamento offline.',
+  };
+}
+
+export function organizationJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Rachô',
+    url: SITE_URL + '/',
+    logo: SITE_URL + '/logo.svg',
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private readonly doc = inject(DOCUMENT);
@@ -77,22 +101,30 @@ export class SeoService {
 
   apply(seo: SeoInput) {
     const url = absoluteUrl(seo.path);
-    const image = SITE_URL + '/' + (seo.image ?? OG_IMAGE);
+    const image = SITE_URL + '/' + (seo.image ?? ogImageFor(seo.path));
+    const imageAlt = seo.title + ' - Rachô';
     this.title.setTitle(seo.title);
     this.meta.updateTag({ name: 'description', content: seo.description });
-    this.meta.updateTag({ name: 'robots', content: 'index,follow,max-image-preview:large' });
+    this.meta.updateTag({
+      name: 'robots',
+      content: 'index,follow,max-image-preview:large,max-snippet:-1',
+    });
     this.meta.updateTag({ property: 'og:title', content: seo.title });
     this.meta.updateTag({ property: 'og:description', content: seo.description });
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:type', content: seo.type ?? 'website' });
     this.meta.updateTag({ property: 'og:image', content: image });
-    this.meta.updateTag({ property: 'og:image:alt', content: 'Rachô — mais rolê, menos conta' });
+    this.meta.updateTag({ property: 'og:image:width', content: '1200' });
+    this.meta.updateTag({ property: 'og:image:height', content: '630' });
+    this.meta.updateTag({ property: 'og:image:type', content: 'image/png' });
+    this.meta.updateTag({ property: 'og:image:alt', content: imageAlt });
     this.meta.updateTag({ property: 'og:locale', content: 'pt_BR' });
     this.meta.updateTag({ property: 'og:site_name', content: 'Rachô' });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     this.meta.updateTag({ name: 'twitter:title', content: seo.title });
     this.meta.updateTag({ name: 'twitter:description', content: seo.description });
     this.meta.updateTag({ name: 'twitter:image', content: image });
+    this.meta.updateTag({ name: 'twitter:image:alt', content: imageAlt });
 
     const head = this.doc.head;
     let link = head.querySelector<HTMLLinkElement>('link[rel="canonical"]');

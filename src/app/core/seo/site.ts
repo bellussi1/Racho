@@ -6,6 +6,23 @@ export const SITE_URL = 'https://racho.bellussi.dev';
 
 export const OG_IMAGE = 'og-image.png';
 
+const OG_IMAGES: Record<string, string> = {
+  'dividir-conta': 'og-calculadoras.png',
+  'dividir-conta-por-item': 'og-calculadoras.png',
+  'dividir-conta-restaurante': 'og-restaurante.png',
+  'calculadora-de-churrasco': 'og-churrasco.png',
+  'dividir-aluguel': 'og-casa.png',
+  'dividir-gastos-casal': 'og-casa.png',
+  'dividir-gastos-republica': 'og-casa.png',
+  'dividir-viagem': 'og-viagem.png',
+};
+
+/** Card social (1200×630) adequado à rota; cards são gerados por scripts/generate-assets.mjs. */
+export function ogImageFor(path: string): string {
+  const clean = path.replace(/^\/+|\/+$/g, '');
+  return OG_IMAGES[clean] ?? OG_IMAGE;
+}
+
 export const TOOL_LINKS = [
   { path: '/dividir-conta', label: 'Dividir conta' },
   { path: '/dividir-conta-restaurante', label: 'Conta de restaurante' },

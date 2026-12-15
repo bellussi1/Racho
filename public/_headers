@@ -16,3 +16,13 @@
   Cache-Control: no-cache
 /theme-init.js
   Cache-Control: no-cache
+
+# Metadados de busca/IA e cards sociais
+/llms.txt
+  Cache-Control: public, max-age=3600
+/robots.txt
+  Cache-Control: public, max-age=3600
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+/og-*.png
+  Cache-Control: public, max-age=86400
