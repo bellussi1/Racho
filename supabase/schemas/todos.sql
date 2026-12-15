@@ -8,7 +8,9 @@ create table if not exists public.todos (
 
 alter table public.todos enable row level security;
 
+revoke all on table public.todos from public, anon, authenticated;
 grant select on table public.todos to anon, authenticated;
+revoke all on sequence public.todos_id_seq from public, anon, authenticated;
 
 drop policy if exists "Todos são públicos para leitura" on public.todos;
 create policy "Todos são públicos para leitura"

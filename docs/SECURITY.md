@@ -55,6 +55,22 @@ nosniff`; CSP/headers em `public/_headers`.
 - `pnpm test:e2e:chromium`: fluxos, sync/offline, convite, calculadoras, retorno de auth e axe
   WCAG 2.2 AA. `pnpm test:pwa` cobre build de produção/SW/offline.
 
+## Supabase (conexão local / preparação futura)
+
+- Produção continua no Worker + D1; Supabase hospedado segue vazio até aprovação explícita de
+  mudanças remotas. O login do produto continua Google OAuth direto ou visitante (sem Supabase Auth).
+- Toda tabela criada em schema exposto (`public`) deve ter **RLS habilitado**, grants mínimos e
+  policies explícitas; `api.auto_expose_new_tables` está `false` no config local. Tabelas de dados do
+  app não devem ser expostas a `anon`/`authenticated`: o Worker acessa o banco com credencial de
+  servidor (nunca no bundle). A publishable key no cliente só pode acessar o que tiver policy pública
+  intencional.
+- Tabela temporária de verificação `todos`: RLS habilitado, apenas policy de `SELECT` para
+  `anon`/`authenticated`, privilégios de escrita revogados (INSERT/UPDATE/DELETE retornam 42501).
+  Deve ser removida junto com o card de diagnóstico do Perfil após a decisão do usuário.
+- `SUPABASE_SECRET_KEY`/`SUPABASE_DB_PASSWORD` ficam fora do git/bundle; `.env.local` é gitignored e
+  não é lido por agentes. Supabase Auth local ficou com signup e provedor de e-mail desligados por
+  padrão; qualquer `config push` para produção exige revisão (site_url/redirects) e OK explícito.
+
 ## Pendências obrigatórias antes de escala pública
 
 - Exclusão automatizada de conta/dados (hoje logout limpa cache local e há exportação JSON; não há
