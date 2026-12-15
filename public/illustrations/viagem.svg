@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 530" width="600" height="530">
+  <defs>
+    <clipPath id="frame-viagem">
+      <path d="M20 220 Q20 18 245 18 H355 Q580 18 580 220 V412 Q580 504 480 504 H120 Q20 504 20 412 Z"/>
+    </clipPath>
+    <filter id="grain-viagem">
+      <feTurbulence type="fractalNoise" baseFrequency="0.54" numOctaves="3" stitchTiles="stitch"/>
+    </filter>
+    <pattern id="road-stripes" width="36" height="44" patternUnits="userSpaceOnUse">
+      <rect x="15" y="2" width="6" height="22" rx="3" fill="#fff8d9" opacity="0.85"/>
+    </pattern>
+  </defs>
+  <g clip-path="url(#frame-viagem)">
+    <rect width="600" height="530" fill="#aee7e1"/>
+    <circle cx="436" cy="142" r="82" fill="#ffdc63"/>
+    <circle cx="436" cy="142" r="106" fill="#ffdc63" opacity="0.22"/>
+
+    <path fill="#fffce6" d="M26 154 Q26 132 68 132 Q86 98 122 120 Q150 112 162 136 Q204 136 204 154 Z"/>
+    <path fill="#fffce6" d="M320 104 Q320 86 358 86 Q380 54 416 78 Q440 72 452 92 Q488 92 488 104 Z"/>
+
+    <g stroke="#123d31" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M166 90 Q176 86 182 98 Q190 86 200 90"/>
+      <path d="M222 112 Q229 110 233 118 Q238 110 245 112"/>
+      <path d="M506 120 Q514 118 518 128 Q524 118 532 120"/>
+    </g>
+
+    <path fill="#6bbcb0" d="M0 260 Q104 200 196 238 Q272 202 340 242 Q444 204 520 238 L600 206 V346 H0 Z"/>
+    <path fill="#228c79" d="M0 286 Q74 232 142 272 Q214 238 286 282 Q382 240 462 280 Q534 252 600 270 V356 H0 Z"/>
+    <path fill="#175e4d" d="M0 322 Q86 282 172 306 Q258 276 344 308 Q444 274 540 304 Q570 298 600 300 V368 H0 Z"/>
+
+    <!-- Mar -->
+    <path d="M0 340 Q120 322 244 332 Q392 344 600 326 V420 H0 Z" fill="#46c6c1"/>
+    <g fill="none" stroke="#fffce6" stroke-width="4" stroke-linecap="round" opacity="0.7">
+      <path d="M52 352 h44 M120 364 h32 M506 348 h38"/>
+    </g>
+    <g fill="#fffbea">
+      <path d="M474 338 H506 Q500 349 480 347 Z"/>
+      <path d="M487 334 V306 L474 334 Z"/>
+      <path d="M491 310 V334 H504 Z"/>
+    </g>
+
+    <!-- Estrada -->
+    <path d="M0 352 Q150 332 292 340 Q440 348 600 336 V530 H0 Z" fill="#ffdf91"/>
+    <path d="M188 530 Q252 452 310 396 Q356 352 458 338 Q388 388 356 456 Q330 506 328 530 Z" fill="#175e4d"/>
+    <path d="M188 530 Q252 452 310 396 Q356 352 458 338 Q388 388 356 456 Q330 506 328 530 Z" fill="url(#road-stripes)"/>
+    <path d="M60 530 Q128 470 110 426 Q96 394 40 378" fill="none" stroke="#fff8d9" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+    <path d="M600 530 Q520 474 548 422 Q566 392 600 384" fill="none" stroke="#72af42" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- Coqueiro -->
+    <g>
+      <path d="M118 478 Q132 404 108 330" fill="none" stroke="#123d31" stroke-width="12" stroke-linecap="round"/>
+      <path d="M108 332 Q64 312 40 342 Q76 334 108 348 Z" fill="#175e4d"/>
+      <path d="M108 332 Q74 288 42 292 Q80 306 104 344 Z" fill="#228c79"/>
+      <path d="M108 332 Q120 280 162 266 Q132 296 118 344 Z" fill="#175e4d"/>
+      <path d="M108 332 Q154 302 196 314 Q154 324 118 344 Z" fill="#228c79"/>
+      <circle cx="104" cy="336" r="8" fill="#e8c26d"/>
+      <circle cx="116" cy="344" r="7" fill="#e8c26d"/>
+    </g>
+
+    <!-- Van de viagem -->
+    <g transform="translate(292 338) rotate(-4)">
+      <ellipse cx="104" cy="116" rx="106" ry="13" fill="#e8c26d" opacity="0.65"/>
+      <!-- bagagens no teto -->
+      <rect x="42" y="-22" width="64" height="24" rx="7" fill="#ffdc63" stroke="#123d31" stroke-width="4"/>
+      <rect x="112" y="-16" width="48" height="20" rx="6" fill="#c1f377" stroke="#123d31" stroke-width="4"/>
+      <path d="M58 -22 V-30 H86 V-22 M126 -16 V-23 H146 V-16" fill="none" stroke="#123d31" stroke-width="4" stroke-linecap="round"/>
+      <!-- carroceria -->
+      <path d="M10 70 Q10 24 56 18 H124 Q174 22 190 62 L202 76 Q214 86 208 102 V110 H4 V82 Q4 74 10 70 Z" fill="#ff6747" stroke="#123d31" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M126 26 Q160 30 176 60 L120 60 Z" fill="#aee7e1" stroke="#123d31" stroke-width="4"/>
+      <rect x="34" y="28" width="76" height="36" rx="8" fill="#aee7e1" stroke="#123d31" stroke-width="4"/>
+      <path d="M72 30 V62" stroke="#123d31" stroke-width="4"/>
+      <rect x="4" y="76" width="204" height="26" rx="8" fill="#fff8d9" stroke="#123d31" stroke-width="4"/>
+      <path d="M122 76 H152" stroke="#ffdc63" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="56" cy="110" r="22" fill="#123d31"/>
+      <circle cx="56" cy="110" r="10" fill="#fff8d9"/>
+      <circle cx="168" cy="110" r="22" fill="#123d31"/>
+      <circle cx="168" cy="110" r="10" fill="#fff8d9"/>
+      <circle cx="18" cy="92" r="7" fill="#ffdc63"/>
+    </g>
+
+    <!-- Placa -->
+    <g transform="translate(506 402)">
+      <path d="M14 112 V24" stroke="#123d31" stroke-width="8" stroke-linecap="round"/>
+      <rect x="-36" y="-6" width="100" height="46" rx="12" fill="#fff8d9" stroke="#123d31" stroke-width="5"/>
+      <path d="M-8 16 H36 M22 4 L36 16 L22 28" fill="none" stroke="#175e4d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Mala em primeiro plano -->
+    <g transform="translate(430 454)">
+      <rect x="0" y="0" width="94" height="66" rx="10" fill="#175e4d" stroke="#123d31" stroke-width="4"/>
+      <path d="M28 0 V-10 Q28 -18 38 -18 H56 Q66 -18 66 -10 V0" fill="none" stroke="#123d31" stroke-width="5"/>
+      <rect x="12" y="16" width="24" height="24" rx="4" fill="#ffdc63"/>
+      <rect x="44" y="16" width="36" height="10" rx="4" fill="#c1f377"/>
+      <rect x="44" y="32" width="28" height="8" rx="4" fill="#fff8d9"/>
+      <circle cx="76" cy="56" r="8" fill="#ff6747"/>
+    </g>
+
+    <!-- Folhagem -->
+    <g>
+      <path fill="#103f30" d="M0 522 V444 Q44 464 74 516 Q70 472 108 440 Q100 486 100 522 Z"/>
+      <path fill="#72af42" d="M20 522 Q38 482 74 460 Q54 494 52 522 Z"/>
+      <path fill="#103f30" d="M600 522 H540 Q550 472 588 440 V452 Q576 484 578 522 Z"/>
+      <path fill="#c1f377" d="M568 522 Q556 486 532 464 Q552 494 556 522 Z"/>
+    </g>
+
+    <rect x="15" y="12" width="570" height="498" opacity="0.12" filter="url(#grain-viagem)" style="mix-blend-mode:multiply"/>
+  </g>
+</svg>

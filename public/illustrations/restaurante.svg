@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 530" width="600" height="530">
+  <defs>
+    <clipPath id="frame-restaurante">
+      <path d="M20 220 Q20 18 245 18 H355 Q580 18 580 220 V412 Q580 504 480 504 H120 Q20 504 20 412 Z"/>
+    </clipPath>
+    <clipPath id="window-restaurante">
+      <path d="M112 352 V218 Q112 88 300 88 Q488 88 488 218 V352 Z"/>
+    </clipPath>
+    <filter id="grain-restaurante">
+      <feTurbulence type="fractalNoise" baseFrequency="0.54" numOctaves="3" stitchTiles="stitch"/>
+    </filter>
+  </defs>
+  <g clip-path="url(#frame-restaurante)">
+    <!-- Parede interna -->
+    <rect width="600" height="530" fill="#fff3ce"/>
+
+    <!-- Janela com vista -->
+    <g clip-path="url(#window-restaurante)">
+      <rect x="100" y="80" width="400" height="300" fill="#aee7e1"/>
+      <circle cx="356" cy="196" r="62" fill="#ffdc63"/>
+      <path fill="#fffce6" d="M118 178 Q118 160 146 160 Q160 134 186 150 Q204 144 214 162 Q244 162 244 178 Z"/>
+      <path fill="#6bbcb0" d="M100 256 Q170 222 236 252 Q306 218 372 250 Q440 224 500 246 V360 H100 Z"/>
+      <path fill="#228c79" d="M100 286 Q166 254 228 282 Q292 256 356 286 Q428 258 500 278 V360 H100 Z"/>
+      <path fill="#175e4d" d="M100 318 Q180 286 258 310 Q348 278 432 306 Q470 294 500 300 V360 H100 Z"/>
+      <rect x="100" y="308" width="400" height="70" fill="#46c6c1"/>
+      <g fill="#fffbea">
+        <path d="M390 298 H424 Q418 308 396 306 Z"/>
+        <path d="M404 294 V264 L390 294 Z"/>
+        <path d="M408 268 V294 H422 Z"/>
+      </g>
+      <g stroke="#123d31" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <path d="M420 150 Q428 147 432 156 Q437 147 444 150"/>
+        <path d="M446 176 Q452 174 455 181 Q458 174 464 176"/>
+      </g>
+    </g>
+    <!-- Moldura da janela -->
+    <path d="M112 352 V218 Q112 88 300 88 Q488 88 488 218 V352 Z" fill="none" stroke="#123d31" stroke-width="9"/>
+    <path d="M300 92 V352" stroke="#123d31" stroke-width="6"/>
+    <rect x="100" y="348" width="400" height="16" rx="8" fill="#ff6747"/>
+
+    <!-- Toldo listrado -->
+    <g>
+      <rect x="0" y="0" width="600" height="60" fill="#ff6747"/>
+      <path d="M0 58 Q28 92 56 58 Q84 92 112 58 Q140 92 168 58 Q196 92 224 58 Q252 92 280 58 Q308 92 336 58 Q364 92 392 58 Q420 92 448 58 Q476 92 504 58 Q532 92 560 58 Q588 92 600 70 V0 H0 Z" fill="#fff8d9"/>
+      <rect x="74" y="0" width="62" height="76" rx="0" fill="#ff6747"/>
+      <rect x="196" y="0" width="62" height="76" fill="#ff6747"/>
+      <rect x="318" y="0" width="62" height="76" fill="#ff6747"/>
+      <rect x="440" y="0" width="62" height="76" fill="#ff6747"/>
+      <path d="M0 0 H600 V64 Q560 92 520 62 Q480 92 440 62 Q400 92 360 62 Q320 92 280 62 Q240 92 200 62 Q160 92 120 62 Q80 92 40 62 Q18 72 0 64 Z" fill="none" stroke="#123d31" stroke-width="5"/>
+    </g>
+
+    <!-- Mesa em primeiro plano -->
+    <path d="M0 360 Q160 332 300 342 Q450 352 600 330 V530 H0 Z" fill="#fff8d9"/>
+    <path d="M0 360 Q160 332 300 342 Q450 352 600 330 V530 H0 Z" fill="none" stroke="#e8c26d" stroke-width="4"/>
+
+    <!-- Prato esquerdo -->
+    <ellipse cx="196" cy="410" rx="92" ry="36" fill="#e9d9ad" opacity="0.65"/>
+    <ellipse cx="196" cy="402" rx="88" ry="34" fill="#fffce6" stroke="#123d31" stroke-width="4"/>
+    <ellipse cx="196" cy="402" rx="60" ry="21" fill="#c1f377"/>
+    <path d="M160 402 Q176 384 206 390 Q226 394 232 404 Q204 416 172 410 Z" fill="#ff6747"/>
+    <path d="M176 398 Q188 390 200 396" fill="none" stroke="#fff8d9" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="224" cy="396" r="5" fill="#ffdc63"/>
+
+    <!-- Prato direito -->
+    <ellipse cx="404" cy="414" rx="92" ry="36" fill="#e9d9ad" opacity="0.65"/>
+    <ellipse cx="404" cy="406" rx="88" ry="34" fill="#fffce6" stroke="#123d31" stroke-width="4"/>
+    <ellipse cx="404" cy="406" rx="60" ry="21" fill="#ffdf91"/>
+    <path d="M370 408 Q384 388 414 390 Q438 392 446 404 Q418 420 378 412 Z" fill="#175e4d"/>
+    <path d="M386 400 Q398 394 412 398" fill="none" stroke="#c1f377" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="430" cy="400" r="5" fill="#ff6747"/>
+
+    <!-- Talheres -->
+    <g stroke="#123d31" stroke-width="5" stroke-linecap="round">
+      <path d="M70 384 V460"/>
+      <path d="M58 384 V410 M70 384 V410 M82 384 V410"/>
+      <path d="M530 384 V460"/>
+      <path d="M522 384 Q522 408 530 410 Q538 408 538 384"/>
+    </g>
+
+    <!-- Taças e garrafa -->
+    <g>
+      <path d="M278 330 Q262 356 278 374 Q294 356 278 330 Z" fill="#ffdc63" opacity="0.85" stroke="#123d31" stroke-width="3"/>
+      <path d="M278 374 V424 M260 428 H296" stroke="#123d31" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M330 316 Q314 344 330 362 Q346 344 330 316 Z" fill="#ff6747" opacity="0.85" stroke="#123d31" stroke-width="3"/>
+      <path d="M330 362 V424 M314 428 H346" stroke="#123d31" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M356 344 Q348 330 356 300 Q364 288 372 300 Q380 330 372 344 L376 352 H352 Z" fill="#175e4d" stroke="#123d31" stroke-width="3"/>
+      <rect x="354" y="344" width="20" height="26" rx="4" fill="#228c79" stroke="#123d31" stroke-width="3"/>
+      <rect x="355" y="318" width="18" height="22" fill="#fff8d9"/>
+    </g>
+
+    <!-- Guardanapo -->
+    <path d="M84 476 L150 464 L164 512 L96 522 Z" fill="#ff6747"/>
+    <path d="M98 482 L144 474 M102 496 L148 488" stroke="#fff8d9" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Vaso central -->
+    <path d="M300 492 Q280 460 304 420 Q316 462 312 492 Z" fill="#175e4d"/>
+    <path d="M304 492 Q322 448 366 430 Q342 470 328 492 Z" fill="#72af42"/>
+    <path d="M298 492 Q270 470 250 442 Q282 456 302 480 Z" fill="#228c79"/>
+    <path d="M286 486 H330 L320 522 H296 Z" fill="#ffdc63"/>
+    <rect x="280" y="480" width="56" height="10" rx="5" fill="#ff6747"/>
+
+    <!-- Plantas nos cantos -->
+    <g>
+      <path fill="#103f30" d="M0 524 V456 Q36 474 62 518 Q58 478 92 446 Q80 490 80 524 Z"/>
+      <path fill="#72af42" d="M14 524 Q30 486 64 466 Q46 496 46 524 Z"/>
+      <path fill="#103f30" d="M600 524 H548 Q556 476 588 450 V456 Q580 486 580 524 Z"/>
+      <path fill="#228c79" d="M576 524 Q566 486 540 466 Q558 494 562 524 Z"/>
+    </g>
+
+    <rect x="15" y="12" width="570" height="498" opacity="0.12" filter="url(#grain-restaurante)" style="mix-blend-mode:multiply"/>
+  </g>
+</svg>
