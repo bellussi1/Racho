@@ -13,7 +13,8 @@ Notion e personalidade moderada do Duolingo — sem copiar marcas.
 - **Slogan:** “Rachou a conta. Resolveu.” / “Mais rolê, menos conta.”
 - **Assets gerados por `scripts/generate-assets.mjs`:** `public/icons/icon-192.png`,
   `icon-512.png`, `icon-maskable-512.png` (fundo verde profundo, logo na zona segura),
-  `public/apple-touch-icon.png` (180), `public/og-image.png` (1200×630), `public/favicon.ico`.
+  `public/apple-touch-icon.png` (180), `public/favicon.ico` (ICO multi-tamanho 16/32/48 a partir
+  do símbolo, empacotado no próprio script) e os cards `public/og-*.png` (1200×630).
 - **Ilustrações:** `public/rio.svg` (praia carioca com bondinho, guarda-sol e mar) na landing e no
   card de saldo do dashboard; `public/illustrations/{notinha,restaurante,churrasco,casa,viagem}.svg`
   no topo das calculadoras correspondentes (moldura arredondada, paleta tropical e granulação; `casa`

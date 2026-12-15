@@ -1,6 +1,6 @@
 // Gera ícones PWA/favicon PNG e cards Open Graph/Twitter (1200×630) a partir da marca e das ilustrações.
 // Uso: pnpm assets
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,29 @@ function markSvg(size, bg, markScale = 1.22) {
     <rect width="56" height="56" fill="${bg}"/>
     <g transform="translate(28 28) scale(${markScale}) translate(-28 -28)">${MARK}</g>
   </svg>`;
+}
+
+function icoFromPngs(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+  const entries = [];
+  let offset = 6 + images.length * 16;
+  for (const { size, png } of images) {
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(size >= 256 ? 0 : size, 0);
+    entry.writeUInt8(size >= 256 ? 0 : size, 1);
+    entry.writeUInt8(0, 2);
+    entry.writeUInt8(0, 3);
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += png.length;
+    entries.push(entry);
+  }
+  return Buffer.concat([header, ...entries, ...images.map((image) => image.png)]);
 }
 
 const fontPath = resolve(
@@ -94,8 +117,9 @@ try {
       `<html><body style="margin:0;background:transparent">${svg}</body></html>`,
       { waitUntil: 'load' },
     );
-    await page.screenshot({ path: file, omitBackground: true });
+    const png = await page.screenshot({ ...(file ? { path: file } : {}), omitBackground: true });
     await page.close();
+    return png;
   }
 
   await renderSvg(markSvg(32, '#c1f377'), 32, resolve(icons, 'icon-32.png'));
@@ -103,6 +127,14 @@ try {
   await renderSvg(markSvg(192, '#c1f377'), 192, resolve(icons, 'icon-192.png'));
   await renderSvg(markSvg(512, '#c1f377'), 512, resolve(icons, 'icon-512.png'));
   await renderSvg(markSvg(180, '#c1f377', 1.15), 180, resolve(out, 'apple-touch-icon.png'));
+
+  const favicon = [];
+  for (const size of [16, 32, 48]) {
+    const png = await renderSvg(markSvg(size, '#c1f377'), size);
+    favicon.push({ size, png });
+  }
+  await writeFile(resolve(out, 'favicon.ico'), icoFromPngs(favicon));
+
   // Maskable: fundo verde profundo com o logotipo dentro da zona segura (80%).
   const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
     <rect width="512" height="512" fill="#123d31"/>

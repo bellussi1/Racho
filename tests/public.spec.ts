@@ -200,6 +200,14 @@ test('cards sociais, llms.txt, robots e sitemap estão coerentes', async ({ page
   const sitemapText = await sitemap.text();
   expect(sitemapText).toContain('https://racho.bellussi.dev/dividir-viagem');
   expect(sitemapText).toContain('og-viagem.png');
+  await expect(page.locator('link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);
+  const faviconResponse = await request.get('/favicon.ico');
+  expect(faviconResponse.ok()).toBeTruthy();
+  const favicon = await faviconResponse.body();
+  expect(favicon.subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+  const count = favicon.readUInt16LE(4);
+  const sizes = Array.from({ length: count }, (_, index) => favicon[6 + index * 16] || 256);
+  expect(sizes).toEqual(expect.arrayContaining([16, 32, 48]));
 });
 
 test('rota desconhecida volta para a página inicial', async ({ page }) => {

@@ -37,9 +37,11 @@ Antes: polish de tema/performance/PWA e fundação de engenharia + Supabase loca
   `white-space: nowrap` para não quebrar valores monetários em colunas estreitas; header pill sticky
   translúcido na landing e nas páginas públicas, com menu mobile acessível na landing. Detalhes em
   `docs/DESIGN_SYSTEM.md`.
-- **Ilustrações/cards:** as artes vetoriais atualizadas (`public/illustrations/*.svg`) entraram no
-  topo das calculadoras (notinha, restaurante, churrasco, casa, viagem), no cache offline do SW e na
-  geração dos 6 cards OG/Twitter (`pnpm assets`); `rio.svg` continua na landing e no dashboard.
+- **Ilustrações/cards/favicon:** as artes vetoriais atualizadas (`public/illustrations/*.svg`)
+  entraram no topo das calculadoras (notinha, restaurante, churrasco, casa, viagem), no cache
+  offline do SW e na geração dos 6 cards OG/Twitter (`pnpm assets`); `rio.svg` continua na landing e
+  no dashboard. O mesmo `pnpm assets` agora gera `public/favicon.ico` multi-tamanho (16/32/48) a
+  partir do símbolo da marca, coberto por teste E2E do arquivo servido.
 - **PWA:** `scripts/optimize-sw.mjs` mantém no precache inicial **34 URLs (28 JS)** — app shell +
   todas as rotas/features essenciais do app + QR/Pix + `theme-init.js` — e deixa **7 chunks
   públicos (82,2 kB)** de calculadoras/conteúdo em `lazy-code` sob demanda. `ngsw.index=/index.html`
